@@ -33,6 +33,18 @@
                         Rollen
                     </x-nav-link>
                     @endcan
+
+                    @can('members.view')
+                    <x-nav-link :href="route('members.index')" :active="request()->routeIs('members.*')">
+                        Mitglieder
+                    </x-nav-link>
+                    @endcan
+
+                    @can('departments.view')
+                    <x-nav-link :href="route('departments.index')" :active="request()->routeIs('departments.*')">
+                        Abteilungen
+                    </x-nav-link>
+                    @endcan
                 </div>
             </div>
 
@@ -104,6 +116,18 @@
             @can('users.view')
             <x-responsive-nav-link :href="route('roles.index')" :active="request()->routeIs('roles.*')">
                 Rollen
+            </x-responsive-nav-link>
+            @endcan
+
+            @can('members.view')
+            <x-responsive-nav-link :href="route('members.index')" :active="request()->routeIs('members.*')">
+                Mitglieder
+            </x-responsive-nav-link>
+            @endcan
+
+            @can('departments.view')
+            <x-responsive-nav-link :href="route('departments.index')" :active="request()->routeIs('departments.*')">
+                Abteilungen
             </x-responsive-nav-link>
             @endcan
         </div>

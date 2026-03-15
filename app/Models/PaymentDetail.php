@@ -1,0 +1,102 @@
+<?php
+
+namespace App\Models;
+
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\SoftDeletes;
+use Illuminate\Support\Facades\Crypt;
+
+class PaymentDetail extends Model
+{
+    use SoftDeletes;
+
+    protected $fillable = [
+        'member_id',
+        'payment_method',
+        'account_holder',
+        'iban',
+        'bic',
+        'bank_name',
+        'mandate_reference',
+        'mandate_date',
+        'mandate_status',
+        'mandate_first_used_at',
+        'is_active',
+    ];
+
+    protected function casts(): array
+    {
+        return [
+            'mandate_date' => 'date',
+            'mandate_first_used_at' => 'datetime',
+            'is_active' => 'boolean',
+        ];
+    }
+
+    /**
+     * IBAN verschluesselt speichern.
+     */
+    public function setIbanAttribute(?string $value): void
+    {
+        $this->attributes['iban'] = $value ? Crypt::encryptString($value) : null;
+    }
+
+    /**
+     * IBAN entschluesselt lesen.
+     */
+    public function getIbanAttribute(?string $value): ?string
+    {
+        if ($value === null) {
+            return null;
+        }
+
+        try {
+            return Crypt::decryptString($value);
+        } catch (\Exception $e) {
+            return $value;
+        }
+    }
+
+    /**
+     * BIC verschluesselt speichern.
+     */
+    public function setBicAttribute(?string $value): void
+    {
+        $this->attributes['bic'] = $value ? Crypt::encryptString($value) : null;
+    }
+
+    /**
+     * BIC entschluesselt lesen.
+     */
+    public function getBicAttribute(?string $value): ?string
+    {
+        if ($value === null) {
+            return null;
+        }
+
+        try {
+            return Crypt::decryptString($value);
+        } catch (\Exception $e) {
+            return $value;
+        }
+    }
+
+    /**
+     * Maskierte IBAN (z.B. DE89****1234).
+     */
+    public function getMaskedIbanAttribute(): ?string
+    {
+        $iban = $this->iban;
+        if ($iban === null || strlen($iban) < 8) {
+            return $iban;
+        }
+
+        return substr($iban, 0, 4).str_repeat('*', strlen($iban) - 8).substr($iban, -4);
+    }
+
+    public function member(): BelongsTo
+    {
+        return $this->belongsTo(Member::class);
+    }
+}

@@ -35,6 +35,6 @@ class RoleController extends Controller
         $role->syncPermissions($validated['permissions'] ?? []);
 
         return redirect()->route('roles.index')
-            ->with('success', 'Rolle "' . $role->name . '" wurde aktualisiert.');
+            ->with('success', 'Rolle "'.$role->name.'" wurde aktualisiert.');
     }
 }

@@ -1,6 +1,9 @@
 <?php
 
 use App\Http\Controllers\ClubController;
+use App\Http\Controllers\DepartmentController;
+use App\Http\Controllers\FeeStructureController;
+use App\Http\Controllers\MemberController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\RoleController;
 use App\Http\Controllers\UserController;
@@ -48,6 +51,51 @@ Route::middleware('auth')->group(function () {
     Route::delete('/users/{user}', [UserController::class, 'destroy'])
         ->middleware('permission:users.delete')
         ->name('users.destroy');
+
+    // Abteilungsverwaltung
+    Route::middleware('permission:departments.view')->group(function () {
+        Route::get('/departments', [DepartmentController::class, 'index'])->name('departments.index');
+        Route::get('/departments/{department}/fee-structures', [FeeStructureController::class, 'index'])->name('departments.fee-structures.index');
+    });
+
+    Route::middleware('permission:departments.create')->group(function () {
+        Route::get('/departments/create', [DepartmentController::class, 'create'])->name('departments.create');
+        Route::post('/departments', [DepartmentController::class, 'store'])->name('departments.store');
+        Route::get('/departments/{department}/fee-structures/create', [FeeStructureController::class, 'create'])->name('departments.fee-structures.create');
+        Route::post('/departments/{department}/fee-structures', [FeeStructureController::class, 'store'])->name('departments.fee-structures.store');
+    });
+
+    Route::middleware('permission:departments.edit')->group(function () {
+        Route::get('/departments/{department}/edit', [DepartmentController::class, 'edit'])->name('departments.edit');
+        Route::put('/departments/{department}', [DepartmentController::class, 'update'])->name('departments.update');
+        Route::get('/departments/{department}/fee-structures/{feeStructure}/edit', [FeeStructureController::class, 'edit'])->name('departments.fee-structures.edit');
+        Route::put('/departments/{department}/fee-structures/{feeStructure}', [FeeStructureController::class, 'update'])->name('departments.fee-structures.update');
+    });
+
+    Route::middleware('permission:departments.delete')->group(function () {
+        Route::delete('/departments/{department}', [DepartmentController::class, 'destroy'])->name('departments.destroy');
+        Route::delete('/departments/{department}/fee-structures/{feeStructure}', [FeeStructureController::class, 'destroy'])->name('departments.fee-structures.destroy');
+    });
+
+    // Mitgliederverwaltung
+    Route::middleware('permission:members.view')->group(function () {
+        Route::get('/members', [MemberController::class, 'index'])->name('members.index');
+        Route::get('/members/{member}', [MemberController::class, 'show'])->name('members.show');
+    });
+
+    Route::middleware('permission:members.create')->group(function () {
+        Route::get('/members/create', [MemberController::class, 'create'])->name('members.create');
+        Route::post('/members', [MemberController::class, 'store'])->name('members.store');
+    });
+
+    Route::middleware('permission:members.edit')->group(function () {
+        Route::get('/members/{member}/edit', [MemberController::class, 'edit'])->name('members.edit');
+        Route::put('/members/{member}', [MemberController::class, 'update'])->name('members.update');
+    });
+
+    Route::delete('/members/{member}', [MemberController::class, 'destroy'])
+        ->middleware('permission:members.delete')
+        ->name('members.destroy');
 });
 
 require __DIR__.'/auth.php';
