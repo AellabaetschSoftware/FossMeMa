@@ -78,14 +78,14 @@ Route::middleware('auth')->group(function () {
     });
 
     // Mitgliederverwaltung
-    Route::middleware('permission:members.view')->group(function () {
-        Route::get('/members', [MemberController::class, 'index'])->name('members.index');
-        Route::get('/members/{member}', [MemberController::class, 'show'])->name('members.show');
-    });
-
     Route::middleware('permission:members.create')->group(function () {
         Route::get('/members/create', [MemberController::class, 'create'])->name('members.create');
         Route::post('/members', [MemberController::class, 'store'])->name('members.store');
+    });
+
+    Route::middleware('permission:members.view')->group(function () {
+        Route::get('/members', [MemberController::class, 'index'])->name('members.index');
+        Route::get('/members/{member}', [MemberController::class, 'show'])->name('members.show');
     });
 
     Route::middleware('permission:members.edit')->group(function () {
