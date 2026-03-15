@@ -1,0 +1,41 @@
+<x-app-layout>
+    <x-slot name="header">
+        <h2 class="font-semibold text-xl text-gray-800 leading-tight">
+            Dashboard
+        </h2>
+    </x-slot>
+
+    <div class="py-12">
+        <div class="max-w-7xl mx-auto sm:px-6 lg:px-8">
+            <div class="bg-white overflow-hidden shadow-sm sm:rounded-lg">
+                <div class="p-6 text-gray-900">
+                    <h3 class="text-lg font-medium mb-4">Willkommen bei FossMeMa</h3>
+                    <p class="text-gray-600 mb-6">Die freie Open-Source Mitgliederverwaltung fuer Vereine.</p>
+
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                        @can('club.edit')
+                        <a href="{{ route('club.edit') }}" class="block p-6 bg-indigo-50 rounded-lg hover:bg-indigo-100 transition">
+                            <h4 class="font-semibold text-indigo-900">Vereinsdaten</h4>
+                            <p class="text-sm text-indigo-700 mt-1">Stammdaten des Vereins verwalten</p>
+                        </a>
+                        @endcan
+
+                        @can('users.view')
+                        <a href="{{ route('users.index') }}" class="block p-6 bg-green-50 rounded-lg hover:bg-green-100 transition">
+                            <h4 class="font-semibold text-green-900">Benutzer</h4>
+                            <p class="text-sm text-green-700 mt-1">Benutzer und Zugaenge verwalten</p>
+                        </a>
+                        @endcan
+
+                        @can('users.view')
+                        <a href="{{ route('roles.index') }}" class="block p-6 bg-purple-50 rounded-lg hover:bg-purple-100 transition">
+                            <h4 class="font-semibold text-purple-900">Rollen</h4>
+                            <p class="text-sm text-purple-700 mt-1">Rollen und Berechtigungen konfigurieren</p>
+                        </a>
+                        @endcan
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</x-app-layout>
