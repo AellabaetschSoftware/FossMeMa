@@ -33,6 +33,20 @@
                             <p class="text-sm text-purple-700 mt-1">Rollen und Berechtigungen konfigurieren</p>
                         </a>
                         @endcan
+
+                        @can('members.view')
+                        <a href="{{ route('members.index') }}" class="block p-6 bg-orange-50 rounded-lg hover:bg-orange-100 transition">
+                            <h4 class="font-semibold text-orange-900">Mitglieder</h4>
+                            <p class="text-sm text-orange-700 mt-1">Mitglieder verwalten, suchen und filtern</p>
+                        </a>
+                        @endcan
+
+                        @can('departments.view')
+                        <a href="{{ route('departments.index') }}" class="block p-6 bg-teal-50 rounded-lg hover:bg-teal-100 transition">
+                            <h4 class="font-semibold text-teal-900">Abteilungen</h4>
+                            <p class="text-sm text-teal-700 mt-1">Abteilungen und Beitragsstrukturen verwalten</p>
+                        </a>
+                        @endcan
                     </div>
                 </div>
             </div>
