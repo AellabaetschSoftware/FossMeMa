@@ -26,7 +26,7 @@ return new class extends Migration
             $table->string('zip_code', 10)->nullable();
             $table->string('city')->nullable();
             $table->string('state', 100)->nullable();
-            $table->string('country', 2)->default('DE');
+            $table->string('country', 2)->nullable()->default('DE');
 
             // Kontakt
             $table->string('phone', 50)->nullable();
