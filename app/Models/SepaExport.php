@@ -1,0 +1,63 @@
+<?php
+
+namespace App\Models;
+
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+
+class SepaExport extends Model
+{
+    protected $fillable = [
+        'billing_run_id',
+        'message_id',
+        'file_name',
+        'file_path',
+        'file_hash',
+        'collection_date',
+        'total_amount',
+        'transaction_count',
+        'status',
+        'created_by',
+        'downloaded_at',
+    ];
+
+    protected function casts(): array
+    {
+        return [
+            'collection_date' => 'date',
+            'total_amount' => 'decimal:2',
+            'downloaded_at' => 'datetime',
+        ];
+    }
+
+    public function billingRun(): BelongsTo
+    {
+        return $this->belongsTo(BillingRun::class);
+    }
+
+    public function transactions(): HasMany
+    {
+        return $this->hasMany(SepaTransaction::class);
+    }
+
+    public function creator(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'created_by');
+    }
+
+    /**
+     * Status als lesbarer Text.
+     */
+    public function getStatusLabelAttribute(): string
+    {
+        return match ($this->status) {
+            'created' => 'Erstellt',
+            'downloaded' => 'Heruntergeladen',
+            'submitted' => 'Eingereicht',
+            'processed' => 'Verarbeitet',
+            'rejected' => 'Abgelehnt',
+            default => $this->status,
+        };
+    }
+}

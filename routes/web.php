@@ -1,11 +1,14 @@
 <?php
 
+use App\Http\Controllers\BillingRunController;
 use App\Http\Controllers\ClubController;
 use App\Http\Controllers\DepartmentController;
 use App\Http\Controllers\FeeStructureController;
 use App\Http\Controllers\MemberController;
+use App\Http\Controllers\OneTimeFeeController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\RoleController;
+use App\Http\Controllers\SepaExportController;
 use App\Http\Controllers\UserController;
 use Illuminate\Support\Facades\Route;
 
@@ -96,6 +99,57 @@ Route::middleware('auth')->group(function () {
     Route::delete('/members/{member}', [MemberController::class, 'destroy'])
         ->middleware('permission:members.delete')
         ->name('members.destroy');
+
+    // Einmalige Gebuehren
+    Route::middleware('permission:one_time_fees.create')->group(function () {
+        Route::get('/one-time-fees/create', [OneTimeFeeController::class, 'create'])->name('one-time-fees.create');
+        Route::post('/one-time-fees', [OneTimeFeeController::class, 'store'])->name('one-time-fees.store');
+    });
+
+    Route::middleware('permission:one_time_fees.view')->group(function () {
+        Route::get('/one-time-fees', [OneTimeFeeController::class, 'index'])->name('one-time-fees.index');
+    });
+
+    Route::middleware('permission:one_time_fees.edit')->group(function () {
+        Route::get('/one-time-fees/{oneTimeFee}/edit', [OneTimeFeeController::class, 'edit'])->name('one-time-fees.edit');
+        Route::put('/one-time-fees/{oneTimeFee}', [OneTimeFeeController::class, 'update'])->name('one-time-fees.update');
+    });
+
+    Route::delete('/one-time-fees/{oneTimeFee}', [OneTimeFeeController::class, 'destroy'])
+        ->middleware('permission:one_time_fees.delete')
+        ->name('one-time-fees.destroy');
+
+    // Abrechnungslaeufe
+    Route::middleware('permission:billing.run')->group(function () {
+        Route::get('/billing-runs/create', [BillingRunController::class, 'create'])->name('billing-runs.create');
+        Route::post('/billing-runs', [BillingRunController::class, 'store'])->name('billing-runs.store');
+        Route::post('/billing-runs/{billingRun}/preview', [BillingRunController::class, 'preview'])->name('billing-runs.preview');
+        Route::post('/billing-runs/{billingRun}/execute', [BillingRunController::class, 'execute'])->name('billing-runs.execute');
+        Route::post('/billing-runs/{billingRun}/cancel', [BillingRunController::class, 'cancel'])->name('billing-runs.cancel');
+    });
+
+    Route::middleware('permission:billing.confirm')->group(function () {
+        Route::post('/billing-runs/{billingRun}/confirm', [BillingRunController::class, 'confirm'])->name('billing-runs.confirm');
+    });
+
+    Route::middleware('permission:billing.view')->group(function () {
+        Route::get('/billing-runs', [BillingRunController::class, 'index'])->name('billing-runs.index');
+        Route::get('/billing-runs/{billingRun}', [BillingRunController::class, 'show'])->name('billing-runs.show');
+        Route::get('/billing-runs/{billingRun}/invoices', [BillingRunController::class, 'invoices'])->name('billing-runs.invoices');
+        Route::get('/billing-runs/{billingRun}/invoices/{invoice}', [BillingRunController::class, 'showInvoice'])->name('billing-runs.invoice-detail');
+    });
+
+    // SEPA-Exporte
+    Route::middleware('permission:billing.export')->group(function () {
+        Route::post('/billing-runs/{billingRun}/sepa-export', [SepaExportController::class, 'generate'])->name('billing-runs.sepa-export');
+        Route::patch('/sepa-exports/{sepaExport}/status', [SepaExportController::class, 'updateStatus'])->name('sepa-exports.update-status');
+    });
+
+    Route::middleware('permission:billing.view')->group(function () {
+        Route::get('/sepa-exports', [SepaExportController::class, 'index'])->name('sepa-exports.index');
+        Route::get('/sepa-exports/{sepaExport}', [SepaExportController::class, 'show'])->name('sepa-exports.show');
+        Route::get('/sepa-exports/{sepaExport}/download', [SepaExportController::class, 'download'])->name('sepa-exports.download');
+    });
 });
 
 require __DIR__.'/auth.php';
