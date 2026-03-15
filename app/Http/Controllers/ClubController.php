@@ -9,6 +9,11 @@ use Illuminate\View\View;
 
 class ClubController extends Controller
 {
+    public function __construct()
+    {
+        $this->middleware('permission:club.edit');
+    }
+
     public function edit(): View
     {
         $club = Club::instance();

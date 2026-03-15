@@ -10,6 +10,11 @@ use Spatie\Permission\Models\Role;
 
 class RoleController extends Controller
 {
+    public function __construct()
+    {
+        $this->middleware('permission:users.view');
+    }
+
     public function index(): View
     {
         $roles = Role::withCount('users', 'permissions')->orderBy('name')->get();
