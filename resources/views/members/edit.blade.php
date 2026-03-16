@@ -300,14 +300,20 @@
                             + Abteilung hinzufuegen
                         </button>
 
+                        @php
+                            $deptFeeData = $departments->mapWithKeys(fn($d) => [
+                                $d->id => $d->activeFeeStructures->map(fn($fs) => ['id' => $fs->id, 'name' => $fs->name]),
+                            ]);
+                            $existingDepts = $member->departments->where('pivot.left_at', null)->map(fn($d) => [
+                                'department_id' => (string) $d->id,
+                                'fee_structure_id' => (string) $d->pivot->fee_structure_id,
+                                'joined_at' => $d->pivot->joined_at,
+                            ])->values();
+                        @endphp
                         <script>
                             function departmentManager() {
-                                const deptData = @json($departments->mapWithKeys(fn($d) => [$d->id => $d->activeFeeStructures->map(fn($fs) => ['id' => $fs->id, 'name' => $fs->name])]));
-                                const existing = @json($member->departments->where('pivot.left_at', null)->map(fn($d) => [
-                                    'department_id' => (string) $d->id,
-                                    'fee_structure_id' => (string) $d->pivot->fee_structure_id,
-                                    'joined_at' => $d->pivot->joined_at,
-                                ])->values());
+                                const deptData = @json($deptFeeData);
+                                const existing = @json($existingDepts);
                                 return {
                                     entries: existing.length > 0 ? existing : [],
                                     deptFeeStructures: deptData,

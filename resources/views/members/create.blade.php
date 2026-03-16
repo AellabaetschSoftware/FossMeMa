@@ -285,9 +285,14 @@
                             + Abteilung hinzufuegen
                         </button>
 
+                        @php
+                            $deptFeeData = $departments->mapWithKeys(fn($d) => [
+                                $d->id => $d->activeFeeStructures->map(fn($fs) => ['id' => $fs->id, 'name' => $fs->name]),
+                            ]);
+                        @endphp
                         <script>
                             function departmentManager() {
-                                const deptData = @json($departments->mapWithKeys(fn($d) => [$d->id => $d->activeFeeStructures->map(fn($fs) => ['id' => $fs->id, 'name' => $fs->name])]));
+                                const deptData = @json($deptFeeData);
                                 return {
                                     entries: [],
                                     deptFeeStructures: deptData,
