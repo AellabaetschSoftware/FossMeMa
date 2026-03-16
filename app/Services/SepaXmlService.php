@@ -66,27 +66,41 @@ class SepaXmlService
         $collectionDate = $billingRun->due_date->format('Y-m-d');
 
         // SEPA-Lastschrift initialisieren (pain.008.001.02)
-        $sepaFile = new SephpaDirectDebit(
-            $club->account_holder ?? $club->name,
-            $messageId,
-            SephpaDirectDebit::SEPA_PAIN_008_001_02
-        );
+        try {
+            $sepaFile = new SephpaDirectDebit(
+                $club->account_holder ?? $club->name,
+                $messageId,
+                SephpaDirectDebit::SEPA_PAIN_008_001_02
+            );
+        } catch (\Throwable $e) {
+            throw new \RuntimeException(
+                'SEPA-Initialisierung fehlgeschlagen: '.$e->getMessage()
+                .'. Bitte Vereinsdaten (Name/Kontoinhaber) pruefen.'
+            );
+        }
 
         $batchBooking = Setting::get('sepa', 'batch_booking', true);
 
         // Payment-Information hinzufuegen
-        $paymentInfo = $sepaFile->addCollection([
-            'pmtInfId' => 'PMT-'.$messageId,
-            'lclInstrm' => 'CORE',
-            'seqTp' => SepaUtilities::SEQUENCE_TYPE_RECURRING,
-            'cdtr' => $club->account_holder ?? $club->name,
-            'iban' => $club->iban,
-            'bic' => $club->bic,
-            'ci' => $club->creditor_id,
-            'ccy' => 'EUR',
-            'btchBookg' => $batchBooking ? 'true' : 'false',
-            'reqdColltnDt' => $collectionDate,
-        ]);
+        try {
+            $paymentInfo = $sepaFile->addCollection([
+                'pmtInfId' => 'PMT-'.$messageId,
+                'lclInstrm' => 'CORE',
+                'seqTp' => SepaUtilities::SEQUENCE_TYPE_RECURRING,
+                'cdtr' => $club->account_holder ?? $club->name,
+                'iban' => $club->iban,
+                'bic' => $club->bic,
+                'ci' => $club->creditor_id,
+                'ccy' => 'EUR',
+                'btchBookg' => $batchBooking ? 'true' : 'false',
+                'reqdColltnDt' => $collectionDate,
+            ]);
+        } catch (\Throwable $e) {
+            throw new \RuntimeException(
+                'SEPA-Lastschrift-Erstellung fehlgeschlagen: '.$e->getMessage()
+                .'. Bitte IBAN, BIC und Glaeubiger-ID in den Vereinsdaten pruefen.'
+            );
+        }
 
         // SEPA-faehige Rechnungen laden
         $sepaInvoices = $billingRun->invoices()
@@ -118,16 +132,23 @@ class SepaXmlService
             $endToEndId = $this->generateEndToEndId($invoice);
             $remittanceInfo = $this->generateRemittanceInfo($invoice, $billingRun);
 
-            $paymentInfo->addPayment([
-                'pmtId' => $endToEndId,
-                'instdAmt' => number_format((float) $invoice->total_amount, 2, '.', ''),
-                'mndtId' => $paymentDetail->mandate_reference,
-                'dtOfSgntr' => $paymentDetail->mandate_date?->format('Y-m-d') ?? now()->format('Y-m-d'),
-                'dbtr' => $paymentDetail->account_holder ?? $invoice->member->full_name,
-                'iban' => $paymentDetail->iban,
-                'bic' => $paymentDetail->bic,
-                'rmtInf' => $remittanceInfo,
-            ]);
+            try {
+                $paymentInfo->addPayment([
+                    'pmtId' => $endToEndId,
+                    'instdAmt' => number_format((float) $invoice->total_amount, 2, '.', ''),
+                    'mndtId' => $paymentDetail->mandate_reference,
+                    'dtOfSgntr' => $paymentDetail->mandate_date?->format('Y-m-d') ?? now()->format('Y-m-d'),
+                    'dbtr' => $paymentDetail->account_holder ?? $invoice->member->full_name,
+                    'iban' => $paymentDetail->iban,
+                    'bic' => $paymentDetail->bic,
+                    'rmtInf' => $remittanceInfo,
+                ]);
+            } catch (\Throwable $e) {
+                throw new \RuntimeException(
+                    'SEPA-Zahlung fuer Mitglied '.$invoice->member->full_name.' fehlgeschlagen: '
+                    .$e->getMessage().'. Bitte Zahlungsdaten des Mitglieds pruefen.'
+                );
+            }
 
             $transactions[] = [
                 'invoice' => $invoice,
@@ -148,7 +169,13 @@ class SepaXmlService
         }
 
         // XML generieren und speichern
-        $xmlContent = $sepaFile->generateOutput()[0]['data'];
+        try {
+            $xmlContent = $sepaFile->generateOutput()[0]['data'];
+        } catch (\Throwable $e) {
+            throw new \RuntimeException(
+                'SEPA-XML-Generierung fehlgeschlagen: '.$e->getMessage()
+            );
+        }
         $fileName = 'SEPA_'.now()->format('Y-m-d').'_'.str_pad((string) $billingRun->id, 3, '0', STR_PAD_LEFT).'.xml';
         $filePath = 'sepa/'.$fileName;
 
