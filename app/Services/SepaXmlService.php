@@ -113,7 +113,7 @@ class SepaXmlService
         }
 
         // XML generieren und speichern
-        $xmlContent = $sepaFile->generateOutput()[0];
+        $xmlContent = $sepaFile->generateOutput()[0]['data'];
         $fileName = 'SEPA_'.now()->format('Y-m-d').'_'.str_pad((string) $billingRun->id, 3, '0', STR_PAD_LEFT).'.xml';
         $filePath = 'sepa/'.$fileName;
 
