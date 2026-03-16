@@ -84,7 +84,7 @@ class SepaXmlService
             'bic' => $club->bic,
             'ci' => $club->creditor_id,
             'ccy' => 'EUR',
-            'btchBookg' => $batchBooking,
+            'btchBookg' => $batchBooking ? 'true' : 'false',
             'reqdColltnDt' => $collectionDate,
         ]);
 

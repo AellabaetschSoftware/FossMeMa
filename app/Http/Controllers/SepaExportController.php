@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use AbcAeffchen\Sephpa\SephpaInputException;
 use App\Models\BillingRun;
 use App\Models\SepaExport;
 use App\Services\SepaXmlService;
@@ -56,6 +57,9 @@ class SepaExportController extends Controller
         } catch (\RuntimeException $e) {
             return redirect()->route('billing-runs.show', $billingRun)
                 ->with('error', $e->getMessage());
+        } catch (SephpaInputException $e) {
+            return redirect()->route('billing-runs.show', $billingRun)
+                ->with('error', 'SEPA-Fehler: '.$e->getMessage());
         }
     }
 
