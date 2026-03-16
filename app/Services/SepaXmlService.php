@@ -19,9 +19,49 @@ class SepaXmlService
     /**
      * SEPA-XML-Datei fuer einen Abrechnungslauf generieren.
      */
+    /**
+     * Pruefen ob alle erforderlichen SEPA-Daten im Verein hinterlegt sind.
+     *
+     * @return array<string> Liste der fehlenden Felder
+     */
+    public static function getMissingClubSepaData(): array
+    {
+        $club = Club::first();
+        $missing = [];
+
+        if (! $club) {
+            return ['Vereinsdaten (kein Verein angelegt)'];
+        }
+
+        if (empty($club->iban)) {
+            $missing[] = 'IBAN';
+        }
+        if (empty($club->bic)) {
+            $missing[] = 'BIC';
+        }
+        if (empty($club->creditor_id)) {
+            $missing[] = 'Glaeubiger-ID (Creditor ID)';
+        }
+        if (empty($club->name) && empty($club->account_holder)) {
+            $missing[] = 'Vereinsname oder Kontoinhaber';
+        }
+
+        return $missing;
+    }
+
     public function generateSepaXml(BillingRun $billingRun): SepaExport
     {
         $club = Club::first();
+
+        // Vereins-SEPA-Daten pruefen
+        $missingFields = self::getMissingClubSepaData();
+        if (! empty($missingFields)) {
+            throw new \RuntimeException(
+                'SEPA-Export nicht moeglich: Folgende Vereinsdaten fehlen: '.implode(', ', $missingFields)
+                .'. Bitte unter Vereinsdaten ergaenzen.'
+            );
+        }
+
         $messageId = $this->generateMessageId();
         $collectionDate = $billingRun->due_date->format('Y-m-d');
 
@@ -101,11 +141,6 @@ class SepaXmlService
 
             $totalAmount += (float) $invoice->total_amount;
             $transactionCount++;
-
-            // Mandats-Erstverwendung markieren
-            if (! $paymentDetail->mandate_first_used_at) {
-                $paymentDetail->update(['mandate_first_used_at' => now()]);
-            }
         }
 
         if ($transactionCount === 0) {
@@ -121,7 +156,7 @@ class SepaXmlService
 
         $fileHash = hash('sha256', $xmlContent);
 
-        // SepaExport in DB speichern
+        // SepaExport in DB speichern (inkl. Mandats-Erstverwendung)
         return DB::transaction(function () use ($billingRun, $messageId, $fileName, $filePath, $fileHash, $collectionDate, $totalAmount, $transactionCount, $transactions) {
             $sepaExport = SepaExport::create([
                 'billing_run_id' => $billingRun->id,
@@ -150,6 +185,14 @@ class SepaXmlService
                     'remittance_info' => $txData['remittance_info'],
                     'status' => 'pending',
                 ]);
+            }
+
+            // Mandats-Erstverwendung innerhalb der Transaktion markieren
+            foreach ($transactions as $txData) {
+                $paymentDetail = $txData['invoice']->member->activePaymentDetail;
+                if ($paymentDetail && ! $paymentDetail->mandate_first_used_at) {
+                    $paymentDetail->update(['mandate_first_used_at' => now()]);
+                }
             }
 
             return $sepaExport;

@@ -6,6 +6,7 @@ use App\Models\BillingRun;
 use App\Models\Invoice;
 use App\Models\Setting;
 use App\Services\BillingService;
+use App\Services\SepaXmlService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
@@ -68,7 +69,10 @@ class BillingRunController extends Controller
             $preview = $this->billingService->generatePreview($billingRun);
         }
 
-        return view('billing-runs.show', compact('billingRun', 'preview'));
+        // SEPA-Daten-Vollstaendigkeitspruefung
+        $missingSepaData = SepaXmlService::getMissingClubSepaData();
+
+        return view('billing-runs.show', compact('billingRun', 'preview', 'missingSepaData'));
     }
 
     /**
