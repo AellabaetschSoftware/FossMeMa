@@ -97,6 +97,22 @@ class Member extends Model
     }
 
     /**
+     * Einmalige Gebuehren.
+     */
+    public function oneTimeFees(): HasMany
+    {
+        return $this->hasMany(OneTimeFee::class);
+    }
+
+    /**
+     * Rechnungen.
+     */
+    public function invoices(): HasMany
+    {
+        return $this->hasMany(Invoice::class);
+    }
+
+    /**
      * Erstellt von (Benutzer).
      */
     public function creator(): BelongsTo

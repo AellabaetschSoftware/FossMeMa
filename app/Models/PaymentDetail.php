@@ -83,7 +83,20 @@ class PaymentDetail extends Model
     }
 
     /**
-     * Maskierte IBAN (z.B. DE89****1234).
+     * IBAN in 4er-Bloecken formatiert (z.B. DE89 3704 0044 0532 0130 00).
+     */
+    public function getFormattedIbanAttribute(): ?string
+    {
+        $iban = $this->iban;
+        if ($iban === null) {
+            return null;
+        }
+
+        return trim(chunk_split($iban, 4, ' '));
+    }
+
+    /**
+     * Maskierte IBAN in 4er-Bloecken (z.B. DE89 **** **** **** **** 3000).
      */
     public function getMaskedIbanAttribute(): ?string
     {
@@ -92,7 +105,9 @@ class PaymentDetail extends Model
             return $iban;
         }
 
-        return substr($iban, 0, 4).str_repeat('*', strlen($iban) - 8).substr($iban, -4);
+        $masked = substr($iban, 0, 4).str_repeat('*', strlen($iban) - 8).substr($iban, -4);
+
+        return trim(chunk_split($masked, 4, ' '));
     }
 
     public function member(): BelongsTo

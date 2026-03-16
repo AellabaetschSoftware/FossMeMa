@@ -227,7 +227,8 @@
                                 </div>
                                 <div>
                                     <label for="iban" class="block text-sm font-medium text-gray-700">IBAN</label>
-                                    <input type="text" name="iban" id="iban" value="{{ old('iban', $payment?->iban) }}" maxlength="34"
+                                    <input type="text" name="iban" id="iban" value="{{ old('iban', $payment?->formatted_iban) }}" maxlength="42"
+                                        placeholder="DE89 3704 0044 0532 0130 00"
                                         class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm">
                                 </div>
                                 <div>
@@ -300,14 +301,20 @@
                             + Abteilung hinzufuegen
                         </button>
 
+                        @php
+                            $deptFeeData = $departments->mapWithKeys(fn($d) => [
+                                $d->id => $d->activeFeeStructures->map(fn($fs) => ['id' => $fs->id, 'name' => $fs->name]),
+                            ]);
+                            $existingDepts = $member->departments->where('pivot.left_at', null)->map(fn($d) => [
+                                'department_id' => (string) $d->id,
+                                'fee_structure_id' => (string) $d->pivot->fee_structure_id,
+                                'joined_at' => $d->pivot->joined_at,
+                            ])->values();
+                        @endphp
                         <script>
                             function departmentManager() {
-                                const deptData = @json($departments->mapWithKeys(fn($d) => [$d->id => $d->activeFeeStructures->map(fn($fs) => ['id' => $fs->id, 'name' => $fs->name])]));
-                                const existing = @json($member->departments->where('pivot.left_at', null)->map(fn($d) => [
-                                    'department_id' => (string) $d->id,
-                                    'fee_structure_id' => (string) $d->pivot->fee_structure_id,
-                                    'joined_at' => $d->pivot->joined_at,
-                                ])->values());
+                                const deptData = @json($deptFeeData);
+                                const existing = @json($existingDepts);
                                 return {
                                     entries: existing.length > 0 ? existing : [],
                                     deptFeeStructures: deptData,

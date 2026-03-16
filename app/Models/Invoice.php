@@ -1,0 +1,109 @@
+<?php
+
+namespace App\Models;
+
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+
+class Invoice extends Model
+{
+    protected $fillable = [
+        'billing_run_id',
+        'member_id',
+        'invoice_number',
+        'total_amount',
+        'paid_amount',
+        'status',
+        'payment_method',
+        'due_date',
+        'paid_date',
+        'notes',
+    ];
+
+    protected function casts(): array
+    {
+        return [
+            'total_amount' => 'decimal:2',
+            'paid_amount' => 'decimal:2',
+            'due_date' => 'date',
+            'paid_date' => 'date',
+        ];
+    }
+
+    public function billingRun(): BelongsTo
+    {
+        return $this->belongsTo(BillingRun::class);
+    }
+
+    public function member(): BelongsTo
+    {
+        return $this->belongsTo(Member::class);
+    }
+
+    public function items(): HasMany
+    {
+        return $this->hasMany(InvoiceItem::class);
+    }
+
+    public function sepaTransactions(): HasMany
+    {
+        return $this->hasMany(SepaTransaction::class);
+    }
+
+    /**
+     * Status als lesbarer Text.
+     */
+    public function getStatusLabelAttribute(): string
+    {
+        return match ($this->status) {
+            'open' => 'Offen',
+            'paid' => 'Bezahlt',
+            'partial' => 'Teilbezahlt',
+            'overdue' => 'Ueberfaellig',
+            'cancelled' => 'Storniert',
+            'refunded' => 'Erstattet',
+            default => $this->status,
+        };
+    }
+
+    /**
+     * Zahlungsart als lesbarer Text.
+     */
+    public function getPaymentMethodLabelAttribute(): string
+    {
+        return match ($this->payment_method) {
+            'sepa_debit' => 'SEPA-Lastschrift',
+            'bank_transfer' => 'Ueberweisung',
+            'cash' => 'Bar',
+            default => $this->payment_method,
+        };
+    }
+
+    /**
+     * Offener Betrag.
+     */
+    public function getOpenAmountAttribute(): string
+    {
+        return number_format((float) $this->total_amount - (float) $this->paid_amount, 2, '.', '');
+    }
+
+    /**
+     * Rechnungsnummer generieren.
+     */
+    public static function generateInvoiceNumber(): string
+    {
+        $format = Setting::get('billing', 'invoice_number_format', 'RE-{YEAR}-{NUM}');
+        $next = (int) Setting::get('billing', 'invoice_number_next', 1);
+
+        $number = str_replace(
+            ['{YEAR}', '{NUM}'],
+            [date('Y'), str_pad((string) $next, 4, '0', STR_PAD_LEFT)],
+            $format
+        );
+
+        Setting::set('billing', 'invoice_number_next', (string) ($next + 1));
+
+        return $number;
+    }
+}

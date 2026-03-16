@@ -1,0 +1,258 @@
+<?php
+
+namespace App\Services;
+
+use AbcAeffchen\SepaUtilities\SepaUtilities;
+use AbcAeffchen\Sephpa\SephpaDirectDebit;
+use App\Models\BillingRun;
+use App\Models\Club;
+use App\Models\Invoice;
+use App\Models\SepaExport;
+use App\Models\SepaTransaction;
+use App\Models\Setting;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
+
+class SepaXmlService
+{
+    /**
+     * SEPA-XML-Datei fuer einen Abrechnungslauf generieren.
+     */
+    /**
+     * Pruefen ob alle erforderlichen SEPA-Daten im Verein hinterlegt sind.
+     *
+     * @return array<string> Liste der fehlenden Felder
+     */
+    public static function getMissingClubSepaData(): array
+    {
+        $club = Club::first();
+        $missing = [];
+
+        if (! $club) {
+            return ['Vereinsdaten (kein Verein angelegt)'];
+        }
+
+        if (empty($club->iban)) {
+            $missing[] = 'IBAN';
+        }
+        if (empty($club->bic)) {
+            $missing[] = 'BIC';
+        }
+        if (empty($club->creditor_id)) {
+            $missing[] = 'Glaeubiger-ID (Creditor ID)';
+        }
+        if (empty($club->name) && empty($club->account_holder)) {
+            $missing[] = 'Vereinsname oder Kontoinhaber';
+        }
+
+        return $missing;
+    }
+
+    public function generateSepaXml(BillingRun $billingRun): SepaExport
+    {
+        $club = Club::first();
+
+        // Vereins-SEPA-Daten pruefen
+        $missingFields = self::getMissingClubSepaData();
+        if (! empty($missingFields)) {
+            throw new \RuntimeException(
+                'SEPA-Export nicht moeglich: Folgende Vereinsdaten fehlen: '.implode(', ', $missingFields)
+                .'. Bitte unter Vereinsdaten ergaenzen.'
+            );
+        }
+
+        $messageId = $this->generateMessageId();
+        $collectionDate = $billingRun->due_date->format('Y-m-d');
+
+        // SEPA-Lastschrift initialisieren (pain.008.001.02)
+        try {
+            $sepaFile = new SephpaDirectDebit(
+                $club->account_holder ?? $club->name,
+                $messageId,
+                SephpaDirectDebit::SEPA_PAIN_008_001_02
+            );
+        } catch (\Throwable $e) {
+            throw new \RuntimeException(
+                'SEPA-Initialisierung fehlgeschlagen: '.$e->getMessage()
+                .'. Bitte Vereinsdaten (Name/Kontoinhaber) pruefen.'
+            );
+        }
+
+        $batchBooking = Setting::get('sepa', 'batch_booking', true);
+
+        // Payment-Information hinzufuegen
+        try {
+            $paymentInfo = $sepaFile->addCollection([
+                'pmtInfId' => 'PMT-'.$messageId,
+                'lclInstrm' => 'CORE',
+                'seqTp' => SepaUtilities::SEQUENCE_TYPE_RECURRING,
+                'cdtr' => $club->account_holder ?? $club->name,
+                'iban' => $club->iban,
+                'bic' => $club->bic,
+                'ci' => $club->creditor_id,
+                'ccy' => 'EUR',
+                'btchBookg' => $batchBooking ? 'true' : 'false',
+                'reqdColltnDt' => $collectionDate,
+            ]);
+        } catch (\Throwable $e) {
+            throw new \RuntimeException(
+                'SEPA-Lastschrift-Erstellung fehlgeschlagen: '.$e->getMessage()
+                .'. Bitte IBAN, BIC und Glaeubiger-ID in den Vereinsdaten pruefen.'
+            );
+        }
+
+        // SEPA-faehige Rechnungen laden
+        $sepaInvoices = $billingRun->invoices()
+            ->where('payment_method', 'sepa_debit')
+            ->where('status', 'open')
+            ->with(['member.activePaymentDetail'])
+            ->get();
+
+        $totalAmount = 0;
+        $transactionCount = 0;
+        $transactions = [];
+
+        foreach ($sepaInvoices as $invoice) {
+            $paymentDetail = $invoice->member->activePaymentDetail;
+
+            if (! $paymentDetail || $paymentDetail->payment_method !== 'sepa_debit') {
+                continue;
+            }
+
+            if (! $paymentDetail->iban || ! $paymentDetail->mandate_reference) {
+                continue;
+            }
+
+            // Sequenztyp bestimmen (FRST beim ersten Einzug, danach RCUR)
+            $sequenceType = $paymentDetail->mandate_first_used_at
+                ? SepaUtilities::SEQUENCE_TYPE_RECURRING
+                : SepaUtilities::SEQUENCE_TYPE_FIRST;
+
+            $endToEndId = $this->generateEndToEndId($invoice);
+            $remittanceInfo = $this->generateRemittanceInfo($invoice, $billingRun);
+
+            try {
+                $paymentInfo->addPayment([
+                    'pmtId' => $endToEndId,
+                    'instdAmt' => number_format((float) $invoice->total_amount, 2, '.', ''),
+                    'mndtId' => $paymentDetail->mandate_reference,
+                    'dtOfSgntr' => $paymentDetail->mandate_date?->format('Y-m-d') ?? now()->format('Y-m-d'),
+                    'dbtr' => $paymentDetail->account_holder ?? $invoice->member->full_name,
+                    'iban' => $paymentDetail->iban,
+                    'bic' => $paymentDetail->bic,
+                    'rmtInf' => $remittanceInfo,
+                ]);
+            } catch (\Throwable $e) {
+                throw new \RuntimeException(
+                    'SEPA-Zahlung fuer Mitglied '.$invoice->member->full_name.' fehlgeschlagen: '
+                    .$e->getMessage().'. Bitte Zahlungsdaten des Mitglieds pruefen.'
+                );
+            }
+
+            $transactions[] = [
+                'invoice' => $invoice,
+                'amount' => $invoice->total_amount,
+                'mandate_reference' => $paymentDetail->mandate_reference,
+                'mandate_date' => $paymentDetail->mandate_date ?? now(),
+                'sequence_type' => $paymentDetail->mandate_first_used_at ? 'RCUR' : 'FRST',
+                'end_to_end_id' => $endToEndId,
+                'remittance_info' => $remittanceInfo,
+            ];
+
+            $totalAmount += (float) $invoice->total_amount;
+            $transactionCount++;
+        }
+
+        if ($transactionCount === 0) {
+            throw new \RuntimeException('Keine SEPA-faehigen Rechnungen fuer den Export gefunden.');
+        }
+
+        // XML generieren und speichern
+        try {
+            $xmlContent = $sepaFile->generateOutput()[0]['data'];
+        } catch (\Throwable $e) {
+            throw new \RuntimeException(
+                'SEPA-XML-Generierung fehlgeschlagen: '.$e->getMessage()
+            );
+        }
+        $fileName = 'SEPA_'.now()->format('Y-m-d').'_'.str_pad((string) $billingRun->id, 3, '0', STR_PAD_LEFT).'.xml';
+        $filePath = 'sepa/'.$fileName;
+
+        Storage::disk('local')->put($filePath, $xmlContent);
+
+        $fileHash = hash('sha256', $xmlContent);
+
+        // SepaExport in DB speichern (inkl. Mandats-Erstverwendung)
+        return DB::transaction(function () use ($billingRun, $messageId, $fileName, $filePath, $fileHash, $collectionDate, $totalAmount, $transactionCount, $transactions) {
+            $sepaExport = SepaExport::create([
+                'billing_run_id' => $billingRun->id,
+                'message_id' => $messageId,
+                'file_name' => $fileName,
+                'file_path' => $filePath,
+                'file_hash' => $fileHash,
+                'collection_date' => $collectionDate,
+                'total_amount' => $totalAmount,
+                'transaction_count' => $transactionCount,
+                'status' => 'created',
+                'created_by' => auth()->id(),
+            ]);
+
+            // Einzeltransaktionen speichern
+            foreach ($transactions as $txData) {
+                SepaTransaction::create([
+                    'sepa_export_id' => $sepaExport->id,
+                    'invoice_id' => $txData['invoice']->id,
+                    'member_id' => $txData['invoice']->member_id,
+                    'amount' => $txData['amount'],
+                    'mandate_reference' => $txData['mandate_reference'],
+                    'mandate_date' => $txData['mandate_date'],
+                    'sequence_type' => $txData['sequence_type'],
+                    'end_to_end_id' => $txData['end_to_end_id'],
+                    'remittance_info' => $txData['remittance_info'],
+                    'status' => 'pending',
+                ]);
+            }
+
+            // Mandats-Erstverwendung innerhalb der Transaktion markieren
+            foreach ($transactions as $txData) {
+                $paymentDetail = $txData['invoice']->member->activePaymentDetail;
+                if ($paymentDetail && ! $paymentDetail->mandate_first_used_at) {
+                    $paymentDetail->update(['mandate_first_used_at' => now()]);
+                }
+            }
+
+            return $sepaExport;
+        });
+    }
+
+    /**
+     * Eindeutige Message-ID generieren.
+     */
+    private function generateMessageId(): string
+    {
+        return 'MSG-'.now()->format('Ymd-His').'-'.Str::random(6);
+    }
+
+    /**
+     * End-to-End-ID fuer eine Transaktion generieren.
+     */
+    private function generateEndToEndId(Invoice $invoice): string
+    {
+        return 'E2E-'.$invoice->invoice_number;
+    }
+
+    /**
+     * Verwendungszweck generieren.
+     */
+    private function generateRemittanceInfo(Invoice $invoice, BillingRun $billingRun): string
+    {
+        $club = Club::first();
+        $info = ($club->short_name ?? $club->name ?? 'Verein')
+            .' '.$billingRun->name
+            .' '.$invoice->invoice_number;
+
+        // SEPA erlaubt max. 140 Zeichen
+        return Str::limit($info, 140, '');
+    }
+}

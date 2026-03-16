@@ -47,6 +47,20 @@
                             <p class="text-sm text-teal-700 mt-1">Abteilungen und Beitragsstrukturen verwalten</p>
                         </a>
                         @endcan
+
+                        @can('billing.view')
+                        <a href="{{ route('billing-runs.index') }}" class="block p-6 bg-rose-50 rounded-lg hover:bg-rose-100 transition">
+                            <h4 class="font-semibold text-rose-900">Abrechnung</h4>
+                            <p class="text-sm text-rose-700 mt-1">Abrechnungslaeufe, Rechnungen und SEPA-Exporte</p>
+                        </a>
+                        @endcan
+
+                        @can('one_time_fees.view')
+                        <a href="{{ route('one-time-fees.index') }}" class="block p-6 bg-amber-50 rounded-lg hover:bg-amber-100 transition">
+                            <h4 class="font-semibold text-amber-900">Einmalige Gebuehren</h4>
+                            <p class="text-sm text-amber-700 mt-1">Einmalige Gebuehren verwalten</p>
+                        </a>
+                        @endcan
                     </div>
                 </div>
             </div>

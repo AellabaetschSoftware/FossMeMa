@@ -29,6 +29,12 @@ class RolesAndPermissionsSeeder extends Seeder
             ['name' => 'departments.edit', 'display_name' => 'Abteilungen bearbeiten', 'group_name' => 'Abteilungen'],
             ['name' => 'departments.delete', 'display_name' => 'Abteilungen loeschen', 'group_name' => 'Abteilungen'],
 
+            // Einmalige Gebuehren
+            ['name' => 'one_time_fees.view', 'display_name' => 'Einmalige Gebuehren ansehen', 'group_name' => 'Gebuehren'],
+            ['name' => 'one_time_fees.create', 'display_name' => 'Einmalige Gebuehren anlegen', 'group_name' => 'Gebuehren'],
+            ['name' => 'one_time_fees.edit', 'display_name' => 'Einmalige Gebuehren bearbeiten', 'group_name' => 'Gebuehren'],
+            ['name' => 'one_time_fees.delete', 'display_name' => 'Einmalige Gebuehren loeschen', 'group_name' => 'Gebuehren'],
+
             // Abrechnung
             ['name' => 'billing.view', 'display_name' => 'Abrechnung ansehen', 'group_name' => 'Abrechnung'],
             ['name' => 'billing.run', 'display_name' => 'Abrechnungslauf starten', 'group_name' => 'Abrechnung'],
@@ -76,6 +82,7 @@ class RolesAndPermissionsSeeder extends Seeder
         $vorstand->givePermissionTo([
             'members.view', 'members.create', 'members.edit', 'members.export',
             'departments.view',
+            'one_time_fees.view', 'one_time_fees.create', 'one_time_fees.edit',
             'billing.view', 'billing.run', 'billing.confirm', 'billing.export',
             'correspondence.view', 'correspondence.create', 'correspondence.send',
             'templates.view',

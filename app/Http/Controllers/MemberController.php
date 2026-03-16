@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Department;
 use App\Models\Member;
+use App\Rules\ValidIban;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
@@ -90,7 +91,7 @@ class MemberController extends Controller
             // Zahlungsinformationen
             'payment_method' => 'required|in:sepa_debit,bank_transfer,cash',
             'account_holder' => 'nullable|string|max:255',
-            'iban' => 'nullable|string|max:34',
+            'iban' => ['nullable', 'string', 'max:34', new ValidIban],
             'bic' => 'nullable|string|max:11',
             'bank_name' => 'nullable|string|max:255',
             'mandate_reference' => 'nullable|string|max:35',
@@ -104,6 +105,11 @@ class MemberController extends Controller
 
         $validated['created_by'] = auth()->id();
         $validated['updated_by'] = auth()->id();
+
+        // IBAN: Leerzeichen entfernen
+        if (! empty($validated['iban'])) {
+            $validated['iban'] = str_replace(' ', '', $validated['iban']);
+        }
 
         $member = Member::create($validated);
 
@@ -194,7 +200,7 @@ class MemberController extends Controller
             // Zahlungsinformationen
             'payment_method' => 'required|in:sepa_debit,bank_transfer,cash',
             'account_holder' => 'nullable|string|max:255',
-            'iban' => 'nullable|string|max:34',
+            'iban' => ['nullable', 'string', 'max:34', new ValidIban],
             'bic' => 'nullable|string|max:11',
             'bank_name' => 'nullable|string|max:255',
             'mandate_reference' => 'nullable|string|max:35',
@@ -207,6 +213,11 @@ class MemberController extends Controller
         ]);
 
         $validated['updated_by'] = auth()->id();
+
+        // IBAN: Leerzeichen entfernen
+        if (! empty($validated['iban'])) {
+            $validated['iban'] = str_replace(' ', '', $validated['iban']);
+        }
 
         $member->update($validated);
 
@@ -225,16 +236,7 @@ class MemberController extends Controller
         ];
 
         if ($activePayment) {
-            // Pruefen ob sich IBAN geaendert hat -> neuen Datensatz anlegen
-            $newIban = $validated['iban'] ?? null;
-            $existingIban = $activePayment->iban;
-
-            if ($newIban !== $existingIban && $existingIban !== null) {
-                $activePayment->update(['is_active' => false]);
-                $member->paymentDetails()->create($paymentData);
-            } else {
-                $activePayment->update($paymentData);
-            }
+            $activePayment->update($paymentData);
         } else {
             $member->paymentDetails()->create($paymentData);
         }

@@ -45,6 +45,12 @@
                         Abteilungen
                     </x-nav-link>
                     @endcan
+
+                    @can('billing.view')
+                    <x-nav-link :href="route('billing-runs.index')" :active="request()->routeIs('billing-runs.*') || request()->routeIs('one-time-fees.*') || request()->routeIs('sepa-exports.*')">
+                        Abrechnung
+                    </x-nav-link>
+                    @endcan
                 </div>
             </div>
 
@@ -128,6 +134,12 @@
             @can('departments.view')
             <x-responsive-nav-link :href="route('departments.index')" :active="request()->routeIs('departments.*')">
                 Abteilungen
+            </x-responsive-nav-link>
+            @endcan
+
+            @can('billing.view')
+            <x-responsive-nav-link :href="route('billing-runs.index')" :active="request()->routeIs('billing-runs.*') || request()->routeIs('one-time-fees.*') || request()->routeIs('sepa-exports.*')">
+                Abrechnung
             </x-responsive-nav-link>
             @endcan
         </div>
