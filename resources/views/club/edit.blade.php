@@ -156,8 +156,10 @@
                         <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                             <div>
                                 <label for="iban" class="block text-sm font-medium text-gray-700">IBAN</label>
-                                <input type="text" name="iban" id="iban" value="{{ old('iban', $club->iban) }}"
+                                <input type="text" name="iban" id="iban" value="{{ old('iban', $club->formatted_iban) }}" maxlength="42"
+                                    placeholder="DE89 3704 0044 0532 0130 00"
                                     class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm">
+                                @error('iban') <p class="mt-1 text-sm text-red-600">{{ $message }}</p> @enderror
                             </div>
                             <div>
                                 <label for="bic" class="block text-sm font-medium text-gray-700">BIC</label>

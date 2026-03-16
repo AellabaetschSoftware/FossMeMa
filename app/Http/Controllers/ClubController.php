@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Club;
+use App\Rules\ValidIban;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
@@ -38,12 +39,17 @@ class ClubController extends Controller
             'chairman_name' => 'nullable|string|max:255',
             'vice_chairman_name' => 'nullable|string|max:255',
             'treasurer_name' => 'nullable|string|max:255',
-            'iban' => 'nullable|string|max:34',
+            'iban' => ['nullable', 'string', 'max:34', new ValidIban],
             'bic' => 'nullable|string|max:20',
             'bank_name' => 'nullable|string|max:255',
             'account_holder' => 'nullable|string|max:255',
             'creditor_id' => 'nullable|string|max:35',
         ]);
+
+        // IBAN: Leerzeichen entfernen
+        if (! empty($validated['iban'])) {
+            $validated['iban'] = str_replace(' ', '', $validated['iban']);
+        }
 
         $club = Club::instance();
         $club->update($validated);

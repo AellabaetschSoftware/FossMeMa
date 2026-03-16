@@ -69,6 +69,19 @@ class Club extends Model
     }
 
     /**
+     * IBAN in 4er-Bloecken formatiert (z.B. DE89 3704 0044 0532 0130 00).
+     */
+    public function getFormattedIbanAttribute(): ?string
+    {
+        $iban = $this->iban;
+        if ($iban === null) {
+            return null;
+        }
+
+        return trim(chunk_split($iban, 4, ' '));
+    }
+
+    /**
      * Singleton-Instanz laden oder erstellen.
      */
     public static function instance(): self
