@@ -75,12 +75,16 @@ class CorrespondenceService
 
     /**
      * Serienbrief als PDF generieren (alle Empfaenger in einem Dokument).
+     *
+     * @return array{path: string, sent: int, failed: int}
      */
-    public function generateLetterPdf(CorrespondenceLog $log): string
+    public function generateLetterPdf(CorrespondenceLog $log): array
     {
         $log->load(['recipients.member.activeDepartments', 'recipients.member.activePaymentDetail']);
 
         $pages = [];
+        $results = ['sent' => 0, 'failed' => 0];
+
         foreach ($log->recipients as $recipient) {
             if ($recipient->member) {
                 $pages[] = [
@@ -88,6 +92,17 @@ class CorrespondenceService
                     'content' => $this->replacePlaceholders($log->body_snapshot, $recipient->member),
                     'subject' => $log->subject ? $this->replacePlaceholders($log->subject, $recipient->member) : null,
                 ];
+                $recipient->update([
+                    'status' => 'sent',
+                    'sent_at' => now(),
+                ]);
+                $results['sent']++;
+            } else {
+                $recipient->update([
+                    'status' => 'failed',
+                    'error_message' => 'Mitglied nicht gefunden.',
+                ]);
+                $results['failed']++;
             }
         }
 
@@ -106,7 +121,9 @@ class CorrespondenceService
 
         Storage::disk('local')->put($path, $pdf->output());
 
-        return $path;
+        $results['path'] = $path;
+
+        return $results;
     }
 
     /**
@@ -168,17 +185,17 @@ class CorrespondenceService
         array $memberIds,
         int $userId
     ): CorrespondenceLog {
+        $members = Member::whereIn('id', $memberIds)->get();
+
         $log = CorrespondenceLog::create([
             'template_id' => $templateId,
             'type' => $type,
             'subject' => $subject,
             'body_snapshot' => $body,
-            'recipient_count' => count($memberIds),
+            'recipient_count' => $members->count(),
             'status' => 'draft',
             'sent_by' => $userId,
         ]);
-
-        $members = Member::whereIn('id', $memberIds)->get();
 
         foreach ($members as $member) {
             CorrespondenceRecipient::create([

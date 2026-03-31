@@ -118,23 +118,28 @@ class CorrespondenceController extends Controller
 
         try {
             if ($correspondence->type === 'letter') {
-                // PDF generieren
-                $pdfPath = $this->correspondenceService->generateLetterPdf($correspondence);
+                // PDF generieren (markiert Empfaenger einzeln als sent/failed)
+                $results = $this->correspondenceService->generateLetterPdf($correspondence);
+
+                $status = match (true) {
+                    $results['failed'] === 0 => 'sent',
+                    $results['sent'] === 0 => 'failed',
+                    default => 'partially_sent',
+                };
 
                 $correspondence->update([
-                    'status' => 'sent',
+                    'status' => $status,
                     'sent_at' => now(),
-                    'pdf_file_path' => $pdfPath,
+                    'pdf_file_path' => $results['path'],
                 ]);
 
-                // Alle Empfaenger als versendet markieren
-                $correspondence->recipients()->update([
-                    'status' => 'sent',
-                    'sent_at' => now(),
-                ]);
+                $message = 'Serienbrief wurde als PDF erstellt. Sie koennen ihn jetzt herunterladen.';
+                if ($results['failed'] > 0) {
+                    $message .= " {$results['failed']} Empfaenger konnten nicht verarbeitet werden.";
+                }
 
                 return redirect()->route('correspondence.show', $correspondence)
-                    ->with('success', 'Serienbrief wurde als PDF erstellt. Sie koennen ihn jetzt herunterladen.');
+                    ->with($results['failed'] > 0 ? 'warning' : 'success', $message);
             }
 
             // E-Mail versenden
