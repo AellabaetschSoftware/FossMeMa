@@ -213,11 +213,36 @@
             document.getElementById('body-hidden').value = document.getElementById('editor').innerHTML;
         });
 
+        var savedSelection = null;
+
+        document.getElementById('editor').addEventListener('blur', function() {
+            var sel = window.getSelection();
+            if (sel.rangeCount > 0) {
+                savedSelection = sel.getRangeAt(0);
+            }
+        });
+
         document.querySelectorAll('.placeholder-insert').forEach(function(el) {
-            el.addEventListener('click', function() {
+            el.addEventListener('mousedown', function(e) {
+                e.preventDefault();
+            });
+            el.addEventListener('click', function(e) {
+                e.preventDefault();
                 var editor = document.getElementById('editor');
-                editor.focus();
-                document.execCommand('insertText', false, this.dataset.placeholder);
+                var placeholder = this.dataset.placeholder;
+
+                if (savedSelection && editor.contains(savedSelection.startContainer)) {
+                    var sel = window.getSelection();
+                    sel.removeAllRanges();
+                    sel.addRange(savedSelection);
+                } else {
+                    editor.focus();
+                    var sel = window.getSelection();
+                    sel.selectAllChildren(editor);
+                    sel.collapseToEnd();
+                }
+
+                document.execCommand('insertText', false, placeholder);
             });
         });
 

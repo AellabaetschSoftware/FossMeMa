@@ -54,7 +54,7 @@ class TemplateController extends Controller
         ]);
 
         $validated['is_default'] = $request->boolean('is_default');
-        $validated['is_active'] = $request->boolean('is_active', true);
+        $validated['is_active'] = $request->boolean('is_active');
         $validated['created_by'] = auth()->id();
         $validated['updated_by'] = auth()->id();
 
@@ -99,7 +99,7 @@ class TemplateController extends Controller
         ]);
 
         $validated['is_default'] = $request->boolean('is_default');
-        $validated['is_active'] = $request->boolean('is_active', true);
+        $validated['is_active'] = $request->boolean('is_active');
         $validated['updated_by'] = auth()->id();
 
         // Wenn als Standard gesetzt, andere Vorlagen gleichen Typs/Kategorie zuruecksetzen
