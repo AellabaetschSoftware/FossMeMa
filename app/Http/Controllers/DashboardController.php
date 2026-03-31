@@ -35,8 +35,7 @@ class DashboardController extends Controller
 
             $endOfMonth = $date->copy()->endOfMonth();
 
-            $count = Member::where('status', 'active')
-                ->where('entry_date', '<=', $endOfMonth)
+            $count = Member::where('entry_date', '<=', $endOfMonth)
                 ->where(function ($q) use ($endOfMonth) {
                     $q->whereNull('exit_date')
                         ->orWhere('exit_date', '>', $endOfMonth);

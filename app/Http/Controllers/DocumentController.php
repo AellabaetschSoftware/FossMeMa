@@ -62,7 +62,12 @@ class DocumentController extends Controller
         Storage::disk('local')->delete($document->file_path);
         $document->delete();
 
-        return redirect()->route('members.show', $member)
+        if ($member) {
+            return redirect()->route('members.show', $member)
+                ->with('success', 'Dokument wurde geloescht.');
+        }
+
+        return redirect()->route('members.index')
             ->with('success', 'Dokument wurde geloescht.');
     }
 }
