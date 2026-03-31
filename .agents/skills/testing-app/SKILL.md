@@ -1,3 +1,78 @@
+# FossMeMa Testing
+
+## Local Environment Setup
+
+1. Install dependencies: `composer install && npm install`
+2. Build assets: `npm run build`
+3. Run migrations: `php artisan migrate`
+4. Seed database: `php artisan db:seed`
+5. Start dev server: `php artisan serve --host=0.0.0.0 --port=8000`
+6. Access app at: http://localhost:8000
+
+## Test Credentials
+
+- **Admin**: `admin@fossmema.local` / `password` — has all permissions
+- **Readonly**: Create via Benutzer > Neuer Benutzer, assign `readonly` role — has no permissions by default
+
+## Running Tests
+
+- **PHPUnit**: `php artisan test`
+- **Lint (Pint)**: `./vendor/bin/pint`
+- **Pint check only**: `./vendor/bin/pint --test`
+
+## Key Testing Flows
+
+### Mitglieder (Members)
+- CRUD at `/members`
+- IBAN validation (jschaedl/iban-validation) — invalid IBANs rejected
+- IBAN masked on detail page (DE89 **** **** **** **30 00)
+- Department assignment with cascading fee structure dropdowns (Alpine.js)
+- Soft delete — member removed from list but data preserved
+
+### Abrechnung (Billing)
+- Workflow: Draft → Preview → Confirmed → Executed
+- One-time fees at `/one-time-fees`
+- SEPA export requires club IBAN/BIC/Glaeubiger-ID in Vereinsdaten
+- SEPA XML: pain.008.001.02 format via Sephpa library
+- FRST/RCUR sequence type based on mandate_first_used_at
+
+### Korrespondenz (Correspondence)
+- Templates at `/templates` with contenteditable WYSIWYG editor
+- Placeholders: click-to-insert from sidebar
+- Letter PDF: DomPDF, one A4 page per recipient
+- Email: Laravel mail, logged to correspondence_log
+
+### Audit-Log
+- Automatic via AuditObserver on 9 models
+- View at `/audit-logs` (requires audit.view permission)
+- Filters: Aktion, Objekttyp, Benutzer, Datum von/bis
+- Sensitive fields excluded: password, IBAN, BIC
+
+### Dokumente (Documents)
+- Upload on member detail page (`/members/{id}`)
+- Max 10 MB, whitelisted types: pdf,doc,docx,xls,xlsx,csv,txt,jpg,jpeg,png,gif,zip
+- Stored in `storage/app/documents/members/{id}/`
+
+### Dashboard
+- Chart.js via CDN (requires internet)
+- Member growth line chart (12 months)
+- Department distribution bar chart
+- Financial overview (billing runs, billed amount, SEPA)
+- Recent activity feed (last 10 audit entries)
+
+## Permission Enforcement
+
+- All routes use Spatie Permission middleware
+- Readonly user should get 403 on protected routes
+- Nav links hidden via @can directives
+- Test by creating readonly user and accessing protected URLs directly
+
+## Common Issues
+
+- **Seeder can't re-run**: Permissions already exist error. Use tinker to add new permissions: `Permission::firstOrCreate(['name' => 'perm.name', 'guard_name' => 'web'])`
+- **Port 8000 in use**: Previous server still running. Check with `lsof -i :8000`
+- **Blade ParseError**: Complex expressions in @json() may fail. Move to @php block first.
+- **Carbon mutation**: Always use `$date->copy()->endOfMonth()` not `$date->endOfMonth()` in loops
 # FossMeMa Testing & Development
 
 ## Dev Server Setup
