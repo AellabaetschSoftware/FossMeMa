@@ -51,6 +51,18 @@
                         Abrechnung
                     </x-nav-link>
                     @endcan
+
+                    @can('templates.view')
+                    <x-nav-link :href="route('templates.index')" :active="request()->routeIs('templates.*')">
+                        Vorlagen
+                    </x-nav-link>
+                    @endcan
+
+                    @can('correspondence.view')
+                    <x-nav-link :href="route('correspondence.index')" :active="request()->routeIs('correspondence.*')">
+                        Korrespondenz
+                    </x-nav-link>
+                    @endcan
                 </div>
             </div>
 
@@ -140,6 +152,18 @@
             @can('billing.view')
             <x-responsive-nav-link :href="route('billing-runs.index')" :active="request()->routeIs('billing-runs.*') || request()->routeIs('one-time-fees.*') || request()->routeIs('sepa-exports.*')">
                 Abrechnung
+            </x-responsive-nav-link>
+            @endcan
+
+            @can('templates.view')
+            <x-responsive-nav-link :href="route('templates.index')" :active="request()->routeIs('templates.*')">
+                Vorlagen
+            </x-responsive-nav-link>
+            @endcan
+
+            @can('correspondence.view')
+            <x-responsive-nav-link :href="route('correspondence.index')" :active="request()->routeIs('correspondence.*')">
+                Korrespondenz
             </x-responsive-nav-link>
             @endcan
         </div>

@@ -1,0 +1,156 @@
+<?php
+
+namespace App\Models;
+
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\SoftDeletes;
+
+class Template extends Model
+{
+    use SoftDeletes;
+
+    protected $fillable = [
+        'name',
+        'type',
+        'category',
+        'subject',
+        'body',
+        'is_default',
+        'is_active',
+        'created_by',
+        'updated_by',
+    ];
+
+    protected function casts(): array
+    {
+        return [
+            'is_default' => 'boolean',
+            'is_active' => 'boolean',
+        ];
+    }
+
+    /**
+     * Erstellt von (Benutzer).
+     */
+    public function creator(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'created_by');
+    }
+
+    /**
+     * Zuletzt bearbeitet von (Benutzer).
+     */
+    public function updater(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'updated_by');
+    }
+
+    /**
+     * Korrespondenz-Eintraege die diese Vorlage verwenden.
+     */
+    public function correspondenceLogs(): HasMany
+    {
+        return $this->hasMany(CorrespondenceLog::class);
+    }
+
+    /**
+     * Aktive Vorlagen eines bestimmten Typs.
+     */
+    public function scopeActive($query)
+    {
+        return $query->where('is_active', true);
+    }
+
+    /**
+     * Nach Typ filtern.
+     */
+    public function scopeOfType($query, string $type)
+    {
+        return $query->where('type', $type);
+    }
+
+    /**
+     * Typ-Label fuer Anzeige.
+     */
+    public function getTypeLabelAttribute(): string
+    {
+        return match ($this->type) {
+            'email' => 'E-Mail',
+            'letter' => 'Brief',
+            'sepa_mandate' => 'SEPA-Mandat',
+            default => $this->type,
+        };
+    }
+
+    /**
+     * Kategorie-Label fuer Anzeige.
+     */
+    public function getCategoryLabelAttribute(): string
+    {
+        return match ($this->category) {
+            'welcome' => 'Willkommen',
+            'exit' => 'Austritt',
+            'reminder' => 'Mahnung',
+            'general' => 'Allgemein',
+            'billing' => 'Abrechnung',
+            default => $this->category ?? '-',
+        };
+    }
+
+    /**
+     * Verfuegbare Platzhalter je nach Typ.
+     */
+    public static function availablePlaceholders(): array
+    {
+        return [
+            'Vereinsdaten' => [
+                '{{verein.name}}' => 'Vereinsname (offiziell)',
+                '{{verein.name_kurz}}' => 'Vereinsname (kurz)',
+                '{{verein.strasse}}' => 'Strasse + Hausnummer',
+                '{{verein.plz}}' => 'PLZ',
+                '{{verein.ort}}' => 'Ort',
+                '{{verein.email}}' => 'E-Mail',
+                '{{verein.homepage}}' => 'Website',
+                '{{verein.telefon}}' => 'Telefon',
+                '{{verein.vorsitzender}}' => '1. Vorsitzende/r',
+                '{{verein.kassenwart}}' => 'Kassenwart',
+                '{{verein.registernummer}}' => 'Vereinsregisternummer',
+                '{{verein.steuernummer}}' => 'Steuernummer',
+                '{{verein.iban}}' => 'IBAN (formatiert)',
+                '{{verein.bic}}' => 'BIC',
+                '{{verein.glaeubigerid}}' => 'Glaeubiger-ID',
+                '{{verein.bankname}}' => 'Bankname',
+            ],
+            'Mitgliedsdaten' => [
+                '{{mitglied.anrede}}' => 'Anrede',
+                '{{mitglied.titel}}' => 'Titel',
+                '{{mitglied.vorname}}' => 'Vorname',
+                '{{mitglied.nachname}}' => 'Nachname',
+                '{{mitglied.strasse}}' => 'Strasse + Hausnummer',
+                '{{mitglied.plz}}' => 'PLZ',
+                '{{mitglied.ort}}' => 'Ort',
+                '{{mitglied.email}}' => 'E-Mail',
+                '{{mitglied.telefon}}' => 'Telefon',
+                '{{mitglied.mitgliedsnummer}}' => 'Mitgliedsnummer',
+                '{{mitglied.eintrittsdatum}}' => 'Eintrittsdatum',
+                '{{mitglied.geburtsdatum}}' => 'Geburtsdatum',
+                '{{mitglied.status}}' => 'Status',
+                '{{mitglied.abteilungen}}' => 'Abteilungen (kommagetrennt)',
+                '{{mitglied.beitrag}}' => 'Monatsbeitrag gesamt',
+                '{{mitglied.zahlungsart}}' => 'Zahlungsart',
+            ],
+            'SEPA-spezifisch' => [
+                '{{sepa.mandatsreferenz}}' => 'Mandatsreferenz',
+                '{{sepa.mandatsdatum}}' => 'Mandatsdatum',
+                '{{sepa.iban_masked}}' => 'IBAN (maskiert)',
+                '{{sepa.kontoinhaber}}' => 'Kontoinhaber',
+            ],
+            'System' => [
+                '{{datum.heute}}' => 'Heutiges Datum',
+                '{{datum.jahr}}' => 'Aktuelles Jahr',
+            ],
+        ];
+    }
+}
