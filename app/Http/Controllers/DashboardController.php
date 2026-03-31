@@ -33,11 +33,13 @@ class DashboardController extends Controller
             $date = Carbon::now()->subMonths($i);
             $monthLabel = $date->translatedFormat('M Y');
 
+            $endOfMonth = $date->copy()->endOfMonth();
+
             $count = Member::where('status', 'active')
-                ->where('entry_date', '<=', $date->endOfMonth())
-                ->where(function ($q) use ($date) {
+                ->where('entry_date', '<=', $endOfMonth)
+                ->where(function ($q) use ($endOfMonth) {
                     $q->whereNull('exit_date')
-                        ->orWhere('exit_date', '>', $date->endOfMonth());
+                        ->orWhere('exit_date', '>', $endOfMonth);
                 })
                 ->count();
 

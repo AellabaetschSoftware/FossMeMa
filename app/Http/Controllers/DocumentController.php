@@ -17,7 +17,7 @@ class DocumentController extends Controller
     public function store(Request $request, Member $member): RedirectResponse
     {
         $validated = $request->validate([
-            'file' => 'required|file|max:10240', // Max 10 MB
+            'file' => 'required|file|max:10240|mimes:pdf,doc,docx,xls,xlsx,csv,txt,jpg,jpeg,png,gif,zip', // Max 10 MB
             'description' => 'nullable|string|max:500',
         ]);
 
