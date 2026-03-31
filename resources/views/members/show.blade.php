@@ -239,6 +239,78 @@
                 </div>
             </div>
 
+            <!-- Dokumente -->
+            <div class="bg-white overflow-hidden shadow-sm sm:rounded-lg mb-6">
+                <div class="p-6">
+                    <div class="flex justify-between items-center mb-4">
+                        <h3 class="text-lg font-medium text-gray-900">Dokumente</h3>
+                    </div>
+
+                    @if ($member->documents->count() > 0)
+                        <table class="min-w-full divide-y divide-gray-200 mb-4">
+                            <thead class="bg-gray-50">
+                                <tr>
+                                    <th class="px-4 py-2 text-left text-xs font-medium text-gray-500 uppercase">Dateiname</th>
+                                    <th class="px-4 py-2 text-left text-xs font-medium text-gray-500 uppercase">Beschreibung</th>
+                                    <th class="px-4 py-2 text-left text-xs font-medium text-gray-500 uppercase">Groesse</th>
+                                    <th class="px-4 py-2 text-left text-xs font-medium text-gray-500 uppercase">Hochgeladen</th>
+                                    <th class="px-4 py-2 text-left text-xs font-medium text-gray-500 uppercase">Aktionen</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-gray-200">
+                                @foreach ($member->documents as $doc)
+                                    <tr>
+                                        <td class="px-4 py-2 text-sm text-gray-900">
+                                            {{ $doc->file_name }}
+                                        </td>
+                                        <td class="px-4 py-2 text-sm text-gray-500">{{ $doc->description ?? '-' }}</td>
+                                        <td class="px-4 py-2 text-sm text-gray-500 whitespace-nowrap">{{ $doc->formatted_file_size }}</td>
+                                        <td class="px-4 py-2 text-sm text-gray-500 whitespace-nowrap">
+                                            {{ $doc->created_at->format('d.m.Y') }}
+                                            <br><span class="text-xs">{{ $doc->uploader?->name }}</span>
+                                        </td>
+                                        <td class="px-4 py-2 text-sm whitespace-nowrap">
+                                            <a href="{{ route('documents.download', $doc) }}" class="text-indigo-600 hover:text-indigo-900 mr-3">Download</a>
+                                            @can('members.edit')
+                                                <form method="POST" action="{{ route('documents.destroy', $doc) }}" class="inline" onsubmit="return confirm('Dokument wirklich loeschen?')">
+                                                    @csrf
+                                                    @method('DELETE')
+                                                    <button type="submit" class="text-red-600 hover:text-red-900">Loeschen</button>
+                                                </form>
+                                            @endcan
+                                        </td>
+                                    </tr>
+                                @endforeach
+                            </tbody>
+                        </table>
+                    @else
+                        <p class="text-sm text-gray-500 mb-4">Keine Dokumente vorhanden.</p>
+                    @endif
+
+                    @can('members.edit')
+                        <form method="POST" action="{{ route('members.documents.store', $member) }}" enctype="multipart/form-data" class="border-t pt-4 mt-4">
+                            @csrf
+                            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 mb-1">Datei</label>
+                                    <input type="file" name="file" required class="w-full text-sm text-gray-500 file:mr-4 file:py-2 file:px-4 file:rounded file:border-0 file:text-sm file:font-semibold file:bg-indigo-50 file:text-indigo-700 hover:file:bg-indigo-100">
+                                    @error('file') <p class="text-red-500 text-xs mt-1">{{ $message }}</p> @enderror
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 mb-1">Beschreibung (optional)</label>
+                                    <input type="text" name="description" class="w-full border-gray-300 rounded-md shadow-sm text-sm" placeholder="z.B. Beitrittserkaerung">
+                                </div>
+                                <div class="flex items-end">
+                                    <button type="submit" class="px-4 py-2 bg-indigo-600 text-white rounded-md hover:bg-indigo-700 text-sm">
+                                        Hochladen
+                                    </button>
+                                </div>
+                            </div>
+                        </form>
+                    @endcan
+                </div>
+            </div>
+
             <!-- Meta -->
             <div class="bg-white overflow-hidden shadow-sm sm:rounded-lg">
                 <div class="p-6">

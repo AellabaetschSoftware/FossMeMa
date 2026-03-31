@@ -152,6 +152,7 @@ class MemberController extends Controller
             'activePaymentDetail',
             'creator',
             'updater',
+            'documents.uploader',
         ]);
 
         return view('members.show', compact('member'));

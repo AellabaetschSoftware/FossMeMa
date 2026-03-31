@@ -87,6 +87,7 @@ class RolesAndPermissionsSeeder extends Seeder
             'correspondence.view', 'correspondence.create', 'correspondence.send',
             'templates.view',
             'club.edit',
+            'audit.view',
         ]);
 
         $abteilungsleiter = Role::create(['name' => 'abteilungsleiter', 'guard_name' => 'web']);

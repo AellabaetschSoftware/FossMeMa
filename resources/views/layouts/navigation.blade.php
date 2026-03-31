@@ -51,6 +51,12 @@
                         Abrechnung
                     </x-nav-link>
                     @endcan
+
+                    @can('audit.view')
+                    <x-nav-link :href="route('audit-logs.index')" :active="request()->routeIs('audit-logs.*')">
+                        Protokoll
+                    </x-nav-link>
+                    @endcan
                 </div>
             </div>
 
@@ -140,6 +146,12 @@
             @can('billing.view')
             <x-responsive-nav-link :href="route('billing-runs.index')" :active="request()->routeIs('billing-runs.*') || request()->routeIs('one-time-fees.*') || request()->routeIs('sepa-exports.*')">
                 Abrechnung
+            </x-responsive-nav-link>
+            @endcan
+
+            @can('audit.view')
+            <x-responsive-nav-link :href="route('audit-logs.index')" :active="request()->routeIs('audit-logs.*')">
+                Protokoll
             </x-responsive-nav-link>
             @endcan
         </div>
