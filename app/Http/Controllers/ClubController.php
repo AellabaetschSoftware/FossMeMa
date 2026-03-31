@@ -39,7 +39,7 @@ class ClubController extends Controller
             'chairman_name' => 'nullable|string|max:255',
             'vice_chairman_name' => 'nullable|string|max:255',
             'treasurer_name' => 'nullable|string|max:255',
-            'iban' => ['nullable', 'string', 'max:34', new ValidIban],
+            'iban' => ['nullable', 'string', 'max:42', new ValidIban],
             'bic' => 'nullable|string|max:20',
             'bank_name' => 'nullable|string|max:255',
             'account_holder' => 'nullable|string|max:255',
