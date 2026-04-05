@@ -7,63 +7,180 @@
 
     <div class="py-12">
         <div class="max-w-7xl mx-auto sm:px-6 lg:px-8">
-            <div class="bg-white overflow-hidden shadow-sm sm:rounded-lg">
-                <div class="p-6 text-gray-900">
-                    <h3 class="text-lg font-medium mb-4">Willkommen bei FossMeMa</h3>
-                    <p class="text-gray-600 mb-6">Die freie Open-Source Mitgliederverwaltung fuer Vereine.</p>
+            {{-- Statistik-Karten --}}
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
+                <div class="bg-white overflow-hidden shadow-sm sm:rounded-lg p-6">
+                    <div class="text-sm font-medium text-gray-500">Aktive Mitglieder</div>
+                    <div class="text-3xl font-bold text-indigo-600 mt-1">{{ $totalMembers }}</div>
+                </div>
+                <div class="bg-white overflow-hidden shadow-sm sm:rounded-lg p-6">
+                    <div class="text-sm font-medium text-gray-500">Neue Mitglieder ({{ date('Y') }})</div>
+                    <div class="text-3xl font-bold text-green-600 mt-1">{{ $newMembersThisYear }}</div>
+                </div>
+                <div class="bg-white overflow-hidden shadow-sm sm:rounded-lg p-6">
+                    <div class="text-sm font-medium text-gray-500">Austritte ({{ date('Y') }})</div>
+                    <div class="text-3xl font-bold text-red-600 mt-1">{{ $exitedThisYear }}</div>
+                </div>
+                <div class="bg-white overflow-hidden shadow-sm sm:rounded-lg p-6">
+                    <div class="text-sm font-medium text-gray-500">Abteilungen</div>
+                    <div class="text-3xl font-bold text-teal-600 mt-1">{{ $totalDepartments }}</div>
+                </div>
+            </div>
 
-                    <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
-                        @can('club.edit')
-                        <a href="{{ route('club.edit') }}" class="block p-6 bg-indigo-50 rounded-lg hover:bg-indigo-100 transition">
-                            <h4 class="font-semibold text-indigo-900">Vereinsdaten</h4>
-                            <p class="text-sm text-indigo-700 mt-1">Stammdaten des Vereins verwalten</p>
+            {{-- Charts --}}
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
+                <div class="bg-white overflow-hidden shadow-sm sm:rounded-lg p-6">
+                    <h3 class="text-lg font-medium text-gray-900 mb-4">Mitglieder-Entwicklung (12 Monate)</h3>
+                    <canvas id="memberGrowthChart" height="200"></canvas>
+                </div>
+                <div class="bg-white overflow-hidden shadow-sm sm:rounded-lg p-6">
+                    <h3 class="text-lg font-medium text-gray-900 mb-4">Mitglieder nach Abteilung</h3>
+                    <canvas id="departmentChart" height="200"></canvas>
+                </div>
+            </div>
+
+            {{-- Finanz-Uebersicht & Schnellzugriff --}}
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
+                @can('billing.view')
+                <div class="bg-white overflow-hidden shadow-sm sm:rounded-lg p-6">
+                    <h3 class="text-lg font-medium text-gray-900 mb-4">Finanzen ({{ date('Y') }})</h3>
+                    <dl class="space-y-3">
+                        <div class="flex justify-between">
+                            <dt class="text-sm text-gray-500">Abrechnungslaeufe</dt>
+                            <dd class="text-sm font-medium text-gray-900">{{ $billingRunsThisYear }}</dd>
+                        </div>
+                        <div class="flex justify-between">
+                            <dt class="text-sm text-gray-500">Abgerechneter Betrag</dt>
+                            <dd class="text-sm font-medium text-gray-900">{{ number_format($totalBilled, 2, ',', '.') }} EUR</dd>
+                        </div>
+                        <div class="flex justify-between">
+                            <dt class="text-sm text-gray-500">SEPA-Einzuege</dt>
+                            <dd class="text-sm font-medium text-gray-900">{{ number_format($totalSepa, 2, ',', '.') }} EUR</dd>
+                        </div>
+                    </dl>
+                </div>
+                @endcan
+
+                <div class="bg-white overflow-hidden shadow-sm sm:rounded-lg p-6">
+                    <h3 class="text-lg font-medium text-gray-900 mb-4">Schnellzugriff</h3>
+                    <div class="grid grid-cols-2 gap-3">
+                        @can('members.create')
+                        <a href="{{ route('members.create') }}" class="block p-3 bg-indigo-50 rounded-lg hover:bg-indigo-100 transition text-sm text-indigo-700 font-medium">
+                            + Neues Mitglied
                         </a>
                         @endcan
-
-                        @can('users.view')
-                        <a href="{{ route('users.index') }}" class="block p-6 bg-green-50 rounded-lg hover:bg-green-100 transition">
-                            <h4 class="font-semibold text-green-900">Benutzer</h4>
-                            <p class="text-sm text-green-700 mt-1">Benutzer und Zugaenge verwalten</p>
+                        @can('billing.run')
+                        <a href="{{ route('billing-runs.create') }}" class="block p-3 bg-rose-50 rounded-lg hover:bg-rose-100 transition text-sm text-rose-700 font-medium">
+                            + Neuer Abrechnungslauf
                         </a>
                         @endcan
-
-                        @can('users.view')
-                        <a href="{{ route('roles.index') }}" class="block p-6 bg-purple-50 rounded-lg hover:bg-purple-100 transition">
-                            <h4 class="font-semibold text-purple-900">Rollen</h4>
-                            <p class="text-sm text-purple-700 mt-1">Rollen und Berechtigungen konfigurieren</p>
-                        </a>
-                        @endcan
-
                         @can('members.view')
-                        <a href="{{ route('members.index') }}" class="block p-6 bg-orange-50 rounded-lg hover:bg-orange-100 transition">
-                            <h4 class="font-semibold text-orange-900">Mitglieder</h4>
-                            <p class="text-sm text-orange-700 mt-1">Mitglieder verwalten, suchen und filtern</p>
+                        <a href="{{ route('members.index') }}" class="block p-3 bg-orange-50 rounded-lg hover:bg-orange-100 transition text-sm text-orange-700 font-medium">
+                            Mitglieder anzeigen
                         </a>
                         @endcan
-
-                        @can('departments.view')
-                        <a href="{{ route('departments.index') }}" class="block p-6 bg-teal-50 rounded-lg hover:bg-teal-100 transition">
-                            <h4 class="font-semibold text-teal-900">Abteilungen</h4>
-                            <p class="text-sm text-teal-700 mt-1">Abteilungen und Beitragsstrukturen verwalten</p>
-                        </a>
-                        @endcan
-
                         @can('billing.view')
-                        <a href="{{ route('billing-runs.index') }}" class="block p-6 bg-rose-50 rounded-lg hover:bg-rose-100 transition">
-                            <h4 class="font-semibold text-rose-900">Abrechnung</h4>
-                            <p class="text-sm text-rose-700 mt-1">Abrechnungslaeufe, Rechnungen und SEPA-Exporte</p>
+                        <a href="{{ route('billing-runs.index') }}" class="block p-3 bg-green-50 rounded-lg hover:bg-green-100 transition text-sm text-green-700 font-medium">
+                            Abrechnungen anzeigen
                         </a>
                         @endcan
-
                         @can('one_time_fees.view')
-                        <a href="{{ route('one-time-fees.index') }}" class="block p-6 bg-amber-50 rounded-lg hover:bg-amber-100 transition">
-                            <h4 class="font-semibold text-amber-900">Einmalige Gebuehren</h4>
-                            <p class="text-sm text-amber-700 mt-1">Einmalige Gebuehren verwalten</p>
+                        <a href="{{ route('one-time-fees.index') }}" class="block p-3 bg-amber-50 rounded-lg hover:bg-amber-100 transition text-sm text-amber-700 font-medium">
+                            Einmalige Gebuehren
                         </a>
                         @endcan
                     </div>
                 </div>
             </div>
+
+            {{-- Letzte Aktivitaeten --}}
+            @can('audit.view')
+            <div class="bg-white overflow-hidden shadow-sm sm:rounded-lg p-6">
+                <div class="flex justify-between items-center mb-4">
+                    <h3 class="text-lg font-medium text-gray-900">Letzte Aktivitaeten</h3>
+                    <a href="{{ route('audit-logs.index') }}" class="text-sm text-indigo-600 hover:text-indigo-900">Alle anzeigen &rarr;</a>
+                </div>
+                @if($recentActivity->count() > 0)
+                    <div class="space-y-3">
+                        @foreach($recentActivity as $activity)
+                            <div class="flex items-start space-x-3 text-sm">
+                                <span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium {{ $activity->action_color }} whitespace-nowrap">
+                                    {{ $activity->action_label }}
+                                </span>
+                                <div class="flex-1 text-gray-600">
+                                    <span class="font-medium text-gray-900">{{ $activity->user?->name ?? 'System' }}</span>
+                                    hat
+                                    <span class="font-medium">{{ $activity->auditable_type_label }} #{{ $activity->auditable_id }}</span>
+                                    {{ $activity->action === 'created' ? 'erstellt' : ($activity->action === 'updated' ? 'bearbeitet' : ($activity->action === 'deleted' ? 'geloescht' : $activity->action_label)) }}
+                                </div>
+                                <span class="text-xs text-gray-400 whitespace-nowrap">{{ $activity->created_at->diffForHumans() }}</span>
+                            </div>
+                        @endforeach
+                    </div>
+                @else
+                    <p class="text-sm text-gray-500">Keine Aktivitaeten vorhanden.</p>
+                @endif
+            </div>
+            @endcan
         </div>
     </div>
+
+    @push('scripts')
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const memberData = @json($memberGrowth);
+            new Chart(document.getElementById('memberGrowthChart'), {
+                type: 'line',
+                data: {
+                    labels: memberData.map(d => d.label),
+                    datasets: [{
+                        label: 'Aktive Mitglieder',
+                        data: memberData.map(d => d.count),
+                        borderColor: 'rgb(79, 70, 229)',
+                        backgroundColor: 'rgba(79, 70, 229, 0.1)',
+                        fill: true,
+                        tension: 0.3,
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    plugins: { legend: { display: false } },
+                    scales: {
+                        y: { beginAtZero: true, ticks: { precision: 0 } },
+                        x: { ticks: { maxRotation: 45 } }
+                    }
+                }
+            });
+
+            const deptData = @json($departmentDistribution);
+            const colors = [
+                'rgb(79, 70, 229)', 'rgb(16, 185, 129)', 'rgb(245, 158, 11)',
+                'rgb(239, 68, 68)', 'rgb(14, 165, 233)', 'rgb(168, 85, 247)',
+                'rgb(236, 72, 153)', 'rgb(20, 184, 166)', 'rgb(251, 146, 60)',
+                'rgb(139, 92, 246)'
+            ];
+            new Chart(document.getElementById('departmentChart'), {
+                type: 'bar',
+                data: {
+                    labels: deptData.map(d => d.name),
+                    datasets: [{
+                        label: 'Mitglieder',
+                        data: deptData.map(d => d.count),
+                        backgroundColor: deptData.map((_, i) => colors[i % colors.length] + '80'),
+                        borderColor: deptData.map((_, i) => colors[i % colors.length]),
+                        borderWidth: 1,
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    plugins: { legend: { display: false } },
+                    scales: {
+                        y: { beginAtZero: true, ticks: { precision: 0 } }
+                    }
+                }
+            });
+        });
+    </script>
+    @endpush
 </x-app-layout>

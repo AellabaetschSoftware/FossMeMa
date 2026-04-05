@@ -1,9 +1,12 @@
 <?php
 
+use App\Http\Controllers\AuditLogController;
 use App\Http\Controllers\BillingRunController;
 use App\Http\Controllers\ClubController;
 use App\Http\Controllers\CorrespondenceController;
+use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\DepartmentController;
+use App\Http\Controllers\DocumentController;
 use App\Http\Controllers\FeeStructureController;
 use App\Http\Controllers\MemberController;
 use App\Http\Controllers\OneTimeFeeController;
@@ -18,9 +21,8 @@ Route::get('/', function () {
     return redirect()->route('dashboard');
 });
 
-Route::get('/dashboard', function () {
-    return view('dashboard');
-})->middleware(['auth', 'verified'])->name('dashboard');
+Route::get('/dashboard', [DashboardController::class, 'index'])
+    ->middleware(['auth', 'verified'])->name('dashboard');
 
 Route::middleware('auth')->group(function () {
     // Profil
@@ -189,6 +191,21 @@ Route::middleware('auth')->group(function () {
         Route::get('/correspondence', [CorrespondenceController::class, 'index'])->name('correspondence.index');
         Route::get('/correspondence/{correspondence}', [CorrespondenceController::class, 'show'])->name('correspondence.show');
         Route::get('/correspondence/{correspondence}/download-pdf', [CorrespondenceController::class, 'downloadPdf'])->name('correspondence.download-pdf');
+    });
+
+    // Audit-Log
+    Route::middleware('permission:audit.view')->group(function () {
+        Route::get('/audit-logs', [AuditLogController::class, 'index'])->name('audit-logs.index');
+    });
+
+    // Dokumente
+    Route::middleware('permission:members.edit')->group(function () {
+        Route::post('/members/{member}/documents', [DocumentController::class, 'store'])->name('members.documents.store');
+        Route::delete('/documents/{document}', [DocumentController::class, 'destroy'])->name('documents.destroy');
+    });
+
+    Route::middleware('permission:members.view')->group(function () {
+        Route::get('/documents/{document}/download', [DocumentController::class, 'download'])->name('documents.download');
     });
 });
 
