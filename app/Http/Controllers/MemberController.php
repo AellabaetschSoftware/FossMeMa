@@ -91,7 +91,7 @@ class MemberController extends Controller
             // Zahlungsinformationen
             'payment_method' => 'required|in:sepa_debit,bank_transfer,cash',
             'account_holder' => 'nullable|string|max:255',
-            'iban' => ['nullable', 'string', 'max:34', new ValidIban],
+            'iban' => ['nullable', 'string', 'max:42', new ValidIban],
             'bic' => 'nullable|string|max:11',
             'bank_name' => 'nullable|string|max:255',
             'mandate_reference' => 'nullable|string|max:35',
@@ -201,7 +201,7 @@ class MemberController extends Controller
             // Zahlungsinformationen
             'payment_method' => 'required|in:sepa_debit,bank_transfer,cash',
             'account_holder' => 'nullable|string|max:255',
-            'iban' => ['nullable', 'string', 'max:34', new ValidIban],
+            'iban' => ['nullable', 'string', 'max:42', new ValidIban],
             'bic' => 'nullable|string|max:11',
             'bank_name' => 'nullable|string|max:255',
             'mandate_reference' => 'nullable|string|max:35',

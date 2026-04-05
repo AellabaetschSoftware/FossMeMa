@@ -81,27 +81,6 @@ class SepaXmlService
 
         $batchBooking = Setting::get('sepa', 'batch_booking', true);
 
-        // Payment-Information hinzufuegen
-        try {
-            $paymentInfo = $sepaFile->addCollection([
-                'pmtInfId' => 'PMT-'.$messageId,
-                'lclInstrm' => 'CORE',
-                'seqTp' => SepaUtilities::SEQUENCE_TYPE_RECURRING,
-                'cdtr' => $club->account_holder ?? $club->name,
-                'iban' => $club->iban,
-                'bic' => $club->bic,
-                'ci' => $club->creditor_id,
-                'ccy' => 'EUR',
-                'btchBookg' => $batchBooking ? 'true' : 'false',
-                'reqdColltnDt' => $collectionDate,
-            ]);
-        } catch (\Throwable $e) {
-            throw new \RuntimeException(
-                'SEPA-Lastschrift-Erstellung fehlgeschlagen: '.$e->getMessage()
-                .'. Bitte IBAN, BIC und Glaeubiger-ID in den Vereinsdaten pruefen.'
-            );
-        }
-
         // SEPA-faehige Rechnungen laden
         $sepaInvoices = $billingRun->invoices()
             ->where('payment_method', 'sepa_debit')
@@ -109,9 +88,8 @@ class SepaXmlService
             ->with(['member.activePaymentDetail'])
             ->get();
 
-        $totalAmount = 0;
-        $transactionCount = 0;
-        $transactions = [];
+        // Rechnungen nach Sequenztyp gruppieren (FRST vs RCUR)
+        $groupedInvoices = ['FRST' => [], 'RCUR' => []];
 
         foreach ($sepaInvoices as $invoice) {
             $paymentDetail = $invoice->member->activePaymentDetail;
@@ -124,44 +102,83 @@ class SepaXmlService
                 continue;
             }
 
-            // Sequenztyp bestimmen (FRST beim ersten Einzug, danach RCUR)
-            $sequenceType = $paymentDetail->mandate_first_used_at
-                ? SepaUtilities::SEQUENCE_TYPE_RECURRING
-                : SepaUtilities::SEQUENCE_TYPE_FIRST;
+            $seqType = $paymentDetail->mandate_first_used_at ? 'RCUR' : 'FRST';
+            $groupedInvoices[$seqType][] = $invoice;
+        }
 
-            $endToEndId = $this->generateEndToEndId($invoice);
-            $remittanceInfo = $this->generateRemittanceInfo($invoice, $billingRun);
+        $totalAmount = 0;
+        $transactionCount = 0;
+        $transactions = [];
+
+        // Fuer jeden Sequenztyp eine eigene Collection (PaymentInformation) erstellen
+        $seqTypeMap = [
+            'FRST' => SepaUtilities::SEQUENCE_TYPE_FIRST,
+            'RCUR' => SepaUtilities::SEQUENCE_TYPE_RECURRING,
+        ];
+
+        foreach ($seqTypeMap as $seqLabel => $sepaSeqType) {
+            if (empty($groupedInvoices[$seqLabel])) {
+                continue;
+            }
 
             try {
-                $paymentInfo->addPayment([
-                    'pmtId' => $endToEndId,
-                    'instdAmt' => number_format((float) $invoice->total_amount, 2, '.', ''),
-                    'mndtId' => $paymentDetail->mandate_reference,
-                    'dtOfSgntr' => $paymentDetail->mandate_date?->format('Y-m-d') ?? now()->format('Y-m-d'),
-                    'dbtr' => $paymentDetail->account_holder ?? $invoice->member->full_name,
-                    'iban' => $paymentDetail->iban,
-                    'bic' => $paymentDetail->bic,
-                    'rmtInf' => $remittanceInfo,
+                $paymentInfo = $sepaFile->addCollection([
+                    'pmtInfId' => 'PMT-'.$messageId.'-'.$seqLabel,
+                    'lclInstrm' => 'CORE',
+                    'seqTp' => $sepaSeqType,
+                    'cdtr' => $club->account_holder ?? $club->name,
+                    'iban' => $club->iban,
+                    'bic' => $club->bic,
+                    'ci' => $club->creditor_id,
+                    'ccy' => 'EUR',
+                    'btchBookg' => $batchBooking ? 'true' : 'false',
+                    'reqdColltnDt' => $collectionDate,
                 ]);
             } catch (\Throwable $e) {
                 throw new \RuntimeException(
-                    'SEPA-Zahlung fuer Mitglied '.$invoice->member->full_name.' fehlgeschlagen: '
-                    .$e->getMessage().'. Bitte Zahlungsdaten des Mitglieds pruefen.'
+                    'SEPA-Lastschrift-Erstellung fehlgeschlagen: '.$e->getMessage()
+                    .'. Bitte IBAN, BIC und Glaeubiger-ID in den Vereinsdaten pruefen.'
                 );
             }
 
-            $transactions[] = [
-                'invoice' => $invoice,
-                'amount' => $invoice->total_amount,
-                'mandate_reference' => $paymentDetail->mandate_reference,
-                'mandate_date' => $paymentDetail->mandate_date ?? now(),
-                'sequence_type' => $paymentDetail->mandate_first_used_at ? 'RCUR' : 'FRST',
-                'end_to_end_id' => $endToEndId,
-                'remittance_info' => $remittanceInfo,
-            ];
+            foreach ($groupedInvoices[$seqLabel] as $invoice) {
+                $paymentDetail = $invoice->member->activePaymentDetail;
 
-            $totalAmount += (float) $invoice->total_amount;
-            $transactionCount++;
+                $endToEndId = $this->generateEndToEndId($invoice);
+                $remittanceInfo = $this->generateRemittanceInfo($invoice, $billingRun);
+
+                try {
+                    $paymentInfo->addPayment([
+                        'pmtId' => $endToEndId,
+                        'instdAmt' => number_format((float) $invoice->total_amount, 2, '.', ''),
+                        'mndtId' => $paymentDetail->mandate_reference,
+                        'dtOfSgntr' => $paymentDetail->mandate_date?->format('Y-m-d') ?? now()->format('Y-m-d'),
+                        'dbtr' => $paymentDetail->account_holder ?? $invoice->member->full_name,
+                        'iban' => $paymentDetail->iban,
+                        'bic' => $paymentDetail->bic,
+                        'rmtInf' => $remittanceInfo,
+                    ]);
+                } catch (\Throwable $e) {
+                    throw new \RuntimeException(
+                        'SEPA-Zahlung fuer Mitglied '.$invoice->member->full_name.' fehlgeschlagen: '
+                        .$e->getMessage().'. Bitte Zahlungsdaten des Mitglieds pruefen.'
+                    );
+                }
+
+                $transactions[] = [
+                    'invoice' => $invoice,
+                    'amount' => $invoice->total_amount,
+                    'mandate_reference' => $paymentDetail->mandate_reference,
+                    'mandate_date' => $paymentDetail->mandate_date ?? now(),
+                    'sequence_type' => $seqLabel,
+                    'end_to_end_id' => $endToEndId,
+                    'remittance_info' => $remittanceInfo,
+                ];
+
+                $totalAmount += (float) $invoice->total_amount;
+                $transactionCount++;
+            }
+
         }
 
         if ($transactionCount === 0) {
@@ -176,7 +193,7 @@ class SepaXmlService
                 'SEPA-XML-Generierung fehlgeschlagen: '.$e->getMessage()
             );
         }
-        $fileName = 'SEPA_'.now()->format('Y-m-d').'_'.str_pad((string) $billingRun->id, 3, '0', STR_PAD_LEFT).'.xml';
+        $fileName = 'SEPA_'.now()->format('Y-m-d').'_'.str_pad((string) $billingRun->id, 3, '0', STR_PAD_LEFT).'_'.$messageId.'.xml';
         $filePath = 'sepa/'.$fileName;
 
         Storage::disk('local')->put($filePath, $xmlContent);

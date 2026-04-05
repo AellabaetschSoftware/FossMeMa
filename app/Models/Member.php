@@ -130,6 +130,14 @@ class Member extends Model
     }
 
     /**
+     * Korrespondenz-Empfaenger.
+     */
+    public function correspondenceRecipients(): HasMany
+    {
+        return $this->hasMany(CorrespondenceRecipient::class);
+    }
+
+    /**
      * Erstellt von (Benutzer).
      */
     public function creator(): BelongsTo

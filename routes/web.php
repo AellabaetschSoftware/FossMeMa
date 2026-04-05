@@ -3,6 +3,7 @@
 use App\Http\Controllers\AuditLogController;
 use App\Http\Controllers\BillingRunController;
 use App\Http\Controllers\ClubController;
+use App\Http\Controllers\CorrespondenceController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\DepartmentController;
 use App\Http\Controllers\DocumentController;
@@ -12,6 +13,7 @@ use App\Http\Controllers\OneTimeFeeController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\RoleController;
 use App\Http\Controllers\SepaExportController;
+use App\Http\Controllers\TemplateController;
 use App\Http\Controllers\UserController;
 use Illuminate\Support\Facades\Route;
 
@@ -151,6 +153,44 @@ Route::middleware('auth')->group(function () {
         Route::get('/sepa-exports', [SepaExportController::class, 'index'])->name('sepa-exports.index');
         Route::get('/sepa-exports/{sepaExport}', [SepaExportController::class, 'show'])->name('sepa-exports.show');
         Route::get('/sepa-exports/{sepaExport}/download', [SepaExportController::class, 'download'])->name('sepa-exports.download');
+    });
+
+    // Vorlagen
+    Route::middleware('permission:templates.create')->group(function () {
+        Route::get('/templates/create', [TemplateController::class, 'create'])->name('templates.create');
+        Route::post('/templates', [TemplateController::class, 'store'])->name('templates.store');
+    });
+
+    Route::middleware('permission:templates.view')->group(function () {
+        Route::get('/templates', [TemplateController::class, 'index'])->name('templates.index');
+        Route::get('/templates/{template}', [TemplateController::class, 'show'])->name('templates.show');
+    });
+
+    Route::middleware('permission:templates.edit')->group(function () {
+        Route::get('/templates/{template}/edit', [TemplateController::class, 'edit'])->name('templates.edit');
+        Route::put('/templates/{template}', [TemplateController::class, 'update'])->name('templates.update');
+    });
+
+    Route::delete('/templates/{template}', [TemplateController::class, 'destroy'])
+        ->middleware('permission:templates.delete')
+        ->name('templates.destroy');
+
+    // Korrespondenz
+    Route::middleware('permission:correspondence.create')->group(function () {
+        Route::get('/correspondence/create', [CorrespondenceController::class, 'create'])->name('correspondence.create');
+        Route::post('/correspondence', [CorrespondenceController::class, 'store'])->name('correspondence.store');
+        Route::post('/correspondence/preview', [CorrespondenceController::class, 'preview'])->name('correspondence.preview');
+        Route::get('/correspondence/load-template/{template}', [CorrespondenceController::class, 'loadTemplate'])->name('correspondence.load-template');
+    });
+
+    Route::middleware('permission:correspondence.send')->group(function () {
+        Route::post('/correspondence/{correspondence}/send', [CorrespondenceController::class, 'send'])->name('correspondence.send');
+    });
+
+    Route::middleware('permission:correspondence.view')->group(function () {
+        Route::get('/correspondence', [CorrespondenceController::class, 'index'])->name('correspondence.index');
+        Route::get('/correspondence/{correspondence}', [CorrespondenceController::class, 'show'])->name('correspondence.show');
+        Route::get('/correspondence/{correspondence}/download-pdf', [CorrespondenceController::class, 'downloadPdf'])->name('correspondence.download-pdf');
     });
 
     // Audit-Log

@@ -21,6 +21,7 @@ class DatabaseSeeder extends Seeder
             DepartmentSeeder::class,
             FeeStructureSeeder::class,
             MemberSeeder::class,
+            TemplateSeeder::class,
         ]);
     }
 }
