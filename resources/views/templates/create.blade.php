@@ -131,8 +131,7 @@
 
                         <!-- Contenteditable Editor -->
                         <div id="editor" contenteditable="true"
-                            class="border border-gray-300 dark:border-gray-600 rounded-b-md p-4 min-h-[300px] prose max-w-none focus:outline-none focus:ring-2 focus:ring-indigo-500"
-                            style="background: white;">
+                            class="border border-gray-300 dark:border-gray-600 rounded-b-md p-4 min-h-[300px] prose dark:prose-invert max-w-none focus:outline-none focus:ring-2 focus:ring-indigo-500 bg-white dark:bg-gray-900 dark:text-gray-100">
                             {!! old('body', '') !!}
                         </div>
 

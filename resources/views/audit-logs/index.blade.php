@@ -54,7 +54,7 @@
                             <button type="submit" class="px-4 py-2 bg-indigo-600 dark:bg-indigo-500 text-white rounded-md hover:bg-indigo-700 dark:hover:bg-indigo-600 text-sm">
                                 Filtern
                             </button>
-                            <a href="{{ route('audit-logs.index') }}" class="px-4 py-2 bg-gray-200 dark:bg-gray-600 text-gray-700 dark:text-gray-300 rounded-md hover:bg-gray-300 dark:hover:bg-gray-50 dark:hover:bg-gray-700 dark:bg-gray-7000 text-sm">
+                            <a href="{{ route('audit-logs.index') }}" class="px-4 py-2 bg-gray-200 dark:bg-gray-600 text-gray-700 dark:text-gray-300 rounded-md hover:bg-gray-300 dark:hover:bg-gray-500 text-sm">
                                 Zuruecksetzen
                             </a>
                         </div>

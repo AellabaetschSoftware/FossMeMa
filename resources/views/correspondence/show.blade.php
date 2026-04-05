@@ -123,7 +123,7 @@
                     @if ($correspondence->subject)
                         <p class="text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Betreff: {{ $correspondence->subject }}</p>
                     @endif
-                    <div class="border border-gray-200 dark:border-gray-700 rounded-md p-4 prose max-w-none bg-gray-50 dark:bg-gray-700">
+                    <div class="border border-gray-200 dark:border-gray-700 rounded-md p-4 prose dark:prose-invert max-w-none bg-gray-50 dark:bg-gray-700 dark:text-gray-100">
                         {!! $correspondence->body_snapshot !!}
                     </div>
                 </div>

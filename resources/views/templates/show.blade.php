@@ -70,7 +70,7 @@
             <div class="mt-6 bg-white dark:bg-gray-800 overflow-hidden shadow-sm sm:rounded-lg">
                 <div class="p-6">
                     <h3 class="text-lg font-medium text-gray-900 dark:text-gray-100 mb-4">Vorschau</h3>
-                    <div class="border border-gray-200 dark:border-gray-700 rounded-md p-4 prose max-w-none">
+                    <div class="border border-gray-200 dark:border-gray-700 rounded-md p-4 prose dark:prose-invert max-w-none dark:text-gray-100">
                         {!! $template->body !!}
                     </div>
                 </div>
