@@ -1,19 +1,19 @@
 <x-app-layout>
     <x-slot name="header">
-        <h2 class="font-semibold text-xl text-gray-800 leading-tight">
+        <h2 class="font-semibold text-xl text-gray-800 dark:text-gray-200 leading-tight">
             Protokoll (Audit-Log)
         </h2>
     </x-slot>
 
     <div class="py-12">
         <div class="max-w-7xl mx-auto sm:px-6 lg:px-8">
-            <div class="bg-white overflow-hidden shadow-sm sm:rounded-lg">
+            <div class="bg-white dark:bg-gray-800 overflow-hidden shadow-sm sm:rounded-lg">
                 <div class="p-6">
                     {{-- Filter --}}
                     <form method="GET" action="{{ route('audit-logs.index') }}" class="mb-6 grid grid-cols-1 md:grid-cols-5 gap-4">
                         <div>
-                            <label class="block text-sm font-medium text-gray-700 mb-1">Aktion</label>
-                            <select name="action" class="w-full border-gray-300 rounded-md shadow-sm text-sm">
+                            <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Aktion</label>
+                            <select name="action" class="w-full border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-gray-300 rounded-md shadow-sm text-sm">
                                 <option value="">Alle</option>
                                 @foreach(['created' => 'Erstellt', 'updated' => 'Bearbeitet', 'deleted' => 'Geloescht', 'exported' => 'Exportiert', 'login' => 'Anmeldung', 'logout' => 'Abmeldung'] as $value => $label)
                                     <option value="{{ $value }}" {{ request('action') === $value ? 'selected' : '' }}>{{ $label }}</option>
@@ -22,8 +22,8 @@
                         </div>
 
                         <div>
-                            <label class="block text-sm font-medium text-gray-700 mb-1">Objekttyp</label>
-                            <select name="auditable_type" class="w-full border-gray-300 rounded-md shadow-sm text-sm">
+                            <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Objekttyp</label>
+                            <select name="auditable_type" class="w-full border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-gray-300 rounded-md shadow-sm text-sm">
                                 <option value="">Alle</option>
                                 @foreach($modelTypes as $type => $label)
                                     <option value="{{ $type }}" {{ request('auditable_type') === $type ? 'selected' : '' }}>{{ $label }}</option>
@@ -32,8 +32,8 @@
                         </div>
 
                         <div>
-                            <label class="block text-sm font-medium text-gray-700 mb-1">Benutzer</label>
-                            <select name="user_id" class="w-full border-gray-300 rounded-md shadow-sm text-sm">
+                            <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Benutzer</label>
+                            <select name="user_id" class="w-full border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-gray-300 rounded-md shadow-sm text-sm">
                                 <option value="">Alle</option>
                                 @foreach($users as $user)
                                     <option value="{{ $user->id }}" {{ request('user_id') == $user->id ? 'selected' : '' }}>{{ $user->name }}</option>
@@ -42,48 +42,48 @@
                         </div>
 
                         <div>
-                            <label class="block text-sm font-medium text-gray-700 mb-1">Von</label>
-                            <input type="date" name="date_from" value="{{ request('date_from') }}" class="w-full border-gray-300 rounded-md shadow-sm text-sm">
+                            <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Von</label>
+                            <input type="date" name="date_from" value="{{ request('date_from') }}" class="w-full border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-gray-300 rounded-md shadow-sm text-sm">
                         </div>
 
                         <div class="flex items-end gap-2">
                             <div class="flex-1">
-                                <label class="block text-sm font-medium text-gray-700 mb-1">Bis</label>
-                                <input type="date" name="date_to" value="{{ request('date_to') }}" class="w-full border-gray-300 rounded-md shadow-sm text-sm">
+                                <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Bis</label>
+                                <input type="date" name="date_to" value="{{ request('date_to') }}" class="w-full border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-gray-300 rounded-md shadow-sm text-sm">
                             </div>
-                            <button type="submit" class="px-4 py-2 bg-indigo-600 text-white rounded-md hover:bg-indigo-700 text-sm">
+                            <button type="submit" class="px-4 py-2 bg-indigo-600 dark:bg-indigo-500 text-white rounded-md hover:bg-indigo-700 dark:hover:bg-indigo-600 text-sm">
                                 Filtern
                             </button>
-                            <a href="{{ route('audit-logs.index') }}" class="px-4 py-2 bg-gray-200 text-gray-700 rounded-md hover:bg-gray-300 text-sm">
+                            <a href="{{ route('audit-logs.index') }}" class="px-4 py-2 bg-gray-200 dark:bg-gray-600 text-gray-700 dark:text-gray-300 rounded-md hover:bg-gray-300 dark:hover:bg-gray-500 text-sm">
                                 Zuruecksetzen
                             </a>
                         </div>
                     </form>
 
                     {{-- Ergebnisse --}}
-                    <div class="text-sm text-gray-500 mb-4">
+                    <div class="text-sm text-gray-500 dark:text-gray-400 mb-4">
                         {{ $logs->total() }} Eintraege gefunden
                     </div>
 
                     <div class="overflow-x-auto">
-                        <table class="min-w-full divide-y divide-gray-200">
-                            <thead class="bg-gray-50">
+                        <table class="min-w-full divide-y divide-gray-200 dark:divide-gray-700">
+                            <thead class="bg-gray-50 dark:bg-gray-700">
                                 <tr>
-                                    <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Zeitpunkt</th>
-                                    <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Benutzer</th>
-                                    <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Aktion</th>
-                                    <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Objekttyp</th>
-                                    <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Objekt-ID</th>
-                                    <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Aenderungen</th>
+                                    <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase">Zeitpunkt</th>
+                                    <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase">Benutzer</th>
+                                    <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase">Aktion</th>
+                                    <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase">Objekttyp</th>
+                                    <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase">Objekt-ID</th>
+                                    <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase">Aenderungen</th>
                                 </tr>
                             </thead>
-                            <tbody class="bg-white divide-y divide-gray-200">
+                            <tbody class="bg-white dark:bg-gray-800 divide-y divide-gray-200 dark:divide-gray-700">
                                 @forelse($logs as $log)
-                                    <tr class="hover:bg-gray-50">
-                                        <td class="px-4 py-3 text-sm text-gray-600 whitespace-nowrap">
+                                    <tr class="hover:bg-gray-50 dark:hover:bg-gray-700">
+                                        <td class="px-4 py-3 text-sm text-gray-600 dark:text-gray-400 whitespace-nowrap">
                                             {{ $log->created_at->format('d.m.Y H:i:s') }}
                                         </td>
-                                        <td class="px-4 py-3 text-sm text-gray-900 whitespace-nowrap">
+                                        <td class="px-4 py-3 text-sm text-gray-900 dark:text-gray-100 whitespace-nowrap">
                                             {{ $log->user?->name ?? 'System' }}
                                         </td>
                                         <td class="px-4 py-3 whitespace-nowrap">
@@ -91,13 +91,13 @@
                                                 {{ $log->action_label }}
                                             </span>
                                         </td>
-                                        <td class="px-4 py-3 text-sm text-gray-600 whitespace-nowrap">
+                                        <td class="px-4 py-3 text-sm text-gray-600 dark:text-gray-400 whitespace-nowrap">
                                             {{ $log->auditable_type_label }}
                                         </td>
-                                        <td class="px-4 py-3 text-sm text-gray-600 whitespace-nowrap">
+                                        <td class="px-4 py-3 text-sm text-gray-600 dark:text-gray-400 whitespace-nowrap">
                                             #{{ $log->auditable_id }}
                                         </td>
-                                        <td class="px-4 py-3 text-sm text-gray-600">
+                                        <td class="px-4 py-3 text-sm text-gray-600 dark:text-gray-400">
                                             @if($log->action === 'updated' && $log->old_values && $log->new_values)
                                                 <div class="max-w-md">
                                                     @foreach($log->new_values as $field => $newValue)
@@ -116,7 +116,7 @@
                                                     @endphp
                                                     {{ $preview }}
                                                     @if(count($log->new_values) > 3)
-                                                        <span class="text-gray-400">... +{{ count($log->new_values) - 3 }} weitere</span>
+                                                        <span class="text-gray-400 dark:text-gray-500 dark:text-gray-400">... +{{ count($log->new_values) - 3 }} weitere</span>
                                                     @endif
                                                 </div>
                                             @elseif($log->action === 'deleted' && $log->old_values)
@@ -127,13 +127,13 @@
                                                     {{ $preview }}
                                                 </div>
                                             @else
-                                                <span class="text-gray-400">-</span>
+                                                <span class="text-gray-400 dark:text-gray-500 dark:text-gray-400">-</span>
                                             @endif
                                         </td>
                                     </tr>
                                 @empty
                                     <tr>
-                                        <td colspan="6" class="px-4 py-8 text-center text-gray-500">
+                                        <td colspan="6" class="px-4 py-8 text-center text-gray-500 dark:text-gray-400">
                                             Keine Protokolleintraege gefunden.
                                         </td>
                                     </tr>

@@ -25,6 +25,7 @@ class User extends Authenticatable
         'email',
         'password',
         'is_active',
+        'dark_mode',
         'last_login_at',
         'last_login_ip',
     ];
@@ -51,6 +52,7 @@ class User extends Authenticatable
             'last_login_at' => 'datetime',
             'password' => 'hashed',
             'is_active' => 'boolean',
+            'dark_mode' => 'boolean',
         ];
     }
 
