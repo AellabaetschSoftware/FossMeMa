@@ -7,6 +7,7 @@ use App\Models\Department;
 use App\Models\Member;
 use App\Models\Template;
 use App\Services\CorrespondenceService;
+use App\Services\HtmlSanitizer;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -64,11 +65,13 @@ class CorrespondenceController extends Controller
             'member_ids.*' => 'exists:members,id',
         ]);
 
+        $sanitizedBody = HtmlSanitizer::sanitize($validated['body']);
+
         $log = $this->correspondenceService->createCorrespondence(
             type: $validated['type'],
             templateId: $validated['template_id'] ?? null,
             subject: $validated['subject'],
-            body: $validated['body'],
+            body: $sanitizedBody,
             memberIds: $validated['member_ids'],
             userId: auth()->id()
         );

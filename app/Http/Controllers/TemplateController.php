@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Template;
+use App\Services\HtmlSanitizer;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
@@ -53,6 +54,7 @@ class TemplateController extends Controller
             'is_active' => 'boolean',
         ]);
 
+        $validated['body'] = HtmlSanitizer::sanitize($validated['body']);
         $validated['is_default'] = $request->boolean('is_default');
         $validated['is_active'] = $request->boolean('is_active');
         $validated['created_by'] = auth()->id();
@@ -98,6 +100,7 @@ class TemplateController extends Controller
             'is_active' => 'boolean',
         ]);
 
+        $validated['body'] = HtmlSanitizer::sanitize($validated['body']);
         $validated['is_default'] = $request->boolean('is_default');
         $validated['is_active'] = $request->boolean('is_active');
         $validated['updated_by'] = auth()->id();
