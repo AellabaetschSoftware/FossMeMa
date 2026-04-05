@@ -84,6 +84,11 @@
                             Abrechnungen anzeigen
                         </a>
                         @endcan
+                        @can('one_time_fees.view')
+                        <a href="{{ route('one-time-fees.index') }}" class="block p-3 bg-amber-50 rounded-lg hover:bg-amber-100 transition text-sm text-amber-700 font-medium">
+                            Einmalige Gebuehren
+                        </a>
+                        @endcan
                     </div>
                 </div>
             </div>
