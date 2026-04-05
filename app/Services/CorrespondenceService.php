@@ -56,7 +56,16 @@ class CorrespondenceService
             '{{mitglied.geburtsdatum}}' => $member->date_of_birth?->format('d.m.Y') ?? '',
             '{{mitglied.status}}' => $this->formatStatus($member->status),
             '{{mitglied.abteilungen}}' => $member->activeDepartments->pluck('name')->implode(', '),
-            '{{mitglied.beitrag}}' => $this->calculateMonthlyFee($member),
+            '{{mitglied.beitrag}}' => $this->calculateFeeForMemberCycle($member),
+            '{{mitglied.beitrag_monatlich}}' => $this->calculateFeeForCycle($member, 'monthly'),
+            '{{mitglied.beitrag_quartalsweise}}' => $this->calculateFeeForCycle($member, 'quarterly'),
+            '{{mitglied.beitrag_halbjaehrlich}}' => $this->calculateFeeForCycle($member, 'halfyearly'),
+            '{{mitglied.beitrag_jaehrlich}}' => $this->calculateFeeForCycle($member, 'yearly'),
+            '{{mitglied.beitrag_details}}' => $this->formatFeeDetails($member),
+            '{{mitglied.zahlungsrhythmus}}' => $this->formatBillingCycle($member->billing_cycle),
+            '{{mitglied.einmalbeitraege}}' => $this->calculateOneTimeFees($member),
+            '{{mitglied.einmalbeitraege_details}}' => $this->formatOneTimeFeeDetails($member),
+            '{{mitglied.beitrag_gesamt}}' => $this->calculateTotalFees($member),
             '{{mitglied.zahlungsart}}' => $this->formatPaymentMethod($payment?->payment_method),
 
             // SEPA-spezifisch
@@ -80,7 +89,7 @@ class CorrespondenceService
      */
     public function generateLetterPdf(CorrespondenceLog $log): array
     {
-        $log->load(['recipients.member.activeDepartments', 'recipients.member.activePaymentDetail']);
+        $log->load(['recipients.member.activeDepartments', 'recipients.member.activePaymentDetail', 'recipients.member.oneTimeFees']);
 
         $pages = [];
         $results = ['sent' => 0, 'failed' => 0];
@@ -131,7 +140,7 @@ class CorrespondenceService
      */
     public function sendEmails(CorrespondenceLog $log): array
     {
-        $log->load(['recipients.member.activeDepartments', 'recipients.member.activePaymentDetail']);
+        $log->load(['recipients.member.activeDepartments', 'recipients.member.activePaymentDetail', 'recipients.member.oneTimeFees']);
 
         $results = ['sent' => 0, 'failed' => 0];
 
@@ -214,7 +223,7 @@ class CorrespondenceService
      */
     public function preview(string $body, Member $member): string
     {
-        $member->load(['activeDepartments', 'activePaymentDetail']);
+        $member->load(['activeDepartments', 'activePaymentDetail', 'oneTimeFees']);
 
         return $this->replacePlaceholders($body, $member);
     }
@@ -249,7 +258,20 @@ class CorrespondenceService
         };
     }
 
-    private function calculateMonthlyFee(Member $member): string
+    /**
+     * Beitrag basierend auf dem Zahlungsrhythmus des Mitglieds berechnen.
+     */
+    private function calculateFeeForMemberCycle(Member $member): string
+    {
+        $cycle = $member->billing_cycle ?? 'yearly';
+
+        return $this->calculateFeeForCycle($member, $cycle);
+    }
+
+    /**
+     * Beitrag fuer einen bestimmten Abrechnungszyklus berechnen (ueber alle Abteilungen).
+     */
+    private function calculateFeeForCycle(Member $member, string $cycle): string
     {
         $total = 0;
 
@@ -258,17 +280,99 @@ class CorrespondenceService
             if ($feeStructureId) {
                 $feeStructure = FeeStructure::find($feeStructureId);
                 if ($feeStructure) {
-                    $monthlyAmount = match ($feeStructure->billing_cycle) {
-                        'monthly' => $feeStructure->amount,
-                        'quarterly' => round($feeStructure->amount / 3, 2),
-                        'semi_annually' => round($feeStructure->amount / 6, 2),
-                        'yearly' => round($feeStructure->amount / 12, 2),
-                        default => $feeStructure->amount,
-                    };
-                    $total += $monthlyAmount;
+                    $total += (float) $feeStructure->amountForCycle($cycle);
                 }
             }
         }
+
+        return number_format($total, 2, ',', '.').' EUR';
+    }
+
+    /**
+     * Detaillierte Beitrags-Aufstellung pro Abteilung.
+     */
+    private function formatFeeDetails(Member $member): string
+    {
+        $cycle = $member->billing_cycle ?? 'yearly';
+        $details = [];
+
+        foreach ($member->activeDepartments as $dept) {
+            $feeStructureId = $dept->pivot->fee_structure_id;
+            if ($feeStructureId) {
+                $feeStructure = FeeStructure::find($feeStructureId);
+                if ($feeStructure) {
+                    $amount = (float) $feeStructure->amountForCycle($cycle);
+                    $details[] = $dept->name.': '.number_format($amount, 2, ',', '.').' EUR';
+                }
+            }
+        }
+
+        return implode(', ', $details) ?: 'Keine Beitraege';
+    }
+
+    private function formatBillingCycle(?string $cycle): string
+    {
+        return match ($cycle) {
+            'monthly' => 'Monatlich',
+            'quarterly' => 'Quartalsweise',
+            'halfyearly' => 'Halbjaehrlich',
+            'yearly' => 'Jaehrlich',
+            default => $cycle ?? '',
+        };
+    }
+
+    /**
+     * Summe offener Einmalbeitraege.
+     */
+    private function calculateOneTimeFees(Member $member): string
+    {
+        $total = $member->oneTimeFees
+            ->whereIn('status', ['pending', 'invoiced'])
+            ->sum('amount');
+
+        return number_format((float) $total, 2, ',', '.').' EUR';
+    }
+
+    /**
+     * Detaillierte Aufstellung der offenen Einmalbeitraege.
+     */
+    private function formatOneTimeFeeDetails(Member $member): string
+    {
+        $fees = $member->oneTimeFees
+            ->whereIn('status', ['pending', 'invoiced']);
+
+        if ($fees->isEmpty()) {
+            return 'Keine Einmalbeitraege';
+        }
+
+        return $fees->map(function ($fee) {
+            return $fee->description.': '.number_format((float) $fee->amount, 2, ',', '.').' EUR';
+        })->implode(', ');
+    }
+
+    /**
+     * Gesamtbeitrag: regulaerer Beitrag (jaehrlich) + offene Einmalbeitraege.
+     */
+    private function calculateTotalFees(Member $member): string
+    {
+        $cycle = $member->billing_cycle ?? 'yearly';
+        $recurringTotal = 0;
+
+        foreach ($member->activeDepartments as $dept) {
+            $feeStructureId = $dept->pivot->fee_structure_id;
+            if ($feeStructureId) {
+                $feeStructure = FeeStructure::find($feeStructureId);
+                if ($feeStructure) {
+                    $recurringTotal += (float) $feeStructure->amountForCycle($cycle);
+                }
+            }
+        }
+
+        $oneTimeTotal = $member->oneTimeFees
+            ->whereIn('status', ['pending', 'invoiced'])
+            ->sum('amount');
+
+        $total = $recurringTotal + (float) $oneTimeTotal;
 
         return number_format($total, 2, ',', '.').' EUR';
     }
