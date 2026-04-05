@@ -3,6 +3,7 @@
 namespace App\Providers;
 
 use App\Models\BillingRun;
+use App\Models\Club;
 use App\Models\Department;
 use App\Models\FeeStructure;
 use App\Models\Invoice;
@@ -30,6 +31,7 @@ class AppServiceProvider extends ServiceProvider
     public function boot(): void
     {
         // Audit-Observer fuer automatische Protokollierung
+        Club::observe(AuditObserver::class);
         Member::observe(AuditObserver::class);
         Department::observe(AuditObserver::class);
         FeeStructure::observe(AuditObserver::class);

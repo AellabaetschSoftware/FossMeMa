@@ -65,6 +65,7 @@ class AuditLog extends Model
     public function getAuditableTypeLabelAttribute(): string
     {
         return match ($this->auditable_type) {
+            'App\\Models\\Club' => 'Vereinsdaten',
             'App\\Models\\Member' => 'Mitglied',
             'App\\Models\\Department' => 'Abteilung',
             'App\\Models\\FeeStructure' => 'Beitragsstruktur',
