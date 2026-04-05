@@ -47,8 +47,14 @@
                     @endcan
 
                     @can('billing.view')
-                    <x-nav-link :href="route('billing-runs.index')" :active="request()->routeIs('billing-runs.*') || request()->routeIs('one-time-fees.*') || request()->routeIs('sepa-exports.*')">
+                    <x-nav-link :href="route('billing-runs.index')" :active="request()->routeIs('billing-runs.*') || request()->routeIs('sepa-exports.*')">
                         Abrechnung
+                    </x-nav-link>
+                    @endcan
+
+                    @can('one_time_fees.view')
+                    <x-nav-link :href="route('one-time-fees.index')" :active="request()->routeIs('one-time-fees.*')">
+                        Einmalgebuehren
                     </x-nav-link>
                     @endcan
 
@@ -156,8 +162,14 @@
             @endcan
 
             @can('billing.view')
-            <x-responsive-nav-link :href="route('billing-runs.index')" :active="request()->routeIs('billing-runs.*') || request()->routeIs('one-time-fees.*') || request()->routeIs('sepa-exports.*')">
+            <x-responsive-nav-link :href="route('billing-runs.index')" :active="request()->routeIs('billing-runs.*') || request()->routeIs('sepa-exports.*')">
                 Abrechnung
+            </x-responsive-nav-link>
+            @endcan
+
+            @can('one_time_fees.view')
+            <x-responsive-nav-link :href="route('one-time-fees.index')" :active="request()->routeIs('one-time-fees.*')">
+                Einmalgebuehren
             </x-responsive-nav-link>
             @endcan
 
