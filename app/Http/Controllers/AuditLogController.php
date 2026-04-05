@@ -38,6 +38,7 @@ class AuditLogController extends Controller
         $users = User::orderBy('name')->get();
 
         $modelTypes = [
+            'App\Models\Club' => 'Vereinsdaten',
             'App\Models\Member' => 'Mitglied',
             'App\Models\Department' => 'Abteilung',
             'App\Models\FeeStructure' => 'Beitragsstruktur',
