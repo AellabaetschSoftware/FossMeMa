@@ -95,7 +95,7 @@
                                     <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500 dark:text-gray-400">
                                         {{ $item->type === 'membership_fee' ? 'Mitgliedsbeitrag' : 'Einmalige Gebuehr' }}
                                     </td>
-                                    <td class="px-6 py-4 text-sm text-gray-900">
+                                    <td class="px-6 py-4 text-sm text-gray-900 dark:text-gray-100">
                                         {{ $item->description }}
                                     </td>
                                     <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500 dark:text-gray-400">
@@ -113,8 +113,8 @@
                         </tbody>
                         <tfoot class="bg-gray-50 dark:bg-gray-700">
                             <tr>
-                                <td colspan="3" class="px-6 py-3 text-right text-sm font-bold text-gray-900">Gesamt</td>
-                                <td class="px-6 py-3 text-right text-sm font-bold text-gray-900">{{ number_format((float) $invoice->total_amount, 2, ',', '.') }} EUR</td>
+                                <td colspan="3" class="px-6 py-3 text-right text-sm font-bold text-gray-900 dark:text-gray-100">Gesamt</td>
+                                <td class="px-6 py-3 text-right text-sm font-bold text-gray-900 dark:text-gray-100">{{ number_format((float) $invoice->total_amount, 2, ',', '.') }} EUR</td>
                             </tr>
                         </tfoot>
                     </table>

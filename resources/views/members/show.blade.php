@@ -264,8 +264,8 @@
                                             {{ $doc->file_name }}
                                         </td>
                                         <td class="px-4 py-2 text-sm text-gray-500 dark:text-gray-400">{{ $doc->description ?? '-' }}</td>
-                                        <td class="px-4 py-2 text-sm text-gray-500 whitespace-nowrap">{{ $doc->formatted_file_size }}</td>
-                                        <td class="px-4 py-2 text-sm text-gray-500 whitespace-nowrap">
+                                        <td class="px-4 py-2 text-sm text-gray-500 dark:text-gray-400 whitespace-nowrap">{{ $doc->formatted_file_size }}</td>
+                                        <td class="px-4 py-2 text-sm text-gray-500 dark:text-gray-400 whitespace-nowrap">
                                             {{ $doc->created_at->format('d.m.Y') }}
                                             <br><span class="text-xs">{{ $doc->uploader?->name }}</span>
                                         </td>
@@ -284,7 +284,7 @@
                             </tbody>
                         </table>
                     @else
-                        <p class="text-sm text-gray-500 mb-4">Keine Dokumente vorhanden.</p>
+                        <p class="text-sm text-gray-500 dark:text-gray-400 mb-4">Keine Dokumente vorhanden.</p>
                     @endif
 
                     @can('members.edit')
@@ -293,7 +293,7 @@
                             <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
                                 <div>
                                     <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Datei</label>
-                                    <input type="file" name="file" required class="w-full text-sm text-gray-500 file:mr-4 file:py-2 file:px-4 file:rounded file:border-0 file:text-sm file:font-semibold file:bg-indigo-50 file:text-indigo-700 hover:file:bg-indigo-100">
+                                    <input type="file" name="file" required class="w-full text-sm text-gray-500 dark:text-gray-400 file:mr-4 file:py-2 file:px-4 file:rounded file:border-0 file:text-sm file:font-semibold file:bg-indigo-50 file:text-indigo-700 hover:file:bg-indigo-100">
                                     @error('file') <p class="text-red-500 text-xs mt-1">{{ $message }}</p> @enderror
                                 </div>
                                 <div>
@@ -314,7 +314,7 @@
             <!-- Meta -->
             <div class="bg-white dark:bg-gray-800 overflow-hidden shadow-sm sm:rounded-lg">
                 <div class="p-6">
-                    <dl class="grid grid-cols-1 md:grid-cols-2 gap-x-6 gap-y-3 text-xs text-gray-500">
+                    <dl class="grid grid-cols-1 md:grid-cols-2 gap-x-6 gap-y-3 text-xs text-gray-500 dark:text-gray-400">
                         <div>
                             <dt class="font-medium">Erstellt von</dt>
                             <dd>{{ $member->creator?->name ?? 'System' }} am {{ $member->created_at?->format('d.m.Y H:i') }}</dd>

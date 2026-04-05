@@ -52,19 +52,19 @@
                                     <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900 dark:text-gray-100">
                                         {{ $feeStructure->name }}
                                         @if ($feeStructure->description)
-                                            <p class="text-xs text-gray-500">{{ $feeStructure->description }}</p>
+                                            <p class="text-xs text-gray-500 dark:text-gray-400">{{ $feeStructure->description }}</p>
                                         @endif
                                     </td>
-                                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500 text-right">
+                                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500 dark:text-gray-400 text-right">
                                         {{ number_format($feeStructure->amount_monthly, 2, ',', '.') }} &euro;
                                     </td>
-                                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500 text-right">
+                                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500 dark:text-gray-400 text-right">
                                         {{ number_format($feeStructure->amount_quarterly, 2, ',', '.') }} &euro;
                                     </td>
-                                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500 text-right">
+                                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500 dark:text-gray-400 text-right">
                                         {{ number_format($feeStructure->amount_halfyearly, 2, ',', '.') }} &euro;
                                     </td>
-                                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500 text-right">
+                                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500 dark:text-gray-400 text-right">
                                         {{ number_format($feeStructure->amount_yearly, 2, ',', '.') }} &euro;
                                     </td>
                                     <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500 dark:text-gray-400">

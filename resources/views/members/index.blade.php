@@ -104,7 +104,7 @@
                                             {{ $member->last_name }}, {{ $member->first_name }}
                                         </a>
                                         @if ($member->email)
-                                            <p class="text-xs text-gray-500">{{ $member->email }}</p>
+                                            <p class="text-xs text-gray-500 dark:text-gray-400">{{ $member->email }}</p>
                                         @endif
                                     </td>
                                     <td class="px-6 py-4 text-sm text-gray-500 dark:text-gray-400">
@@ -153,7 +153,7 @@
                                         @endif
                                     </td>
                                     <td class="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
-                                        <a href="{{ route('members.show', $member) }}" class="text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-gray-200 mr-3">Details</a>
+                                        <a href="{{ route('members.show', $member) }}" class="text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-gray-100 dark:text-gray-100 dark:hover:text-gray-200 mr-3">Details</a>
 
                                         @can('members.edit')
                                         <a href="{{ route('members.edit', $member) }}" class="text-indigo-600 dark:text-indigo-400 hover:text-indigo-900 dark:hover:text-indigo-300 mr-3">Bearbeiten</a>

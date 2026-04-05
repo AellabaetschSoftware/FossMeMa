@@ -65,33 +65,33 @@
                         <div class="mt-4 flex items-center space-x-6">
                             <label class="flex items-center">
                                 <input type="checkbox" name="is_default" value="1" {{ old('is_default', $template->is_default) ? 'checked' : '' }}
-                                    class="rounded border-gray-300 text-indigo-600 shadow-sm focus:ring-indigo-500">
-                                <span class="ml-2 text-sm text-gray-600">Standardvorlage fuer diese Kategorie</span>
+                                    class="rounded border-gray-300 dark:border-gray-600 text-indigo-600 shadow-sm focus:ring-indigo-500">
+                                <span class="ml-2 text-sm text-gray-600 dark:text-gray-400">Standardvorlage fuer diese Kategorie</span>
                             </label>
                             <label class="flex items-center">
                                 <input type="hidden" name="is_active" value="0">
                                 <input type="checkbox" name="is_active" value="1" {{ old('is_active', $template->is_active) ? 'checked' : '' }}
-                                    class="rounded border-gray-300 text-indigo-600 shadow-sm focus:ring-indigo-500">
-                                <span class="ml-2 text-sm text-gray-600">Aktiv</span>
+                                    class="rounded border-gray-300 dark:border-gray-600 text-indigo-600 shadow-sm focus:ring-indigo-500">
+                                <span class="ml-2 text-sm text-gray-600 dark:text-gray-400">Aktiv</span>
                             </label>
                         </div>
                     </div>
                 </div>
 
                 <!-- Platzhalter-Referenz -->
-                <div class="mt-6 bg-white overflow-hidden shadow-sm sm:rounded-lg">
+                <div class="mt-6 bg-white dark:bg-gray-800 overflow-hidden shadow-sm sm:rounded-lg">
                     <div class="p-6">
                         <details>
                             <summary class="text-lg font-medium text-gray-900 dark:text-gray-100 cursor-pointer">Verfuegbare Platzhalter</summary>
                             <div class="mt-4 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
                                 @foreach ($placeholders as $group => $items)
                                     <div>
-                                        <h4 class="text-sm font-semibold text-gray-700 mb-2">{{ $group }}</h4>
-                                        <ul class="text-xs text-gray-600 space-y-1">
+                                        <h4 class="text-sm font-semibold text-gray-700 dark:text-gray-300 mb-2">{{ $group }}</h4>
+                                        <ul class="text-xs text-gray-600 dark:text-gray-400 space-y-1">
                                             @foreach ($items as $placeholder => $label)
                                                 <li>
-                                                    <code class="bg-gray-100 px-1 py-0.5 rounded cursor-pointer hover:bg-indigo-100 placeholder-insert" data-placeholder="{{ $placeholder }}">{{ $placeholder }}</code>
-                                                    <span class="text-gray-400 dark:text-gray-500">{{ $label }}</span>
+                                                    <code class="bg-gray-100 dark:bg-gray-900 px-1 py-0.5 rounded cursor-pointer hover:bg-indigo-100 placeholder-insert" data-placeholder="{{ $placeholder }}">{{ $placeholder }}</code>
+                                                    <span class="text-gray-400 dark:text-gray-500 dark:text-gray-400">{{ $label }}</span>
                                                 </li>
                                             @endforeach
                                         </ul>
@@ -103,35 +103,35 @@
                 </div>
 
                 <!-- Editor -->
-                <div class="mt-6 bg-white overflow-hidden shadow-sm sm:rounded-lg">
+                <div class="mt-6 bg-white dark:bg-gray-800 overflow-hidden shadow-sm sm:rounded-lg">
                     <div class="p-6">
                         <h3 class="text-lg font-medium text-gray-900 dark:text-gray-100 mb-4">Inhalt *</h3>
 
                         <!-- Toolbar -->
-                        <div id="toolbar" class="border border-b-0 border-gray-300 rounded-t-md bg-gray-50 p-2 flex flex-wrap gap-1">
-                            <button type="button" onclick="formatDoc('bold')" class="px-2 py-1 text-sm font-bold border border-gray-300 rounded hover:bg-gray-200" title="Fett">B</button>
-                            <button type="button" onclick="formatDoc('italic')" class="px-2 py-1 text-sm italic border border-gray-300 rounded hover:bg-gray-200" title="Kursiv">I</button>
-                            <button type="button" onclick="formatDoc('underline')" class="px-2 py-1 text-sm underline border border-gray-300 rounded hover:bg-gray-200" title="Unterstrichen">U</button>
-                            <span class="border-l border-gray-300 mx-1"></span>
-                            <button type="button" onclick="formatDoc('insertUnorderedList')" class="px-2 py-1 text-sm border border-gray-300 rounded hover:bg-gray-200" title="Aufzaehlung">&#8226; Liste</button>
-                            <button type="button" onclick="formatDoc('insertOrderedList')" class="px-2 py-1 text-sm border border-gray-300 rounded hover:bg-gray-200" title="Nummerierung">1. Liste</button>
-                            <span class="border-l border-gray-300 mx-1"></span>
-                            <select onchange="formatBlock(this.value); this.value='';" class="px-2 py-1 text-sm border border-gray-300 rounded">
+                        <div id="toolbar" class="border border-b-0 border-gray-300 dark:border-gray-600 rounded-t-md bg-gray-50 dark:bg-gray-700 p-2 flex flex-wrap gap-1">
+                            <button type="button" onclick="formatDoc('bold')" class="px-2 py-1 text-sm font-bold border border-gray-300 dark:border-gray-600 rounded hover:bg-gray-200" title="Fett">B</button>
+                            <button type="button" onclick="formatDoc('italic')" class="px-2 py-1 text-sm italic border border-gray-300 dark:border-gray-600 rounded hover:bg-gray-200" title="Kursiv">I</button>
+                            <button type="button" onclick="formatDoc('underline')" class="px-2 py-1 text-sm underline border border-gray-300 dark:border-gray-600 rounded hover:bg-gray-200" title="Unterstrichen">U</button>
+                            <span class="border-l border-gray-300 dark:border-gray-600 mx-1"></span>
+                            <button type="button" onclick="formatDoc('insertUnorderedList')" class="px-2 py-1 text-sm border border-gray-300 dark:border-gray-600 rounded hover:bg-gray-200" title="Aufzaehlung">&#8226; Liste</button>
+                            <button type="button" onclick="formatDoc('insertOrderedList')" class="px-2 py-1 text-sm border border-gray-300 dark:border-gray-600 rounded hover:bg-gray-200" title="Nummerierung">1. Liste</button>
+                            <span class="border-l border-gray-300 dark:border-gray-600 mx-1"></span>
+                            <select onchange="formatBlock(this.value); this.value='';" class="px-2 py-1 text-sm border border-gray-300 dark:border-gray-600 rounded">
                                 <option value="">Ueberschrift</option>
                                 <option value="h1">H1</option>
                                 <option value="h2">H2</option>
                                 <option value="h3">H3</option>
                                 <option value="p">Normal</option>
                             </select>
-                            <span class="border-l border-gray-300 mx-1"></span>
-                            <button type="button" onclick="formatDoc('justifyLeft')" class="px-2 py-1 text-sm border border-gray-300 rounded hover:bg-gray-200" title="Linksbuendig">&#8676;</button>
-                            <button type="button" onclick="formatDoc('justifyCenter')" class="px-2 py-1 text-sm border border-gray-300 rounded hover:bg-gray-200" title="Zentriert">&#8596;</button>
-                            <button type="button" onclick="formatDoc('justifyRight')" class="px-2 py-1 text-sm border border-gray-300 rounded hover:bg-gray-200" title="Rechtsbuendig">&#8677;</button>
+                            <span class="border-l border-gray-300 dark:border-gray-600 mx-1"></span>
+                            <button type="button" onclick="formatDoc('justifyLeft')" class="px-2 py-1 text-sm border border-gray-300 dark:border-gray-600 rounded hover:bg-gray-200" title="Linksbuendig">&#8676;</button>
+                            <button type="button" onclick="formatDoc('justifyCenter')" class="px-2 py-1 text-sm border border-gray-300 dark:border-gray-600 rounded hover:bg-gray-200" title="Zentriert">&#8596;</button>
+                            <button type="button" onclick="formatDoc('justifyRight')" class="px-2 py-1 text-sm border border-gray-300 dark:border-gray-600 rounded hover:bg-gray-200" title="Rechtsbuendig">&#8677;</button>
                         </div>
 
                         <!-- Contenteditable Editor -->
                         <div id="editor" contenteditable="true"
-                            class="border border-gray-300 rounded-b-md p-4 min-h-[300px] prose max-w-none focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                            class="border border-gray-300 dark:border-gray-600 rounded-b-md p-4 min-h-[300px] prose max-w-none focus:outline-none focus:ring-2 focus:ring-indigo-500"
                             style="background: white;">
                             {!! old('body', $template->body) !!}
                         </div>

@@ -16,7 +16,7 @@
                         </div>
                     @endif
 
-                    <div class="border border-gray-200 rounded-md p-6 prose max-w-none">
+                    <div class="border border-gray-200 dark:border-gray-700 rounded-md p-6 prose max-w-none">
                         {!! $previewBody !!}
                     </div>
                 </div>

@@ -31,7 +31,7 @@
                     <dl class="grid grid-cols-1 md:grid-cols-3 gap-4">
                         <div>
                             <dt class="text-sm font-medium text-gray-500 dark:text-gray-400">Message-ID</dt>
-                            <dd class="mt-1 text-sm text-gray-900 font-mono">{{ $sepaExport->message_id }}</dd>
+                            <dd class="mt-1 text-sm text-gray-900 dark:text-gray-100 font-mono">{{ $sepaExport->message_id }}</dd>
                         </div>
                         <div>
                             <dt class="text-sm font-medium text-gray-500 dark:text-gray-400">Abrechnungslauf</dt>
@@ -47,7 +47,7 @@
                         </div>
                         <div>
                             <dt class="text-sm font-medium text-gray-500 dark:text-gray-400">Gesamtbetrag</dt>
-                            <dd class="mt-1 text-sm text-gray-900 font-bold">{{ number_format((float) $sepaExport->total_amount, 2, ',', '.') }} EUR</dd>
+                            <dd class="mt-1 text-sm text-gray-900 dark:text-gray-100 font-bold">{{ number_format((float) $sepaExport->total_amount, 2, ',', '.') }} EUR</dd>
                         </div>
                         <div>
                             <dt class="text-sm font-medium text-gray-500 dark:text-gray-400">Transaktionen</dt>
@@ -78,7 +78,7 @@
                         @if ($sepaExport->file_hash)
                         <div class="md:col-span-3">
                             <dt class="text-sm font-medium text-gray-500 dark:text-gray-400">SHA-256 Hash</dt>
-                            <dd class="mt-1 text-xs text-gray-500 font-mono break-all">{{ $sepaExport->file_hash }}</dd>
+                            <dd class="mt-1 text-xs text-gray-500 dark:text-gray-400 font-mono break-all">{{ $sepaExport->file_hash }}</dd>
                         </div>
                         @endif
                     </dl>
@@ -144,12 +144,12 @@
                                 <tr>
                                     <td class="px-6 py-4 text-sm font-medium text-gray-900 dark:text-gray-100">
                                         {{ $transaction->member->full_name }}
-                                        <p class="text-xs text-gray-500">{{ $transaction->member->member_number }}</p>
+                                        <p class="text-xs text-gray-500 dark:text-gray-400">{{ $transaction->member->member_number }}</p>
                                     </td>
                                     <td class="px-6 py-4 text-sm text-gray-500 dark:text-gray-400">
                                         {{ $transaction->invoice->invoice_number }}
                                     </td>
-                                    <td class="px-6 py-4 text-sm text-gray-500 font-mono">
+                                    <td class="px-6 py-4 text-sm text-gray-500 dark:text-gray-400 font-mono">
                                         {{ $transaction->mandate_reference }}
                                     </td>
                                     <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500 dark:text-gray-400">

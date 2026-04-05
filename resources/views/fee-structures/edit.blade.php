@@ -28,7 +28,7 @@
                         </div>
 
                         <div class="mb-4 border-t pt-4">
-                            <h3 class="text-sm font-semibold text-gray-700 mb-3">Beitraege (in EUR)</h3>
+                            <h3 class="text-sm font-semibold text-gray-700 dark:text-gray-300 mb-3">Beitraege (in EUR)</h3>
                             <div class="grid grid-cols-2 gap-4">
                                 <div>
                                     <label for="amount_monthly" class="block text-sm font-medium text-gray-700 dark:text-gray-300">Monatlich *</label>
@@ -58,7 +58,7 @@
                         </div>
 
                         <div class="mb-4 border-t pt-4">
-                            <h3 class="text-sm font-semibold text-gray-700 mb-3">Gueltigkeit</h3>
+                            <h3 class="text-sm font-semibold text-gray-700 dark:text-gray-300 mb-3">Gueltigkeit</h3>
                             <div class="grid grid-cols-2 gap-4">
                                 <div>
                                     <label for="valid_from" class="block text-sm font-medium text-gray-700 dark:text-gray-300">Gueltig ab *</label>
@@ -84,8 +84,8 @@
                         <div class="mb-6">
                             <label class="flex items-center">
                                 <input type="checkbox" name="is_active" value="1" {{ old('is_active', $feeStructure->is_active) ? 'checked' : '' }}
-                                    class="rounded border-gray-300 text-indigo-600 shadow-sm focus:ring-indigo-500">
-                                <span class="ml-2 text-sm text-gray-700">Aktiv</span>
+                                    class="rounded border-gray-300 dark:border-gray-600 text-indigo-600 shadow-sm focus:ring-indigo-500">
+                                <span class="ml-2 text-sm text-gray-700 dark:text-gray-300">Aktiv</span>
                             </label>
                         </div>
 

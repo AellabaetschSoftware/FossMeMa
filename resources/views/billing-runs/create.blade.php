@@ -68,8 +68,8 @@
                                 <input type="hidden" name="include_one_time_fees" value="0">
                                 <input type="checkbox" name="include_one_time_fees" id="include_one_time_fees" value="1"
                                     {{ old('include_one_time_fees', true) ? 'checked' : '' }}
-                                    class="rounded border-gray-300 text-indigo-600 shadow-sm focus:ring-indigo-500">
-                                <label for="include_one_time_fees" class="ml-2 block text-sm text-gray-700">
+                                    class="rounded border-gray-300 dark:border-gray-600 text-indigo-600 shadow-sm focus:ring-indigo-500">
+                                <label for="include_one_time_fees" class="ml-2 block text-sm text-gray-700 dark:text-gray-300">
                                     Offene einmalige Gebuehren mit abrechnen
                                 </label>
                             </div>

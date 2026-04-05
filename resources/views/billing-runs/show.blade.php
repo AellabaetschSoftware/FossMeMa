@@ -69,7 +69,7 @@
                                         {{ $index + 1 }}
                                     @endif
                                 </div>
-                                <span class="ml-2 text-sm {{ $isActive ? 'font-bold text-indigo-600' : ($isDone ? 'text-green-600' : 'text-gray-500') }}">{{ $label }}</span>
+                                <span class="ml-2 text-sm {{ $isActive ? 'font-bold text-indigo-600' : ($isDone ? 'text-green-600' : 'text-gray-500 dark:text-gray-400') }}">{{ $label }}</span>
                             </div>
                             @if (!$loop->last)
                                 <div class="flex-1 h-0.5 {{ $isDone ? 'bg-green-500' : 'bg-gray-200' }}"></div>
@@ -249,7 +249,7 @@
                                 <tr>
                                     <td class="px-6 py-4 text-sm font-medium text-gray-900 dark:text-gray-100">
                                         {{ $memberData['member']->full_name }}
-                                        <p class="text-xs text-gray-500">{{ $memberData['member']->member_number }}</p>
+                                        <p class="text-xs text-gray-500 dark:text-gray-400">{{ $memberData['member']->member_number }}</p>
                                     </td>
                                     <td class="px-6 py-4 text-sm text-gray-500 dark:text-gray-400">
                                         @foreach ($memberData['items'] as $item)
@@ -300,7 +300,7 @@
                                             {{ $invoice->invoice_number }}
                                         </a>
                                     </td>
-                                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
+                                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900 dark:text-gray-100">
                                         {{ $invoice->member->full_name }}
                                     </td>
                                     <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500 dark:text-gray-400">
@@ -351,7 +351,7 @@
                         <tbody class="bg-white dark:bg-gray-800 divide-y divide-gray-200 dark:divide-gray-700">
                             @foreach ($billingRun->sepaExports as $export)
                                 <tr>
-                                    <td class="px-6 py-4 text-sm text-gray-900">{{ $export->file_name }}</td>
+                                    <td class="px-6 py-4 text-sm text-gray-900 dark:text-gray-100">{{ $export->file_name }}</td>
                                     <td class="px-6 py-4 text-sm text-gray-500 dark:text-gray-400">{{ $export->collection_date->format('d.m.Y') }}</td>
                                     <td class="px-6 py-4 text-sm text-gray-500 dark:text-gray-400">{{ $export->transaction_count }}</td>
                                     <td class="px-6 py-4 text-sm">

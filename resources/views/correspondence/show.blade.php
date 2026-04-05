@@ -39,7 +39,7 @@
                             <dl class="grid grid-cols-1 md:grid-cols-2 gap-4">
                                 <div>
                                     <dt class="text-sm font-medium text-gray-500 dark:text-gray-400">Typ</dt>
-                                    <dd class="mt-1 text-sm text-gray-900">{{ $correspondence->type_label }}</dd>
+                                    <dd class="mt-1 text-sm text-gray-900 dark:text-gray-100">{{ $correspondence->type_label }}</dd>
                                 </div>
                                 <div>
                                     <dt class="text-sm font-medium text-gray-500 dark:text-gray-400">Status</dt>
@@ -61,7 +61,7 @@
                                 </div>
                                 <div>
                                     <dt class="text-sm font-medium text-gray-500 dark:text-gray-400">Vorlage</dt>
-                                    <dd class="mt-1 text-sm text-gray-900">
+                                    <dd class="mt-1 text-sm text-gray-900 dark:text-gray-100">
                                         @if ($correspondence->template)
                                             <a href="{{ route('templates.show', $correspondence->template) }}" class="text-indigo-600 dark:text-indigo-400 hover:text-indigo-900 dark:hover:text-indigo-300">
                                                 {{ $correspondence->template->name }}
@@ -73,20 +73,20 @@
                                 </div>
                                 <div>
                                     <dt class="text-sm font-medium text-gray-500 dark:text-gray-400">Empfaenger</dt>
-                                    <dd class="mt-1 text-sm text-gray-900">{{ $correspondence->recipient_count }}</dd>
+                                    <dd class="mt-1 text-sm text-gray-900 dark:text-gray-100">{{ $correspondence->recipient_count }}</dd>
                                 </div>
                                 <div>
                                     <dt class="text-sm font-medium text-gray-500 dark:text-gray-400">Erstellt von</dt>
-                                    <dd class="mt-1 text-sm text-gray-900">{{ $correspondence->sender?->name ?? '-' }}</dd>
+                                    <dd class="mt-1 text-sm text-gray-900 dark:text-gray-100">{{ $correspondence->sender?->name ?? '-' }}</dd>
                                 </div>
                                 <div>
                                     <dt class="text-sm font-medium text-gray-500 dark:text-gray-400">Erstellt am</dt>
-                                    <dd class="mt-1 text-sm text-gray-900">{{ $correspondence->created_at->format('d.m.Y H:i') }}</dd>
+                                    <dd class="mt-1 text-sm text-gray-900 dark:text-gray-100">{{ $correspondence->created_at->format('d.m.Y H:i') }}</dd>
                                 </div>
                                 @if ($correspondence->sent_at)
                                 <div>
                                     <dt class="text-sm font-medium text-gray-500 dark:text-gray-400">Versendet am</dt>
-                                    <dd class="mt-1 text-sm text-gray-900">{{ $correspondence->sent_at->format('d.m.Y H:i') }}</dd>
+                                    <dd class="mt-1 text-sm text-gray-900 dark:text-gray-100">{{ $correspondence->sent_at->format('d.m.Y H:i') }}</dd>
                                 </div>
                                 @endif
                             </dl>
@@ -117,20 +117,20 @@
             </div>
 
             <!-- Inhalt -->
-            <div class="mt-6 bg-white overflow-hidden shadow-sm sm:rounded-lg">
+            <div class="mt-6 bg-white dark:bg-gray-800 overflow-hidden shadow-sm sm:rounded-lg">
                 <div class="p-6">
                     <h3 class="text-lg font-medium text-gray-900 dark:text-gray-100 mb-4">Inhalt (Vorlage mit Platzhaltern)</h3>
                     @if ($correspondence->subject)
                         <p class="text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Betreff: {{ $correspondence->subject }}</p>
                     @endif
-                    <div class="border border-gray-200 rounded-md p-4 prose max-w-none bg-gray-50">
+                    <div class="border border-gray-200 dark:border-gray-700 rounded-md p-4 prose max-w-none bg-gray-50 dark:bg-gray-700">
                         {!! $correspondence->body_snapshot !!}
                     </div>
                 </div>
             </div>
 
             <!-- Empfaenger -->
-            <div class="mt-6 bg-white overflow-hidden shadow-sm sm:rounded-lg">
+            <div class="mt-6 bg-white dark:bg-gray-800 overflow-hidden shadow-sm sm:rounded-lg">
                 <div class="p-6">
                     <h3 class="text-lg font-medium text-gray-900 dark:text-gray-100 mb-4">Empfaenger ({{ $correspondence->recipients->count() }})</h3>
 
@@ -147,10 +147,10 @@
                         <tbody class="bg-white dark:bg-gray-800 divide-y divide-gray-200 dark:divide-gray-700">
                             @foreach ($correspondence->recipients as $recipient)
                                 <tr>
-                                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
+                                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900 dark:text-gray-100">
                                         {{ $recipient->recipient_name }}
                                         @if ($recipient->member)
-                                            <p class="text-xs text-gray-500">{{ $recipient->member->member_number }}</p>
+                                            <p class="text-xs text-gray-500 dark:text-gray-400">{{ $recipient->member->member_number }}</p>
                                         @endif
                                     </td>
                                     <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500 dark:text-gray-400">

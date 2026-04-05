@@ -86,12 +86,12 @@
                                 <tr>
                                     <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900 dark:text-gray-100">
                                         {{ $fee->member->last_name }}, {{ $fee->member->first_name }}
-                                        <p class="text-xs text-gray-500">{{ $fee->member->member_number }}</p>
+                                        <p class="text-xs text-gray-500 dark:text-gray-400">{{ $fee->member->member_number }}</p>
                                     </td>
                                     <td class="px-6 py-4 text-sm text-gray-500 dark:text-gray-400">
                                         {{ $fee->description }}
                                     </td>
-                                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900 font-medium">
+                                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900 dark:text-gray-100 font-medium">
                                         {{ number_format((float) $fee->amount, 2, ',', '.') }} EUR
                                     </td>
                                     <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500 dark:text-gray-400">

@@ -113,7 +113,7 @@
                                     <span class="font-medium">{{ $activity->auditable_type_label }} #{{ $activity->auditable_id }}</span>
                                     {{ $activity->action === 'created' ? 'erstellt' : ($activity->action === 'updated' ? 'bearbeitet' : ($activity->action === 'deleted' ? 'geloescht' : $activity->action_label)) }}
                                 </div>
-                                <span class="text-xs text-gray-400 dark:text-gray-500 whitespace-nowrap">{{ $activity->created_at->diffForHumans() }}</span>
+                                <span class="text-xs text-gray-400 dark:text-gray-500 dark:text-gray-400 whitespace-nowrap">{{ $activity->created_at->diffForHumans() }}</span>
                             </div>
                         @endforeach
                     </div>

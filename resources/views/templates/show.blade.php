@@ -26,19 +26,19 @@
                     <dl class="grid grid-cols-1 md:grid-cols-2 gap-4">
                         <div>
                             <dt class="text-sm font-medium text-gray-500 dark:text-gray-400">Name</dt>
-                            <dd class="mt-1 text-sm text-gray-900">{{ $template->name }}</dd>
+                            <dd class="mt-1 text-sm text-gray-900 dark:text-gray-100">{{ $template->name }}</dd>
                         </div>
                         <div>
                             <dt class="text-sm font-medium text-gray-500 dark:text-gray-400">Typ</dt>
-                            <dd class="mt-1 text-sm text-gray-900">{{ $template->type_label }}</dd>
+                            <dd class="mt-1 text-sm text-gray-900 dark:text-gray-100">{{ $template->type_label }}</dd>
                         </div>
                         <div>
                             <dt class="text-sm font-medium text-gray-500 dark:text-gray-400">Kategorie</dt>
-                            <dd class="mt-1 text-sm text-gray-900">{{ $template->category_label }}</dd>
+                            <dd class="mt-1 text-sm text-gray-900 dark:text-gray-100">{{ $template->category_label }}</dd>
                         </div>
                         <div>
                             <dt class="text-sm font-medium text-gray-500 dark:text-gray-400">Betreff</dt>
-                            <dd class="mt-1 text-sm text-gray-900">{{ $template->subject ?? '-' }}</dd>
+                            <dd class="mt-1 text-sm text-gray-900 dark:text-gray-100">{{ $template->subject ?? '-' }}</dd>
                         </div>
                         <div>
                             <dt class="text-sm font-medium text-gray-500 dark:text-gray-400">Status</dt>
@@ -55,7 +55,7 @@
                         </div>
                         <div>
                             <dt class="text-sm font-medium text-gray-500 dark:text-gray-400">Erstellt</dt>
-                            <dd class="mt-1 text-sm text-gray-900">
+                            <dd class="mt-1 text-sm text-gray-900 dark:text-gray-100">
                                 {{ $template->created_at?->format('d.m.Y H:i') }}
                                 @if ($template->creator)
                                     von {{ $template->creator->name }}
@@ -67,10 +67,10 @@
             </div>
 
             <!-- Vorschau -->
-            <div class="mt-6 bg-white overflow-hidden shadow-sm sm:rounded-lg">
+            <div class="mt-6 bg-white dark:bg-gray-800 overflow-hidden shadow-sm sm:rounded-lg">
                 <div class="p-6">
                     <h3 class="text-lg font-medium text-gray-900 dark:text-gray-100 mb-4">Vorschau</h3>
-                    <div class="border border-gray-200 rounded-md p-4 prose max-w-none">
+                    <div class="border border-gray-200 dark:border-gray-700 rounded-md p-4 prose max-w-none">
                         {!! $template->body !!}
                     </div>
                 </div>

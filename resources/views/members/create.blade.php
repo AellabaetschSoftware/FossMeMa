@@ -245,7 +245,7 @@
                         <h3 class="text-lg font-medium text-gray-900 dark:text-gray-100 mb-4">Abteilungen</h3>
 
                         <template x-for="(entry, index) in entries" :key="index">
-                            <div class="flex flex-wrap gap-4 items-end mb-4 p-4 bg-gray-50 rounded-lg">
+                            <div class="flex flex-wrap gap-4 items-end mb-4 p-4 bg-gray-50 dark:bg-gray-700 rounded-lg">
                                 <div class="flex-1 min-w-[150px]">
                                     <label class="block text-sm font-medium text-gray-700 dark:text-gray-300">Abteilung *</label>
                                     <select :name="'departments[' + index + '][department_id]'" x-model="entry.department_id" required
@@ -282,7 +282,7 @@
                         </template>
 
                         <button type="button" x-on:click="addEntry()"
-                            class="inline-flex items-center px-4 py-2 bg-gray-100 border border-gray-300 rounded-md font-semibold text-xs text-gray-700 uppercase tracking-widest hover:bg-gray-200 transition ease-in-out duration-150">
+                            class="inline-flex items-center px-4 py-2 bg-gray-100 dark:bg-gray-900 border border-gray-300 dark:border-gray-600 rounded-md font-semibold text-xs text-gray-700 dark:text-gray-300 uppercase tracking-widest hover:bg-gray-200 transition ease-in-out duration-150">
                             + Abteilung hinzufuegen
                         </button>
 

@@ -34,7 +34,7 @@
                                     </td>
                                     <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900 dark:text-gray-100">
                                         {{ $invoice->member->full_name }}
-                                        <p class="text-xs text-gray-500">{{ $invoice->member->member_number }}</p>
+                                        <p class="text-xs text-gray-500 dark:text-gray-400">{{ $invoice->member->member_number }}</p>
                                     </td>
                                     <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500 dark:text-gray-400">
                                         {{ $invoice->payment_method_label }}

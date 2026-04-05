@@ -54,14 +54,14 @@
                             <button type="submit" class="px-4 py-2 bg-indigo-600 dark:bg-indigo-500 text-white rounded-md hover:bg-indigo-700 dark:hover:bg-indigo-600 text-sm">
                                 Filtern
                             </button>
-                            <a href="{{ route('audit-logs.index') }}" class="px-4 py-2 bg-gray-200 dark:bg-gray-600 text-gray-700 dark:text-gray-300 rounded-md hover:bg-gray-300 dark:hover:bg-gray-500 text-sm">
+                            <a href="{{ route('audit-logs.index') }}" class="px-4 py-2 bg-gray-200 dark:bg-gray-600 text-gray-700 dark:text-gray-300 rounded-md hover:bg-gray-300 dark:hover:bg-gray-50 dark:hover:bg-gray-700 dark:bg-gray-7000 text-sm">
                                 Zuruecksetzen
                             </a>
                         </div>
                     </form>
 
                     {{-- Ergebnisse --}}
-                    <div class="text-sm text-gray-500 mb-4">
+                    <div class="text-sm text-gray-500 dark:text-gray-400 mb-4">
                         {{ $logs->total() }} Eintraege gefunden
                     </div>
 
@@ -83,7 +83,7 @@
                                         <td class="px-4 py-3 text-sm text-gray-600 dark:text-gray-400 whitespace-nowrap">
                                             {{ $log->created_at->format('d.m.Y H:i:s') }}
                                         </td>
-                                        <td class="px-4 py-3 text-sm text-gray-900 whitespace-nowrap">
+                                        <td class="px-4 py-3 text-sm text-gray-900 dark:text-gray-100 whitespace-nowrap">
                                             {{ $log->user?->name ?? 'System' }}
                                         </td>
                                         <td class="px-4 py-3 whitespace-nowrap">
@@ -97,7 +97,7 @@
                                         <td class="px-4 py-3 text-sm text-gray-600 dark:text-gray-400 whitespace-nowrap">
                                             #{{ $log->auditable_id }}
                                         </td>
-                                        <td class="px-4 py-3 text-sm text-gray-600">
+                                        <td class="px-4 py-3 text-sm text-gray-600 dark:text-gray-400">
                                             @if($log->action === 'updated' && $log->old_values && $log->new_values)
                                                 <div class="max-w-md">
                                                     @foreach($log->new_values as $field => $newValue)
@@ -116,7 +116,7 @@
                                                     @endphp
                                                     {{ $preview }}
                                                     @if(count($log->new_values) > 3)
-                                                        <span class="text-gray-400 dark:text-gray-500">... +{{ count($log->new_values) - 3 }} weitere</span>
+                                                        <span class="text-gray-400 dark:text-gray-500 dark:text-gray-400">... +{{ count($log->new_values) - 3 }} weitere</span>
                                                     @endif
                                                 </div>
                                             @elseif($log->action === 'deleted' && $log->old_values)
@@ -127,13 +127,13 @@
                                                     {{ $preview }}
                                                 </div>
                                             @else
-                                                <span class="text-gray-400 dark:text-gray-500">-</span>
+                                                <span class="text-gray-400 dark:text-gray-500 dark:text-gray-400">-</span>
                                             @endif
                                         </td>
                                     </tr>
                                 @empty
                                     <tr>
-                                        <td colspan="6" class="px-4 py-8 text-center text-gray-500">
+                                        <td colspan="6" class="px-4 py-8 text-center text-gray-500 dark:text-gray-400">
                                             Keine Protokolleintraege gefunden.
                                         </td>
                                     </tr>
