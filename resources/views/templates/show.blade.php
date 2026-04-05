@@ -1,7 +1,7 @@
 <x-app-layout>
     <x-slot name="header">
         <div class="flex justify-between items-center">
-            <h2 class="font-semibold text-xl text-gray-800 leading-tight">
+            <h2 class="font-semibold text-xl text-gray-800 dark:text-gray-200 leading-tight">
                 Vorlage: {{ $template->name }}
             </h2>
             <div class="flex space-x-3">
@@ -10,7 +10,7 @@
                     Bearbeiten
                 </a>
                 @endcan
-                <a href="{{ route('templates.index') }}" class="inline-flex items-center px-4 py-2 bg-white border border-gray-300 rounded-md font-semibold text-xs text-gray-700 uppercase tracking-widest shadow-sm hover:bg-gray-50 transition ease-in-out duration-150">
+                <a href="{{ route('templates.index') }}" class="inline-flex items-center px-4 py-2 bg-white dark:bg-gray-800 border border-gray-300 dark:border-gray-600 rounded-md font-semibold text-xs text-gray-700 dark:text-gray-300 uppercase tracking-widest shadow-sm hover:bg-gray-50 dark:hover:bg-gray-700 transition ease-in-out duration-150">
                     Zurueck
                 </a>
             </div>
@@ -20,33 +20,33 @@
     <div class="py-12">
         <div class="max-w-7xl mx-auto sm:px-6 lg:px-8">
             <!-- Meta-Daten -->
-            <div class="bg-white overflow-hidden shadow-sm sm:rounded-lg">
+            <div class="bg-white dark:bg-gray-800 overflow-hidden shadow-sm sm:rounded-lg">
                 <div class="p-6">
-                    <h3 class="text-lg font-medium text-gray-900 mb-4">Allgemeine Daten</h3>
+                    <h3 class="text-lg font-medium text-gray-900 dark:text-gray-100 mb-4">Allgemeine Daten</h3>
                     <dl class="grid grid-cols-1 md:grid-cols-2 gap-4">
                         <div>
-                            <dt class="text-sm font-medium text-gray-500">Name</dt>
+                            <dt class="text-sm font-medium text-gray-500 dark:text-gray-400">Name</dt>
                             <dd class="mt-1 text-sm text-gray-900">{{ $template->name }}</dd>
                         </div>
                         <div>
-                            <dt class="text-sm font-medium text-gray-500">Typ</dt>
+                            <dt class="text-sm font-medium text-gray-500 dark:text-gray-400">Typ</dt>
                             <dd class="mt-1 text-sm text-gray-900">{{ $template->type_label }}</dd>
                         </div>
                         <div>
-                            <dt class="text-sm font-medium text-gray-500">Kategorie</dt>
+                            <dt class="text-sm font-medium text-gray-500 dark:text-gray-400">Kategorie</dt>
                             <dd class="mt-1 text-sm text-gray-900">{{ $template->category_label }}</dd>
                         </div>
                         <div>
-                            <dt class="text-sm font-medium text-gray-500">Betreff</dt>
+                            <dt class="text-sm font-medium text-gray-500 dark:text-gray-400">Betreff</dt>
                             <dd class="mt-1 text-sm text-gray-900">{{ $template->subject ?? '-' }}</dd>
                         </div>
                         <div>
-                            <dt class="text-sm font-medium text-gray-500">Status</dt>
+                            <dt class="text-sm font-medium text-gray-500 dark:text-gray-400">Status</dt>
                             <dd class="mt-1">
                                 @if ($template->is_active)
-                                    <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-green-100 text-green-800">Aktiv</span>
+                                    <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-green-100 dark:bg-green-900/50 text-green-800 dark:text-green-300">Aktiv</span>
                                 @else
-                                    <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-gray-100 text-gray-800">Inaktiv</span>
+                                    <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-gray-100 dark:bg-gray-700 text-gray-800 dark:text-gray-300">Inaktiv</span>
                                 @endif
                                 @if ($template->is_default)
                                     <span class="ml-1 inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-indigo-100 text-indigo-800">Standardvorlage</span>
@@ -54,7 +54,7 @@
                             </dd>
                         </div>
                         <div>
-                            <dt class="text-sm font-medium text-gray-500">Erstellt</dt>
+                            <dt class="text-sm font-medium text-gray-500 dark:text-gray-400">Erstellt</dt>
                             <dd class="mt-1 text-sm text-gray-900">
                                 {{ $template->created_at?->format('d.m.Y H:i') }}
                                 @if ($template->creator)
@@ -69,7 +69,7 @@
             <!-- Vorschau -->
             <div class="mt-6 bg-white overflow-hidden shadow-sm sm:rounded-lg">
                 <div class="p-6">
-                    <h3 class="text-lg font-medium text-gray-900 mb-4">Vorschau</h3>
+                    <h3 class="text-lg font-medium text-gray-900 dark:text-gray-100 mb-4">Vorschau</h3>
                     <div class="border border-gray-200 rounded-md p-4 prose max-w-none">
                         {!! $template->body !!}
                     </div>

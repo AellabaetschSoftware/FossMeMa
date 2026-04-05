@@ -1,6 +1,6 @@
 <x-app-layout>
     <x-slot name="header">
-        <h2 class="font-semibold text-xl text-gray-800 leading-tight">
+        <h2 class="font-semibold text-xl text-gray-800 dark:text-gray-200 leading-tight">
             Neue Vorlage erstellen
         </h2>
     </x-slot>
@@ -8,7 +8,7 @@
     <div class="py-12">
         <div class="max-w-7xl mx-auto sm:px-6 lg:px-8">
             @if ($errors->any())
-                <div class="mb-4 bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded">
+                <div class="mb-4 bg-red-100 dark:bg-red-900/50 border border-red-400 dark:border-red-600 text-red-700 dark:text-red-300 px-4 py-3 rounded">
                     <ul class="list-disc list-inside">
                         @foreach ($errors->all() as $error)
                             <li>{{ $error }}</li>
@@ -20,21 +20,21 @@
             <form method="POST" action="{{ route('templates.store') }}" id="template-form">
                 @csrf
 
-                <div class="bg-white overflow-hidden shadow-sm sm:rounded-lg">
+                <div class="bg-white dark:bg-gray-800 overflow-hidden shadow-sm sm:rounded-lg">
                     <div class="p-6">
-                        <h3 class="text-lg font-medium text-gray-900 mb-4">Allgemeine Daten</h3>
+                        <h3 class="text-lg font-medium text-gray-900 dark:text-gray-100 mb-4">Allgemeine Daten</h3>
 
                         <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
                             <div>
-                                <label for="name" class="block text-sm font-medium text-gray-700">Name *</label>
+                                <label for="name" class="block text-sm font-medium text-gray-700 dark:text-gray-300">Name *</label>
                                 <input type="text" name="name" id="name" value="{{ old('name') }}" required
-                                    class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm">
+                                    class="mt-1 block w-full rounded-md border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-gray-300 shadow-sm focus:border-indigo-500 dark:focus:border-indigo-400 focus:ring-indigo-500 dark:focus:ring-indigo-400 sm:text-sm">
                             </div>
 
                             <div>
-                                <label for="type" class="block text-sm font-medium text-gray-700">Typ *</label>
+                                <label for="type" class="block text-sm font-medium text-gray-700 dark:text-gray-300">Typ *</label>
                                 <select name="type" id="type" required
-                                    class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm">
+                                    class="mt-1 block w-full rounded-md border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-gray-300 shadow-sm focus:border-indigo-500 dark:focus:border-indigo-400 focus:ring-indigo-500 dark:focus:ring-indigo-400 sm:text-sm">
                                     <option value="">-- Bitte waehlen --</option>
                                     <option value="email" {{ old('type') === 'email' ? 'selected' : '' }}>E-Mail</option>
                                     <option value="letter" {{ old('type') === 'letter' ? 'selected' : '' }}>Brief</option>
@@ -43,9 +43,9 @@
                             </div>
 
                             <div>
-                                <label for="category" class="block text-sm font-medium text-gray-700">Kategorie</label>
+                                <label for="category" class="block text-sm font-medium text-gray-700 dark:text-gray-300">Kategorie</label>
                                 <select name="category" id="category"
-                                    class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm">
+                                    class="mt-1 block w-full rounded-md border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-gray-300 shadow-sm focus:border-indigo-500 dark:focus:border-indigo-400 focus:ring-indigo-500 dark:focus:ring-indigo-400 sm:text-sm">
                                     <option value="">-- Keine --</option>
                                     <option value="welcome" {{ old('category') === 'welcome' ? 'selected' : '' }}>Willkommen</option>
                                     <option value="exit" {{ old('category') === 'exit' ? 'selected' : '' }}>Austritt</option>
@@ -56,9 +56,9 @@
                             </div>
 
                             <div>
-                                <label for="subject" class="block text-sm font-medium text-gray-700">Betreff</label>
+                                <label for="subject" class="block text-sm font-medium text-gray-700 dark:text-gray-300">Betreff</label>
                                 <input type="text" name="subject" id="subject" value="{{ old('subject') }}"
-                                    class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm">
+                                    class="mt-1 block w-full rounded-md border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-gray-300 shadow-sm focus:border-indigo-500 dark:focus:border-indigo-400 focus:ring-indigo-500 dark:focus:ring-indigo-400 sm:text-sm">
                             </div>
                         </div>
 
@@ -82,7 +82,7 @@
                 <div class="mt-6 bg-white overflow-hidden shadow-sm sm:rounded-lg">
                     <div class="p-6">
                         <details>
-                            <summary class="text-lg font-medium text-gray-900 cursor-pointer">Verfuegbare Platzhalter</summary>
+                            <summary class="text-lg font-medium text-gray-900 dark:text-gray-100 cursor-pointer">Verfuegbare Platzhalter</summary>
                             <div class="mt-4 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
                                 @foreach ($placeholders as $group => $items)
                                     <div>
@@ -91,7 +91,7 @@
                                             @foreach ($items as $placeholder => $label)
                                                 <li>
                                                     <code class="bg-gray-100 px-1 py-0.5 rounded cursor-pointer hover:bg-indigo-100 placeholder-insert" data-placeholder="{{ $placeholder }}">{{ $placeholder }}</code>
-                                                    <span class="text-gray-400">{{ $label }}</span>
+                                                    <span class="text-gray-400 dark:text-gray-500">{{ $label }}</span>
                                                 </li>
                                             @endforeach
                                         </ul>
@@ -105,7 +105,7 @@
                 <!-- Editor -->
                 <div class="mt-6 bg-white overflow-hidden shadow-sm sm:rounded-lg">
                     <div class="p-6">
-                        <h3 class="text-lg font-medium text-gray-900 mb-4">Inhalt *</h3>
+                        <h3 class="text-lg font-medium text-gray-900 dark:text-gray-100 mb-4">Inhalt *</h3>
 
                         <!-- Toolbar -->
                         <div id="toolbar" class="border border-b-0 border-gray-300 rounded-t-md bg-gray-50 p-2 flex flex-wrap gap-1">
@@ -141,7 +141,7 @@
                 </div>
 
                 <div class="mt-6 flex justify-end space-x-3">
-                    <a href="{{ route('templates.index') }}" class="inline-flex items-center px-4 py-2 bg-white border border-gray-300 rounded-md font-semibold text-xs text-gray-700 uppercase tracking-widest shadow-sm hover:bg-gray-50 transition ease-in-out duration-150">
+                    <a href="{{ route('templates.index') }}" class="inline-flex items-center px-4 py-2 bg-white dark:bg-gray-800 border border-gray-300 dark:border-gray-600 rounded-md font-semibold text-xs text-gray-700 dark:text-gray-300 uppercase tracking-widest shadow-sm hover:bg-gray-50 dark:hover:bg-gray-700 transition ease-in-out duration-150">
                         Abbrechen
                     </a>
                     <button type="submit" class="inline-flex items-center px-4 py-2 bg-indigo-600 border border-transparent rounded-md font-semibold text-xs text-white uppercase tracking-widest hover:bg-indigo-700 transition ease-in-out duration-150">
