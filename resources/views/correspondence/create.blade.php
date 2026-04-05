@@ -196,6 +196,12 @@
         </div>
     </div>
 
+    <style>
+        #editor ul { list-style-type: disc; padding-left: 1.5em; margin: 0.5em 0; }
+        #editor ol { list-style-type: decimal; padding-left: 1.5em; margin: 0.5em 0; }
+        #editor li { display: list-item; }
+    </style>
+
     <script>
         function formatDoc(cmd) {
             document.execCommand(cmd, false, null);
@@ -214,11 +220,13 @@
         });
 
         var savedSelection = null;
+        var editorEl = document.getElementById('editor');
 
-        document.getElementById('editor').addEventListener('blur', function() {
+        // Track selection changes continuously while editor is focused
+        document.addEventListener('selectionchange', function() {
             var sel = window.getSelection();
-            if (sel.rangeCount > 0) {
-                savedSelection = sel.getRangeAt(0);
+            if (sel.rangeCount > 0 && editorEl.contains(sel.anchorNode)) {
+                savedSelection = sel.getRangeAt(0).cloneRange();
             }
         });
 
@@ -228,21 +236,26 @@
             });
             el.addEventListener('click', function(e) {
                 e.preventDefault();
-                var editor = document.getElementById('editor');
                 var placeholder = this.dataset.placeholder;
 
-                if (savedSelection && editor.contains(savedSelection.startContainer)) {
+                if (savedSelection && editorEl.contains(savedSelection.startContainer)) {
                     var sel = window.getSelection();
                     sel.removeAllRanges();
                     sel.addRange(savedSelection);
                 } else {
-                    editor.focus();
+                    editorEl.focus();
                     var sel = window.getSelection();
-                    sel.selectAllChildren(editor);
+                    sel.selectAllChildren(editorEl);
                     sel.collapseToEnd();
                 }
 
                 document.execCommand('insertText', false, placeholder);
+
+                // Update saved selection after insertion
+                var sel = window.getSelection();
+                if (sel.rangeCount > 0) {
+                    savedSelection = sel.getRangeAt(0).cloneRange();
+                }
             });
         });
 
