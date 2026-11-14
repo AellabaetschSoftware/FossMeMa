@@ -14,7 +14,7 @@ return new class extends Migration
 
             $table->string('action', 50); // created, updated, deleted, exported, login, logout
 
-            // Polymorphe Beziehung
+            // Polymorphic relation
             $table->string('auditable_type');
             $table->unsignedBigInteger('auditable_id');
 

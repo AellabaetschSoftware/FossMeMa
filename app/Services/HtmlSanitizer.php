@@ -5,7 +5,7 @@ namespace App\Services;
 class HtmlSanitizer
 {
     /**
-     * Erlaubte HTML-Tags fuer den WYSIWYG-Editor.
+     * Allowed HTML tags for the WYSIWYG editor.
      */
     private const ALLOWED_TAGS = [
         'p', 'br', 'b', 'strong', 'i', 'em', 'u', 'ul', 'ol', 'li',
@@ -16,7 +16,7 @@ class HtmlSanitizer
     ];
 
     /**
-     * Erlaubte Attribute pro Tag (oder '*' fuer alle Tags).
+     * Allowed attributes per tag (or '*' for all tags).
      */
     private const ALLOWED_ATTRIBUTES = [
         '*' => ['class', 'style', 'id', 'title', 'dir', 'lang'],
@@ -28,14 +28,14 @@ class HtmlSanitizer
     ];
 
     /**
-     * Gefaehrliche URI-Schemes die in href/src blockiert werden.
+     * Dangerous URI schemes that are blocked in href/src.
      */
     private const DANGEROUS_SCHEMES = [
         'javascript:', 'vbscript:', 'data:text/html',
     ];
 
     /**
-     * HTML-Inhalt bereinigen und nur sichere Tags/Attribute behalten.
+     * Sanitize HTML content and keep only safe tags/attributes.
      */
     public static function sanitize(?string $html): string
     {
@@ -43,16 +43,16 @@ class HtmlSanitizer
             return '';
         }
 
-        // Entferne komplett: script, iframe, object, embed, form, input, textarea, select, button, link, meta, base, applet, svg, math
+        // Remove completely: script, iframe, object, embed, form, input, textarea, select, button, link, meta, base, applet, svg, math
         $html = preg_replace('/<\s*(script|iframe|object|embed|form|input|textarea|select|button|link|meta|base|applet|svg|math)\b[^>]*>.*?<\s*\/\s*\1\s*>/is', '', $html);
-        // Auch selbstschliessende Varianten entfernen
+        // Also remove self-closing variants
         $html = preg_replace('/<\s*(script|iframe|object|embed|form|input|textarea|select|button|link|meta|base|applet|svg|math)\b[^>]*\/?>/is', '', $html);
 
-        // DOMDocument verwenden fuer saubere Attribut-Filterung
+        // Use DOMDocument for clean attribute filtering
         $dom = new \DOMDocument('1.0', 'UTF-8');
         libxml_use_internal_errors(true);
 
-        // HTML in DOMDocument laden (mit UTF-8 Encoding)
+        // Load HTML into DOMDocument (with UTF-8 encoding)
         $wrappedHtml = '<!DOCTYPE html><html><head><meta charset="UTF-8"></head><body>'.$html.'</body></html>';
         $dom->loadHTML($wrappedHtml, LIBXML_HTML_NOIMPLIED | LIBXML_HTML_NODEFDTD | LIBXML_NOERROR);
         libxml_clear_errors();
@@ -64,7 +64,7 @@ class HtmlSanitizer
 
         self::sanitizeNode($body);
 
-        // Body-Inhalt als HTML zurueckgeben
+        // Return the body content as HTML
         $result = '';
         foreach ($body->childNodes as $child) {
             $result .= $dom->saveHTML($child);
@@ -74,7 +74,7 @@ class HtmlSanitizer
     }
 
     /**
-     * DOM-Knoten rekursiv bereinigen.
+     * Sanitize DOM nodes recursively.
      */
     private static function sanitizeNode(\DOMNode $node): void
     {
@@ -85,27 +85,27 @@ class HtmlSanitizer
                 $tagName = strtolower($child->tagName);
 
                 if (! in_array($tagName, self::ALLOWED_TAGS, true)) {
-                    // Tag entfernen, aber Kinder behalten (Text-Inhalt retten)
+                    // Remove the tag but keep its children (preserve text content)
                     $toRemove[] = $child;
 
                     continue;
                 }
 
-                // Attribute filtern
+                // Filter attributes
                 self::sanitizeAttributes($child, $tagName);
 
-                // Kinder rekursiv bereinigen
+                // Sanitize children recursively
                 self::sanitizeNode($child);
             } elseif ($child instanceof \DOMComment) {
-                // HTML-Kommentare entfernen
+                // Remove HTML comments
                 $toRemove[] = $child;
             }
         }
 
-        // Entfernte Elemente verarbeiten (Kinder zum Parent verschieben)
+        // Process removed elements (move children to the parent)
         foreach ($toRemove as $element) {
             if ($element instanceof \DOMElement) {
-                // Kinder des entfernten Elements vor dem Element einfuegen
+                // Insert the removed element's children before the element
                 while ($element->firstChild) {
                     $node->insertBefore($element->firstChild, $element);
                 }
@@ -115,7 +115,7 @@ class HtmlSanitizer
     }
 
     /**
-     * Nur erlaubte Attribute behalten und gefaehrliche URIs blockieren.
+     * Keep only allowed attributes and block dangerous URIs.
      */
     private static function sanitizeAttributes(\DOMElement $element, string $tagName): void
     {
@@ -129,21 +129,21 @@ class HtmlSanitizer
         foreach ($element->attributes as $attr) {
             $attrName = strtolower($attr->name);
 
-            // Alle on*-Event-Handler entfernen
+            // Remove all on* event handlers
             if (str_starts_with($attrName, 'on')) {
                 $toRemove[] = $attr->name;
 
                 continue;
             }
 
-            // Nicht erlaubte Attribute entfernen
+            // Remove disallowed attributes
             if (! in_array($attrName, $allowedAttrs, true)) {
                 $toRemove[] = $attr->name;
 
                 continue;
             }
 
-            // URI-Attribute auf gefaehrliche Schemes pruefen
+            // Check URI attributes for dangerous schemes
             if (in_array($attrName, ['href', 'src', 'action'], true)) {
                 $value = strtolower(trim($attr->value));
                 foreach (self::DANGEROUS_SCHEMES as $scheme) {
@@ -155,7 +155,7 @@ class HtmlSanitizer
                 }
             }
 
-            // style-Attribute auf expression() und url(javascript:) pruefen
+            // Check the style attribute for expression() and url(javascript:)
             if ($attrName === 'style') {
                 $styleValue = strtolower($attr->value);
                 if (preg_match('/expression\s*\(|javascript\s*:|vbscript\s*:/i', $styleValue)) {

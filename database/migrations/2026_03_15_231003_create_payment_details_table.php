@@ -14,13 +14,13 @@ return new class extends Migration
 
             $table->enum('payment_method', ['sepa_debit', 'bank_transfer', 'cash']);
 
-            // Bankdaten (nur bei SEPA/Ueberweisung)
+            // Bank data (only for SEPA/bank transfer)
             $table->string('account_holder')->nullable();
-            $table->text('iban')->nullable(); // AES-256 verschluesselt
-            $table->string('bic')->nullable(); // verschluesselt
+            $table->text('iban')->nullable(); // AES-256 encrypted
+            $table->string('bic')->nullable(); // encrypted
             $table->string('bank_name')->nullable();
 
-            // SEPA-Mandat
+            // SEPA mandate
             $table->string('mandate_reference', 35)->nullable()->unique();
             $table->date('mandate_date')->nullable();
             $table->enum('mandate_status', ['active', 'revoked', 'expired'])->nullable();
@@ -28,7 +28,7 @@ return new class extends Migration
 
             $table->boolean('is_active')->default(true);
             $table->timestamps();
-            $table->softDeletes(); // Verbesserungsvorschlag aus Phase 1
+            $table->softDeletes(); // Improvement suggestion from phase 1
 
             $table->index(['member_id', 'is_active']);
             $table->index('mandate_reference');

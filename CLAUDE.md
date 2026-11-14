@@ -1,0 +1,45 @@
+# CLAUDE.md
+
+This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
+
+## Project
+
+FossMeMa: free/open-source membership management for clubs (German-language UI, code and docs). Laravel 11 (PHP 8.2+), Blade + Tailwind + Alpine.js, Laravel Breeze auth, Spatie Permission for roles. `concept.md` holds the original concept/ER diagram and FOSS license vetting for dependencies (new dependencies must be FOSS-licensed).
+
+## Commands
+
+```bash
+composer setup                     # install, .env, key, migrate, npm install + build
+php artisan migrate:fresh --seed   # reset DB with seed data (admin@fossmema.local / password)
+composer dev                       # serve + queue listener + pail logs + vite
+npm run build                      # production assets (npm run dev for vite)
+php artisan test                   # PHPUnit (in-memory SQLite, see phpunit.xml)
+php artisan test --filter=Name     # single test
+./vendor/bin/pint --test           # lint check; ./vendor/bin/pint to fix
+```
+
+`.agents/skills/*/SKILL.md` contain manual testing notes (dev setup, app testing, SEPA billing testing).
+
+## Architecture
+
+- **Permissions are enforced at the route level** in `routes/web.php` via `permission:xxx` middleware groups (Laravel 11 has no `$this->middleware()` in controllers). Roles: admin, vorstand, abteilungsleiter, readonly (readonly has no permissions). Seeded by `RolesAndPermissionsSeeder`.
+- **Route order matters**: static routes (e.g. `/members/create`) must be registered before wildcard routes (`/members/{member}`), especially across different middleware groups.
+- **Business logic lives in `app/Services`**: `BillingService` (preview/execute billing runs inside a DB transaction, eligible members, fee calculation, pending one-time fees), `SepaXmlService` (SEPA export), `CorrespondenceService`, `HtmlSanitizer` (for template/correspondence HTML).
+- **Billing flow**: `BillingRun` → `Invoice`/`InvoiceItem` → `SepaExport`/`SepaTransaction`; fees come from `FeeStructure` and `OneTimeFee`.
+- **Audit logging**: `AuditObserver` is registered for audited models in `AppServiceProvider::boot()`. New audited models must be added there. It excludes sensitive/noisy fields (password, iban, bic, timestamps).
+- **Payment data**: `PaymentDetail` encrypts IBAN/BIC via mutators (Crypt); use the `masked_iban` accessor for display. `app/Rules/ValidIban.php` validates input.
+- **Member numbers** are generated from the `Setting` model (prefix, digits, next number) on GET `/members/create`.
+- **Soft deletes** on members, departments, payment_details. `DepartmentController` blocks deletion while active members exist.
+- **Dark mode** is per-user (`DarkModeController` toggle); every Blade view needs `dark:` variants for backgrounds and text.
+- Seeder order (DatabaseSeeder): RolesAndPermissions → AdminUser → Settings → Department → FeeStructure → Member.
+
+## Git Workflow
+
+- Develop every feature in its own feature branch (never directly on `main`/`master`).
+- The workflow ends at **push and create PR** at the latest. Do not go further.
+- Never merge PRs automatically (no `gh pr merge`, no auto-merge); only the user merges.
+
+## Language
+
+- All documentation and code comments must be written in English, even when the user communicates in German.
+- This applies to everything code-related: class names, tables, columns, constants, variables, methods, routes, commit messages, etc. The only exception is i18n (user-facing translations/UI strings).

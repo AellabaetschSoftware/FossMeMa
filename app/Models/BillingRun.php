@@ -64,7 +64,7 @@ class BillingRun extends Model
     }
 
     /**
-     * Abrechnungszyklus als lesbarer Text.
+     * Billing cycle as readable text.
      */
     public function getBillingCycleLabelAttribute(): string
     {
@@ -78,7 +78,7 @@ class BillingRun extends Model
     }
 
     /**
-     * Status als lesbarer Text.
+     * Status as readable text.
      */
     public function getStatusLabelAttribute(): string
     {
@@ -93,7 +93,7 @@ class BillingRun extends Model
     }
 
     /**
-     * Status-Farbe fuer Badges.
+     * Status color for badges.
      */
     public function getStatusColorAttribute(): string
     {

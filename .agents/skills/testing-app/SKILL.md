@@ -90,7 +90,7 @@ php artisan migrate:fresh --seed
 
 This seeds:
 - Admin user: `admin@fossmema.local` / `password` (role: admin)
-- 4 roles: admin, vorstand, abteilungsleiter, readonly
+- 4 roles: admin, board, department_head, readonly
 - 5 departments, 9 fee structures, 5 members (4 active + 1 exited)
 - 5 template examples
 

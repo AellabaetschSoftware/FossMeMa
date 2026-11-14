@@ -364,7 +364,7 @@ users
 -- =====================================================
 roles
 ├── id                      BIGINT UNSIGNED  PK AUTO_INCREMENT
-├── name                    VARCHAR(125)     NOT NULL UNIQUE -- 'admin','vorstand','abteilungsleiter','readonly'
+├── name                    VARCHAR(125)     NOT NULL UNIQUE -- 'admin','board','department_head','readonly'
 ├── display_name            VARCHAR(255)     NULL            -- 'Administrator'
 ├── guard_name              VARCHAR(125)     NOT NULL        -- 'web'
 ├── created_at              TIMESTAMP        NULL

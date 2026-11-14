@@ -28,7 +28,7 @@ class Department extends Model
     }
 
     /**
-     * Benutzer, die diese Abteilung verwalten.
+     * Users who manage this department.
      */
     public function users(): BelongsToMany
     {
@@ -37,7 +37,7 @@ class Department extends Model
     }
 
     /**
-     * Beitragsstrukturen dieser Abteilung.
+     * Fee structures of this department.
      */
     public function feeStructures(): HasMany
     {
@@ -45,7 +45,7 @@ class Department extends Model
     }
 
     /**
-     * Aktive Beitragsstrukturen.
+     * Active fee structures.
      */
     public function activeFeeStructures(): HasMany
     {
@@ -59,7 +59,7 @@ class Department extends Model
     }
 
     /**
-     * Mitglieder dieser Abteilung.
+     * Members of this department.
      */
     public function members(): BelongsToMany
     {
@@ -69,7 +69,7 @@ class Department extends Model
     }
 
     /**
-     * Aktive Mitglieder (nicht ausgetreten aus der Abteilung).
+     * Active members (not left the department).
      */
     public function activeMembers(): BelongsToMany
     {

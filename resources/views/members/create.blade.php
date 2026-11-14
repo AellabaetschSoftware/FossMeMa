@@ -20,7 +20,7 @@
             <form method="POST" action="{{ route('members.store') }}">
                 @csrf
 
-                <!-- Persoenliche Daten -->
+                <!-- Personal data -->
                 <div class="bg-white dark:bg-gray-800 overflow-hidden shadow-sm sm:rounded-lg mb-6">
                     <div class="p-6">
                         <h3 class="text-lg font-medium text-gray-900 dark:text-gray-100 mb-4">Persoenliche Daten</h3>
@@ -81,7 +81,7 @@
                     </div>
                 </div>
 
-                <!-- Adresse -->
+                <!-- Address -->
                 <div class="bg-white dark:bg-gray-800 overflow-hidden shadow-sm sm:rounded-lg mb-6">
                     <div class="p-6">
                         <h3 class="text-lg font-medium text-gray-900 dark:text-gray-100 mb-4">Adresse</h3>
@@ -119,7 +119,7 @@
                     </div>
                 </div>
 
-                <!-- Kontakt -->
+                <!-- Contact -->
                 <div class="bg-white dark:bg-gray-800 overflow-hidden shadow-sm sm:rounded-lg mb-6">
                     <div class="p-6">
                         <h3 class="text-lg font-medium text-gray-900 dark:text-gray-100 mb-4">Kontakt</h3>
@@ -144,7 +144,7 @@
                     </div>
                 </div>
 
-                <!-- Mitgliedschaft -->
+                <!-- Membership -->
                 <div class="bg-white dark:bg-gray-800 overflow-hidden shadow-sm sm:rounded-lg mb-6">
                     <div class="p-6">
                         <h3 class="text-lg font-medium text-gray-900 dark:text-gray-100 mb-4">Mitgliedschaft</h3>
@@ -183,7 +183,7 @@
                     </div>
                 </div>
 
-                <!-- Zahlungsinformationen -->
+                <!-- Payment details -->
                 <div class="bg-white dark:bg-gray-800 overflow-hidden shadow-sm sm:rounded-lg mb-6">
                     <div class="p-6">
                         <h3 class="text-lg font-medium text-gray-900 dark:text-gray-100 mb-4">Zahlungsinformationen</h3>
@@ -239,7 +239,7 @@
                     </div>
                 </div>
 
-                <!-- Abteilungen -->
+                <!-- Departments -->
                 <div class="bg-white dark:bg-gray-800 overflow-hidden shadow-sm sm:rounded-lg mb-6">
                     <div class="p-6" x-data="departmentManager()">
                         <h3 class="text-lg font-medium text-gray-900 dark:text-gray-100 mb-4">Abteilungen</h3>

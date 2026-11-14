@@ -47,7 +47,7 @@ class SepaExport extends Model
     }
 
     /**
-     * Status als lesbarer Text.
+     * Status as readable text.
      */
     public function getStatusLabelAttribute(): string
     {

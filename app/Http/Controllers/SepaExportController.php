@@ -18,7 +18,7 @@ class SepaExportController extends Controller
     ) {}
 
     /**
-     * Alle SEPA-Exporte anzeigen.
+     * Show all SEPA exports.
      */
     public function index(): View
     {
@@ -30,7 +30,7 @@ class SepaExportController extends Controller
     }
 
     /**
-     * SEPA-Export Details anzeigen.
+     * Show SEPA export details.
      */
     public function show(SepaExport $sepaExport): View
     {
@@ -40,7 +40,7 @@ class SepaExportController extends Controller
     }
 
     /**
-     * SEPA-Export fuer einen Abrechnungslauf generieren.
+     * Generate a SEPA export for a billing run.
      */
     public function generate(BillingRun $billingRun): RedirectResponse
     {
@@ -64,7 +64,7 @@ class SepaExportController extends Controller
     }
 
     /**
-     * SEPA-XML-Datei herunterladen.
+     * Download the SEPA XML file.
      */
     public function download(SepaExport $sepaExport): StreamedResponse|RedirectResponse
     {
@@ -73,7 +73,7 @@ class SepaExportController extends Controller
                 ->with('error', 'Die SEPA-Datei wurde nicht gefunden.');
         }
 
-        // Download-Status aktualisieren
+        // Update download status
         if ($sepaExport->status === 'created') {
             $sepaExport->update([
                 'status' => 'downloaded',
@@ -89,7 +89,7 @@ class SepaExportController extends Controller
     }
 
     /**
-     * SEPA-Export Status aktualisieren.
+     * Update the SEPA export status.
      */
     public function updateStatus(SepaExport $sepaExport): RedirectResponse
     {
@@ -109,7 +109,7 @@ class SepaExportController extends Controller
 
         $sepaExport->update(['status' => $newStatus]);
 
-        // Bei verarbeitetem Export alle Rechnungen als bezahlt markieren
+        // When the export is processed, mark all invoices as paid
         if ($newStatus === 'processed') {
             $sepaExport->transactions()->update(['status' => 'success']);
             foreach ($sepaExport->transactions as $transaction) {

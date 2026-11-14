@@ -57,7 +57,7 @@ class User extends Authenticatable
     }
 
     /**
-     * Abteilungen, die dieser Benutzer verwaltet.
+     * Departments managed by this user.
      */
     public function departments(): BelongsToMany
     {

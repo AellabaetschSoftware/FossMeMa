@@ -17,7 +17,7 @@
                 @csrf
                 @method('PUT')
 
-                {{-- Allgemein --}}
+                {{-- General --}}
                 <div class="bg-white dark:bg-gray-800 overflow-hidden shadow-sm sm:rounded-lg mb-6">
                     <div class="p-6">
                         <h3 class="text-lg font-medium text-gray-900 dark:text-gray-100 mb-4">Allgemeine Daten</h3>
@@ -57,7 +57,7 @@
                     </div>
                 </div>
 
-                {{-- Adresse --}}
+                {{-- Address --}}
                 <div class="bg-white dark:bg-gray-800 overflow-hidden shadow-sm sm:rounded-lg mb-6">
                     <div class="p-6">
                         <h3 class="text-lg font-medium text-gray-900 dark:text-gray-100 mb-4">Adresse</h3>
@@ -96,7 +96,7 @@
                     </div>
                 </div>
 
-                {{-- Kontakt --}}
+                {{-- Contact --}}
                 <div class="bg-white dark:bg-gray-800 overflow-hidden shadow-sm sm:rounded-lg mb-6">
                     <div class="p-6">
                         <h3 class="text-lg font-medium text-gray-900 dark:text-gray-100 mb-4">Kontaktdaten</h3>
@@ -125,7 +125,7 @@
                     </div>
                 </div>
 
-                {{-- Verantwortliche Personen --}}
+                {{-- Responsible persons --}}
                 <div class="bg-white dark:bg-gray-800 overflow-hidden shadow-sm sm:rounded-lg mb-6">
                     <div class="p-6">
                         <h3 class="text-lg font-medium text-gray-900 dark:text-gray-100 mb-4">Verantwortliche Personen</h3>
@@ -149,7 +149,7 @@
                     </div>
                 </div>
 
-                {{-- Bankverbindung --}}
+                {{-- Bank details --}}
                 <div class="bg-white dark:bg-gray-800 overflow-hidden shadow-sm sm:rounded-lg mb-6">
                     <div class="p-6">
                         <h3 class="text-lg font-medium text-gray-900 dark:text-gray-100 mb-4">Bankverbindung</h3>

@@ -25,7 +25,7 @@
                 </div>
             @endif
 
-            <!-- Persoenliche Daten -->
+            <!-- Personal data -->
             <div class="bg-white dark:bg-gray-800 overflow-hidden shadow-sm sm:rounded-lg mb-6">
                 <div class="p-6">
                     <h3 class="text-lg font-medium text-gray-900 dark:text-gray-100 mb-4">Persoenliche Daten</h3>
@@ -59,7 +59,7 @@
                 </div>
             </div>
 
-            <!-- Adresse & Kontakt -->
+            <!-- Address & contact -->
             <div class="bg-white dark:bg-gray-800 overflow-hidden shadow-sm sm:rounded-lg mb-6">
                 <div class="p-6">
                     <h3 class="text-lg font-medium text-gray-900 dark:text-gray-100 mb-4">Adresse & Kontakt</h3>
@@ -89,7 +89,7 @@
                 </div>
             </div>
 
-            <!-- Mitgliedschaft -->
+            <!-- Membership -->
             <div class="bg-white dark:bg-gray-800 overflow-hidden shadow-sm sm:rounded-lg mb-6">
                 <div class="p-6">
                     <h3 class="text-lg font-medium text-gray-900 dark:text-gray-100 mb-4">Mitgliedschaft</h3>
@@ -150,7 +150,7 @@
                 </div>
             </div>
 
-            <!-- Abteilungen -->
+            <!-- Departments -->
             <div class="bg-white dark:bg-gray-800 overflow-hidden shadow-sm sm:rounded-lg mb-6">
                 <div class="p-6">
                     <h3 class="text-lg font-medium text-gray-900 dark:text-gray-100 mb-4">Abteilungen</h3>
@@ -187,7 +187,7 @@
                 </div>
             </div>
 
-            <!-- Zahlungsinformationen -->
+            <!-- Payment details -->
             <div class="bg-white dark:bg-gray-800 overflow-hidden shadow-sm sm:rounded-lg mb-6">
                 <div class="p-6">
                     <h3 class="text-lg font-medium text-gray-900 dark:text-gray-100 mb-4">Zahlungsinformationen</h3>
@@ -239,7 +239,7 @@
                 </div>
             </div>
 
-            <!-- Dokumente -->
+            <!-- Documents -->
             <div class="bg-white dark:bg-gray-800 overflow-hidden shadow-sm sm:rounded-lg mb-6">
                 <div class="p-6">
                     <div class="flex justify-between items-center mb-4">

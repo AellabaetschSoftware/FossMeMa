@@ -19,7 +19,7 @@ php artisan serve --host=0.0.0.0 --port=8000
 - To test permissions: create a user via `/users/create` with role `readonly` (has no permissions)
 
 ## Roles & Permissions
-- 4 roles: admin, vorstand, abteilungsleiter, readonly
+- 4 roles: admin, board, department_head, readonly
 - Admin has all permissions via Spatie's role system
 - Readonly role has NO permissions - used to verify 403 enforcement
 - Permission middleware is applied at route level in `routes/web.php` (NOT in controller constructors - Laravel 11 removed `$this->middleware()`)

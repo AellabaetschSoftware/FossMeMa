@@ -26,7 +26,7 @@
                 </div>
             @endif
 
-            <!-- Suche und Filter -->
+            <!-- Search and filter -->
             <div class="mb-6 bg-white dark:bg-gray-800 overflow-hidden shadow-sm sm:rounded-lg">
                 <div class="p-4">
                     <form method="GET" action="{{ route('members.index') }}" class="flex flex-wrap gap-4 items-end">

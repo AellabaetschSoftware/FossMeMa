@@ -32,7 +32,7 @@ class Template extends Model
     }
 
     /**
-     * Erstellt von (Benutzer).
+     * Created by (user).
      */
     public function creator(): BelongsTo
     {
@@ -40,7 +40,7 @@ class Template extends Model
     }
 
     /**
-     * Zuletzt bearbeitet von (Benutzer).
+     * Last edited by (user).
      */
     public function updater(): BelongsTo
     {
@@ -48,7 +48,7 @@ class Template extends Model
     }
 
     /**
-     * Korrespondenz-Eintraege die diese Vorlage verwenden.
+     * Correspondence entries that use this template.
      */
     public function correspondenceLogs(): HasMany
     {
@@ -56,7 +56,7 @@ class Template extends Model
     }
 
     /**
-     * Aktive Vorlagen eines bestimmten Typs.
+     * Active templates of a given type.
      */
     public function scopeActive($query)
     {
@@ -64,7 +64,7 @@ class Template extends Model
     }
 
     /**
-     * Nach Typ filtern.
+     * Filter by type.
      */
     public function scopeOfType($query, string $type)
     {
@@ -72,7 +72,7 @@ class Template extends Model
     }
 
     /**
-     * Typ-Label fuer Anzeige.
+     * Type label for display.
      */
     public function getTypeLabelAttribute(): string
     {
@@ -85,7 +85,7 @@ class Template extends Model
     }
 
     /**
-     * Kategorie-Label fuer Anzeige.
+     * Category label for display.
      */
     public function getCategoryLabelAttribute(): string
     {
@@ -100,7 +100,7 @@ class Template extends Model
     }
 
     /**
-     * Verfuegbare Platzhalter je nach Typ.
+     * Available placeholders depending on type.
      */
     public static function availablePlaceholders(): array
     {

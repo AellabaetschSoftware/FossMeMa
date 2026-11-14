@@ -26,7 +26,7 @@ Route::get('/dashboard', [DashboardController::class, 'index'])
     ->middleware(['auth', 'verified'])->name('dashboard');
 
 Route::middleware('auth')->group(function () {
-    // Profil
+    // Profile
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
@@ -34,13 +34,13 @@ Route::middleware('auth')->group(function () {
     // Dark Mode
     Route::post('/dark-mode/toggle', [DarkModeController::class, 'toggle'])->name('dark-mode.toggle');
 
-    // Vereinsstammdaten
+    // Club master data
     Route::middleware('permission:club.edit')->group(function () {
         Route::get('/club', [ClubController::class, 'edit'])->name('club.edit');
         Route::put('/club', [ClubController::class, 'update'])->name('club.update');
     });
 
-    // Benutzerverwaltung
+    // User management
     Route::middleware('permission:users.view')->group(function () {
         Route::get('/users', [UserController::class, 'index'])->name('users.index');
         Route::get('/roles', [RoleController::class, 'index'])->name('roles.index');
@@ -63,7 +63,7 @@ Route::middleware('auth')->group(function () {
         ->middleware('permission:users.delete')
         ->name('users.destroy');
 
-    // Abteilungsverwaltung
+    // Department management
     Route::middleware('permission:departments.view')->group(function () {
         Route::get('/departments', [DepartmentController::class, 'index'])->name('departments.index');
         Route::get('/departments/{department}/fee-structures', [FeeStructureController::class, 'index'])->name('departments.fee-structures.index');
@@ -88,7 +88,7 @@ Route::middleware('auth')->group(function () {
         Route::delete('/departments/{department}/fee-structures/{feeStructure}', [FeeStructureController::class, 'destroy'])->name('departments.fee-structures.destroy');
     });
 
-    // Mitgliederverwaltung
+    // Member management
     Route::middleware('permission:members.create')->group(function () {
         Route::get('/members/create', [MemberController::class, 'create'])->name('members.create');
         Route::post('/members', [MemberController::class, 'store'])->name('members.store');
@@ -108,7 +108,7 @@ Route::middleware('auth')->group(function () {
         ->middleware('permission:members.delete')
         ->name('members.destroy');
 
-    // Einmalige Gebuehren
+    // One-time fees
     Route::middleware('permission:one_time_fees.create')->group(function () {
         Route::get('/one-time-fees/create', [OneTimeFeeController::class, 'create'])->name('one-time-fees.create');
         Route::post('/one-time-fees', [OneTimeFeeController::class, 'store'])->name('one-time-fees.store');
@@ -127,7 +127,7 @@ Route::middleware('auth')->group(function () {
         ->middleware('permission:one_time_fees.delete')
         ->name('one-time-fees.destroy');
 
-    // Abrechnungslaeufe
+    // Billing runs
     Route::middleware('permission:billing.run')->group(function () {
         Route::get('/billing-runs/create', [BillingRunController::class, 'create'])->name('billing-runs.create');
         Route::post('/billing-runs', [BillingRunController::class, 'store'])->name('billing-runs.store');
@@ -147,7 +147,7 @@ Route::middleware('auth')->group(function () {
         Route::get('/billing-runs/{billingRun}/invoices/{invoice}', [BillingRunController::class, 'showInvoice'])->name('billing-runs.invoice-detail');
     });
 
-    // SEPA-Exporte
+    // SEPA exports
     Route::middleware('permission:billing.export')->group(function () {
         Route::post('/billing-runs/{billingRun}/sepa-export', [SepaExportController::class, 'generate'])->name('billing-runs.sepa-export');
         Route::patch('/sepa-exports/{sepaExport}/status', [SepaExportController::class, 'updateStatus'])->name('sepa-exports.update-status');
@@ -159,7 +159,7 @@ Route::middleware('auth')->group(function () {
         Route::get('/sepa-exports/{sepaExport}/download', [SepaExportController::class, 'download'])->name('sepa-exports.download');
     });
 
-    // Vorlagen
+    // Templates
     Route::middleware('permission:templates.create')->group(function () {
         Route::get('/templates/create', [TemplateController::class, 'create'])->name('templates.create');
         Route::post('/templates', [TemplateController::class, 'store'])->name('templates.store');
@@ -179,7 +179,7 @@ Route::middleware('auth')->group(function () {
         ->middleware('permission:templates.delete')
         ->name('templates.destroy');
 
-    // Korrespondenz
+    // Correspondence
     Route::middleware('permission:correspondence.create')->group(function () {
         Route::get('/correspondence/create', [CorrespondenceController::class, 'create'])->name('correspondence.create');
         Route::post('/correspondence', [CorrespondenceController::class, 'store'])->name('correspondence.store');
@@ -197,12 +197,12 @@ Route::middleware('auth')->group(function () {
         Route::get('/correspondence/{correspondence}/download-pdf', [CorrespondenceController::class, 'downloadPdf'])->name('correspondence.download-pdf');
     });
 
-    // Audit-Log
+    // Audit log
     Route::middleware('permission:audit.view')->group(function () {
         Route::get('/audit-logs', [AuditLogController::class, 'index'])->name('audit-logs.index');
     });
 
-    // Dokumente
+    // Documents
     Route::middleware('permission:members.edit')->group(function () {
         Route::post('/members/{member}/documents', [DocumentController::class, 'store'])->name('members.documents.store');
         Route::delete('/documents/{document}', [DocumentController::class, 'destroy'])->name('documents.destroy');

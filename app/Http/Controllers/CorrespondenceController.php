@@ -43,7 +43,7 @@ class CorrespondenceController extends Controller
         $templates = Template::active()->orderBy('name')->get();
         $departments = Department::orderBy('name')->get();
 
-        // Vorausgewaehlte Mitglieder (z.B. von Mitgliederliste)
+        // Preselected members (e.g. from the member list)
         $preselectedMemberIds = $request->input('member_ids', []);
 
         $members = Member::where('status', 'active')
@@ -88,7 +88,7 @@ class CorrespondenceController extends Controller
     }
 
     /**
-     * Vorschau: Platzhalter fuer ein Mitglied ersetzen.
+     * Preview: replace placeholders for a member.
      */
     public function preview(Request $request): View
     {
@@ -108,7 +108,7 @@ class CorrespondenceController extends Controller
     }
 
     /**
-     * Serienbrief als PDF generieren und versenden/herunterladen.
+     * Generate the bulk letter as PDF and send/download it.
      */
     public function send(CorrespondenceLog $correspondence): RedirectResponse
     {
@@ -121,7 +121,7 @@ class CorrespondenceController extends Controller
 
         try {
             if ($correspondence->type === 'letter') {
-                // PDF generieren (markiert Empfaenger einzeln als sent/failed)
+                // Generate PDF (marks each recipient as sent/failed)
                 $results = $this->correspondenceService->generateLetterPdf($correspondence);
 
                 $status = match (true) {
@@ -145,7 +145,7 @@ class CorrespondenceController extends Controller
                     ->with($results['failed'] > 0 ? 'warning' : 'success', $message);
             }
 
-            // E-Mail versenden
+            // Send email
             $results = $this->correspondenceService->sendEmails($correspondence);
 
             $status = match (true) {
@@ -175,7 +175,7 @@ class CorrespondenceController extends Controller
     }
 
     /**
-     * Serienbrief-PDF herunterladen.
+     * Download the bulk letter PDF.
      */
     public function downloadPdf(CorrespondenceLog $correspondence): BinaryFileResponse|RedirectResponse
     {
@@ -190,7 +190,7 @@ class CorrespondenceController extends Controller
     }
 
     /**
-     * Vorlage als JSON laden (AJAX fuer Editor).
+     * Load a template as JSON (AJAX for the editor).
      */
     public function loadTemplate(Template $template): JsonResponse
     {

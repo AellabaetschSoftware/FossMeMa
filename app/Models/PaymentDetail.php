@@ -35,7 +35,7 @@ class PaymentDetail extends Model
     }
 
     /**
-     * IBAN verschluesselt speichern.
+     * Store the IBAN encrypted.
      */
     public function setIbanAttribute(?string $value): void
     {
@@ -43,7 +43,7 @@ class PaymentDetail extends Model
     }
 
     /**
-     * IBAN entschluesselt lesen.
+     * Read the IBAN decrypted.
      */
     public function getIbanAttribute(?string $value): ?string
     {
@@ -59,7 +59,7 @@ class PaymentDetail extends Model
     }
 
     /**
-     * BIC verschluesselt speichern.
+     * Store the BIC encrypted.
      */
     public function setBicAttribute(?string $value): void
     {
@@ -67,7 +67,7 @@ class PaymentDetail extends Model
     }
 
     /**
-     * BIC entschluesselt lesen.
+     * Read the BIC decrypted.
      */
     public function getBicAttribute(?string $value): ?string
     {
@@ -83,7 +83,7 @@ class PaymentDetail extends Model
     }
 
     /**
-     * IBAN in 4er-Bloecken formatiert (z.B. DE89 3704 0044 0532 0130 00).
+     * IBAN formatted in blocks of four (z.B. DE89 3704 0044 0532 0130 00).
      */
     public function getFormattedIbanAttribute(): ?string
     {
@@ -96,7 +96,7 @@ class PaymentDetail extends Model
     }
 
     /**
-     * Maskierte IBAN in 4er-Bloecken (z.B. DE89 **** **** **** **** 3000).
+     * Masked IBAN in blocks of four (z.B. DE89 **** **** **** **** 3000).
      */
     public function getMaskedIbanAttribute(): ?string
     {

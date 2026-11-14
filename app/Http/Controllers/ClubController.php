@@ -46,7 +46,7 @@ class ClubController extends Controller
             'creditor_id' => 'nullable|string|max:35',
         ]);
 
-        // IBAN: Leerzeichen entfernen
+        // IBAN: strip whitespace
         if (! empty($validated['iban'])) {
             $validated['iban'] = str_replace(' ', '', $validated['iban']);
         }

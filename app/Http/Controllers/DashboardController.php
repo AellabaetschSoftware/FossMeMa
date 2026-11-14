@@ -17,7 +17,7 @@ class DashboardController extends Controller
     {
         $currentYear = Carbon::now()->year;
 
-        // Mitglieder-Statistiken
+        // Member statistics
         $totalMembers = Member::where('status', 'active')->count();
         $newMembersThisYear = Member::where('status', 'active')
             ->whereYear('entry_date', $currentYear)
@@ -27,7 +27,7 @@ class DashboardController extends Controller
             ->count();
         $totalDepartments = Department::count();
 
-        // Mitglieder-Entwicklung (letzte 12 Monate)
+        // Member growth (last 12 months)
         $memberGrowth = [];
         for ($i = 11; $i >= 0; $i--) {
             $date = Carbon::now()->subMonths($i);
@@ -48,7 +48,7 @@ class DashboardController extends Controller
             ];
         }
 
-        // Abteilungs-Verteilung
+        // Department distribution
         $departmentDistribution = Department::withCount(['members' => function ($q) {
             $q->where('members.status', 'active')
                 ->whereNull('member_department.left_at');
@@ -57,7 +57,7 @@ class DashboardController extends Controller
             'count' => $d->members_count,
         ])->toArray();
 
-        // Finanz-Uebersicht
+        // Financial overview
         $billingRunsThisYear = BillingRun::whereYear('created_at', $currentYear)
             ->where('status', 'executed')
             ->count();
@@ -67,7 +67,7 @@ class DashboardController extends Controller
         $totalSepa = SepaExport::whereYear('created_at', $currentYear)
             ->sum('total_amount');
 
-        // Letzte Aktivitaeten
+        // Recent activity
         $recentActivity = AuditLog::with('user')
             ->orderBy('created_at', 'desc')
             ->limit(10)

@@ -50,7 +50,7 @@ class Member extends Model
     }
 
     /**
-     * Vollstaendiger Name.
+     * Full name.
      */
     public function getFullNameAttribute(): string
     {
@@ -64,7 +64,7 @@ class Member extends Model
     }
 
     /**
-     * Abteilungen mit Beitragsstruktur (Pivot).
+     * Departments with fee structure (pivot).
      */
     public function departments(): BelongsToMany
     {
@@ -74,7 +74,7 @@ class Member extends Model
     }
 
     /**
-     * Aktive Abteilungen (nicht ausgetreten).
+     * Active departments (not left).
      */
     public function activeDepartments(): BelongsToMany
     {
@@ -82,7 +82,7 @@ class Member extends Model
     }
 
     /**
-     * Zahlungsinformationen.
+     * Payment details.
      */
     public function paymentDetails(): HasMany
     {
@@ -90,7 +90,7 @@ class Member extends Model
     }
 
     /**
-     * Aktive Zahlungsinformation.
+     * Active payment details.
      */
     public function activePaymentDetail(): HasOne
     {
@@ -98,7 +98,7 @@ class Member extends Model
     }
 
     /**
-     * Einmalige Gebuehren.
+     * One-time fees.
      */
     public function oneTimeFees(): HasMany
     {
@@ -106,7 +106,7 @@ class Member extends Model
     }
 
     /**
-     * Rechnungen.
+     * Invoices.
      */
     public function invoices(): HasMany
     {
@@ -114,7 +114,7 @@ class Member extends Model
     }
 
     /**
-     * Dokumente.
+     * Documents.
      */
     public function documents(): MorphMany
     {
@@ -122,7 +122,7 @@ class Member extends Model
     }
 
     /**
-     * Audit-Log.
+     * Audit log.
      */
     public function auditLogs(): MorphMany
     {
@@ -130,7 +130,7 @@ class Member extends Model
     }
 
     /**
-     * Korrespondenz-Empfaenger.
+     * Correspondence recipients.
      */
     public function correspondenceRecipients(): HasMany
     {
@@ -138,7 +138,7 @@ class Member extends Model
     }
 
     /**
-     * Erstellt von (Benutzer).
+     * Created by (user).
      */
     public function creator(): BelongsTo
     {
@@ -146,7 +146,7 @@ class Member extends Model
     }
 
     /**
-     * Zuletzt bearbeitet von (Benutzer).
+     * Last edited by (user).
      */
     public function updater(): BelongsTo
     {
@@ -154,7 +154,7 @@ class Member extends Model
     }
 
     /**
-     * Naechste Mitgliedsnummer generieren.
+     * Generate the next member number.
      */
     public static function generateMemberNumber(): string
     {

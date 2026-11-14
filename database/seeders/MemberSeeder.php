@@ -146,7 +146,7 @@ class MemberSeeder extends Seeder
                 'updated_by' => $admin?->id,
             ]);
 
-            // Zahlungsinformationen
+            // Payment details
             $paymentData = [
                 'payment_method' => $data['payment_method'],
                 'account_holder' => $data['account_holder'] ?? $data['first_name'].' '.$data['last_name'],
@@ -164,7 +164,7 @@ class MemberSeeder extends Seeder
 
             $member->paymentDetails()->create($paymentData);
 
-            // Abteilungen zuordnen
+            // Assign departments
             if (! empty($data['departments'])) {
                 foreach ($data['departments'] as $deptKey => $fsName) {
                     $dept = $departments[$deptKey] ?? null;
