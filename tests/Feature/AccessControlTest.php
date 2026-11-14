@@ -20,10 +20,10 @@ class AccessControlTest extends TestCase
 
     /**
      * Routes that are reachable without being logged in.
-     * NOTE: register / register.store are open for everybody at the moment.
+     * There is deliberately no self-registration: users are created by admins (users.create).
      */
     private const PUBLIC_URIS = [
-        '/', 'up', 'login', 'register', 'forgot-password', 'reset-password', 'reset-password/{token}', 'storage/{path}',
+        '/', 'up', 'login', 'forgot-password', 'reset-password', 'reset-password/{token}', 'storage/{path}',
     ];
 
     /**
@@ -91,6 +91,41 @@ class AccessControlTest extends TestCase
         $this->assertSame('permission:users.view', $routes['roles.index']['permission']);
         $this->assertSame('permission:users.edit', $routes['roles.edit']['permission']);
         $this->assertSame('permission:users.edit', $routes['roles.update']['permission']);
+    }
+
+    public function test_self_registration_does_not_exist(): void
+    {
+        $this->get('/register')->assertNotFound();
+        $this->post('/register', [
+            'name' => 'Eindringling',
+            'email' => 'eindringling@example.com',
+            'password' => 'Str0ng-Passw0rd!',
+            'password_confirmation' => 'Str0ng-Passw0rd!',
+        ])->assertStatus(404);
+
+        $this->assertNull(User::where('email', 'eindringling@example.com')->first());
+        $this->assertFalse(Route::has('register'));
+    }
+
+    public function test_only_users_with_the_create_permission_can_add_users(): void
+    {
+        $payload = [
+            'name' => 'Neu',
+            'email' => 'neu@example.com',
+            'password' => 'Str0ng-Passw0rd!',
+            'password_confirmation' => 'Str0ng-Passw0rd!',
+            'role' => 'readonly',
+        ];
+
+        foreach (['board', 'department_head', 'readonly'] as $role) {
+            $this->actingAs($this->userWithRole($role))->post(route('users.store'), $payload)->assertForbidden();
+        }
+        $this->assertNull(User::where('email', 'neu@example.com')->first());
+
+        $delegate = User::factory()->create();
+        $delegate->givePermissionTo('users.create');
+        $this->actingAs($delegate)->post(route('users.store'), $payload)->assertRedirect(route('users.index'));
+        $this->assertNotNull(User::where('email', 'neu@example.com')->first());
     }
 
     public function test_guests_are_redirected_to_the_login(): void
