@@ -49,6 +49,10 @@ Route::middleware('auth')->group(function () {
     Route::middleware('permission:users.view')->group(function () {
         Route::get('/users', [UserController::class, 'index'])->name('users.index');
         Route::get('/roles', [RoleController::class, 'index'])->name('roles.index');
+    });
+
+    // Changing role permissions is an edit operation, viewing is not enough
+    Route::middleware('permission:users.edit')->group(function () {
         Route::get('/roles/{role}/edit', [RoleController::class, 'edit'])->name('roles.edit');
         Route::put('/roles/{role}', [RoleController::class, 'update'])->name('roles.update');
     });
