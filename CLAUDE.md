@@ -26,6 +26,7 @@ Feature tests build their data with the `Tests\Concerns\CreatesBillingData` trai
 
 - **Permissions are enforced at the route level** in `routes/web.php` via `permission:xxx` middleware groups (Laravel 11 has no `$this->middleware()` in controllers). Roles: admin, vorstand, abteilungsleiter, readonly (readonly has no permissions). Seeded by `RolesAndPermissionsSeeder`.
 - **No self-registration**: users are created only through `/users/create` (permission `users.create`, admin by default). Do not re-add Breeze's register routes.
+- **Navigation** lives in `App\Support\Navigation` (groups, links, required permissions, active routes). The header (`layouts/navigation.blade.php`, dropdown groups on `lg`+, grouped list below) renders that data, so a new menu entry is added in one place only. A group with one visible link becomes a plain link.
 - **Route order matters**: static routes (e.g. `/members/create`) must be registered before wildcard routes (`/members/{member}`), especially across different middleware groups.
 - **Business logic lives in `app/Services`**: `BillingService` (preview/execute billing runs inside a DB transaction, eligible members, fee calculation, pending one-time fees), `SepaXmlService` (SEPA export), `CorrespondenceService`, `HtmlSanitizer` (for template/correspondence HTML).
 - **Billing flow**: `BillingRun` → `Invoice`/`InvoiceItem` → `SepaExport`/`SepaTransaction`; fees come from `FeeStructure` and `OneTimeFee`.
