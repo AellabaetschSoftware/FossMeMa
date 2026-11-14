@@ -15,7 +15,7 @@
                             <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Aktion</label>
                             <select name="action" class="w-full border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-gray-300 rounded-md shadow-sm text-sm">
                                 <option value="">Alle</option>
-                                @foreach(['created' => 'Erstellt', 'updated' => 'Bearbeitet', 'deleted' => 'Geloescht', 'exported' => 'Exportiert', 'login' => 'Anmeldung', 'login_failed' => 'Anmeldung fehlgeschlagen', 'logout' => 'Abmeldung'] as $value => $label)
+                                @foreach(['created' => 'Erstellt', 'updated' => 'Bearbeitet', 'deleted' => 'Geloescht', 'exported' => 'Exportiert', 'login' => 'Anmeldung', 'login_failed' => 'Anmeldung fehlgeschlagen', 'logout' => 'Abmeldung', 'pruned' => 'Bereinigt'] as $value => $label)
                                     <option value="{{ $value }}" {{ request('action') === $value ? 'selected' : '' }}>{{ $label }}</option>
                                 @endforeach
                             </select>
@@ -125,6 +125,10 @@
                                                         $filters = collect($log->new_values['filters'] ?? [])->filter()->map(fn ($v, $k) => "$k: $v")->implode(', ');
                                                     @endphp
                                                     {{ strtoupper($log->new_values['format'] ?? '') }}, {{ $log->new_values['rows'] ?? '?' }} Zeilen{{ $filters ? ' ('.$filters.')' : '' }}
+                                                </div>
+                                            @elseif($log->action === 'pruned' && $log->new_values)
+                                                <div class="max-w-md text-gray-600 dark:text-gray-400">
+                                                    {{ $log->new_values['deleted'] ?? '?' }} Eintraege aelter als {{ \Illuminate\Support\Carbon::parse($log->new_values['older_than'] ?? now())->format('d.m.Y') }} geloescht
                                                 </div>
                                             @elseif($log->action === 'login_failed' && $log->new_values)
                                                 <div class="max-w-md text-orange-600 truncate">

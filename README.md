@@ -30,6 +30,18 @@ npm run build
 php artisan serve
 ```
 
+## Scheduled tasks
+
+The application runs a daily cleanup of the audit log (`audit:prune`, 03:30). It deletes entries older than the retention period, which is 2 years by default and can be changed with `AUDIT_RETENTION_MONTHS` in `.env`. The audit log contains IP and email addresses, so it must not be kept indefinitely.
+
+Scheduled tasks only run if the Laravel scheduler is triggered every minute, e.g. with this cron entry on the server:
+
+```bash
+* * * * * cd /path/to/FossMeMa && php artisan schedule:run >> /dev/null 2>&1
+```
+
+Run `php artisan audit:prune --dry-run` to see how many entries would be deleted.
+
 ## Default credentials (development)
 
 - **Email:** admin@fossmema.local
