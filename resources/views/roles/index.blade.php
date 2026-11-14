@@ -28,7 +28,7 @@
                             @foreach ($roles as $role)
                                 <tr>
                                     <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900 dark:text-gray-100">
-                                        {{ ucfirst($role->name) }}
+                                        {{ $role->display_name ?? ucfirst($role->name) }}
                                     </td>
                                     <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500 dark:text-gray-400">
                                         {{ $role->users_count }}

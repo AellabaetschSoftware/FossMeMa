@@ -46,7 +46,7 @@
                                 <option value="">-- Rolle waehlen --</option>
                                 @foreach ($roles as $role)
                                     <option value="{{ $role->name }}" {{ old('role') === $role->name ? 'selected' : '' }}>
-                                        {{ ucfirst($role->name) }}
+                                        {{ $role->display_name ?? ucfirst($role->name) }}
                                     </option>
                                 @endforeach
                             </select>

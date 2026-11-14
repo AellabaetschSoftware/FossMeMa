@@ -9,13 +9,26 @@ use Spatie\Permission\PermissionRegistrar;
 
 class RolesAndPermissionsSeeder extends Seeder
 {
-    public function run(): void
-    {
-        // Reset cache
-        app()[PermissionRegistrar::class]->forgetCachedPermissions();
+    /**
+     * Human-readable role labels (UI text, German), keyed by role name.
+     *
+     * @var array<string, string>
+     */
+    public const ROLE_DISPLAY_NAMES = [
+        'admin' => 'Administrator',
+        'board' => 'Vorstand',
+        'department_head' => 'Abteilungsleiter',
+        'readonly' => 'Nur Lesen',
+    ];
 
-        // Define permissions
-        $permissions = [
+    /**
+     * Permission definitions with UI labels and groups.
+     *
+     * @return array<int, array{name: string, display_name: string, group_name: string}>
+     */
+    public static function permissionDefinitions(): array
+    {
+        return [
             // Members
             ['name' => 'members.view', 'display_name' => 'Mitglieder ansehen', 'group_name' => 'Mitglieder'],
             ['name' => 'members.create', 'display_name' => 'Mitglieder anlegen', 'group_name' => 'Mitglieder'],
@@ -66,19 +79,28 @@ class RolesAndPermissionsSeeder extends Seeder
             // Audit
             ['name' => 'audit.view', 'display_name' => 'Audit-Log ansehen', 'group_name' => 'System'],
         ];
+    }
 
-        foreach ($permissions as $permData) {
+    public function run(): void
+    {
+        // Reset cache
+        app()[PermissionRegistrar::class]->forgetCachedPermissions();
+
+        // Define permissions
+        foreach (self::permissionDefinitions() as $permData) {
             Permission::create([
                 'name' => $permData['name'],
+                'display_name' => $permData['display_name'],
+                'group_name' => $permData['group_name'],
                 'guard_name' => 'web',
             ]);
         }
 
         // Create roles and assign permissions
-        $admin = Role::create(['name' => 'admin', 'guard_name' => 'web']);
+        $admin = Role::create(['name' => 'admin', 'display_name' => self::ROLE_DISPLAY_NAMES['admin'], 'guard_name' => 'web']);
         $admin->givePermissionTo(Permission::all());
 
-        $board = Role::create(['name' => 'board', 'guard_name' => 'web']);
+        $board = Role::create(['name' => 'board', 'display_name' => self::ROLE_DISPLAY_NAMES['board'], 'guard_name' => 'web']);
         $board->givePermissionTo([
             'members.view', 'members.create', 'members.edit', 'members.export',
             'departments.view',
@@ -90,7 +112,7 @@ class RolesAndPermissionsSeeder extends Seeder
             'audit.view',
         ]);
 
-        $departmentHead = Role::create(['name' => 'department_head', 'guard_name' => 'web']);
+        $departmentHead = Role::create(['name' => 'department_head', 'display_name' => self::ROLE_DISPLAY_NAMES['department_head'], 'guard_name' => 'web']);
         $departmentHead->givePermissionTo([
             'members.view', 'members.create', 'members.edit',
             'departments.view',
@@ -98,7 +120,7 @@ class RolesAndPermissionsSeeder extends Seeder
             'templates.view',
         ]);
 
-        Role::create(['name' => 'readonly', 'guard_name' => 'web']);
+        Role::create(['name' => 'readonly', 'display_name' => self::ROLE_DISPLAY_NAMES['readonly'], 'guard_name' => 'web']);
         // readonly has no permissions by default - members.view is only assigned individually if needed
     }
 }

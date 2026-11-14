@@ -1,7 +1,7 @@
 <x-app-layout>
     <x-slot name="header">
         <h2 class="font-semibold text-xl text-gray-800 dark:text-gray-200 leading-tight">
-            Berechtigungen: {{ ucfirst($role->name) }}
+            Berechtigungen: {{ $role->display_name ?? ucfirst($role->name) }}
         </h2>
     </x-slot>
 
@@ -21,7 +21,7 @@
                                         <input type="checkbox" name="permissions[]" value="{{ $permission->name }}"
                                             {{ in_array($permission->name, $rolePermissions) ? 'checked' : '' }}
                                             class="rounded border-gray-300 dark:border-gray-600 text-indigo-600 shadow-sm focus:ring-indigo-500">
-                                        <span class="ml-2 text-sm text-gray-700 dark:text-gray-300">{{ $permission->name }}</span>
+                                        <span class="ml-2 text-sm text-gray-700 dark:text-gray-300">{{ $permission->display_name ?? $permission->name }}</span>
                                     </label>
                                 @endforeach
                             </div>

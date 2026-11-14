@@ -19,7 +19,7 @@ class RoleController extends Controller
 
     public function edit(Role $role): View
     {
-        $permissions = Permission::orderBy('name')->get()->groupBy('group_name');
+        $permissions = Permission::orderBy('group_name')->orderBy('id')->get()->groupBy('group_name');
         $rolePermissions = $role->permissions->pluck('name')->toArray();
 
         return view('roles.edit', compact('role', 'permissions', 'rolePermissions'));
