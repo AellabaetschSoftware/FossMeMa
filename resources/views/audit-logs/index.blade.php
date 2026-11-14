@@ -15,7 +15,7 @@
                             <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Aktion</label>
                             <select name="action" class="w-full border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-gray-300 rounded-md shadow-sm text-sm">
                                 <option value="">Alle</option>
-                                @foreach(['created' => 'Erstellt', 'updated' => 'Bearbeitet', 'deleted' => 'Geloescht', 'exported' => 'Exportiert', 'login' => 'Anmeldung', 'logout' => 'Abmeldung'] as $value => $label)
+                                @foreach(['created' => 'Erstellt', 'updated' => 'Bearbeitet', 'deleted' => 'Geloescht', 'exported' => 'Exportiert', 'login' => 'Anmeldung', 'login_failed' => 'Anmeldung fehlgeschlagen', 'logout' => 'Abmeldung'] as $value => $label)
                                     <option value="{{ $value }}" {{ request('action') === $value ? 'selected' : '' }}>{{ $label }}</option>
                                 @endforeach
                             </select>
@@ -84,7 +84,7 @@
                                             {{ $log->created_at->format('d.m.Y H:i:s') }}
                                         </td>
                                         <td class="px-4 py-3 text-sm text-gray-900 dark:text-gray-100 whitespace-nowrap">
-                                            {{ $log->user?->name ?? 'System' }}
+                                            {{ $log->user?->name ?? ($log->action === 'login_failed' ? 'Nicht angemeldet' : 'System') }}
                                         </td>
                                         <td class="px-4 py-3 whitespace-nowrap">
                                             <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium {{ $log->action_color }}">
@@ -95,7 +95,7 @@
                                             {{ $log->auditable_type_label }}
                                         </td>
                                         <td class="px-4 py-3 text-sm text-gray-600 dark:text-gray-400 whitespace-nowrap">
-                                            #{{ $log->auditable_id }}
+                                            {{ $log->auditable_id ? '#'.$log->auditable_id : '-' }}
                                         </td>
                                         <td class="px-4 py-3 text-sm text-gray-600 dark:text-gray-400">
                                             @if($log->action === 'updated' && $log->old_values && $log->new_values)
@@ -118,6 +118,10 @@
                                                     @if(count($log->new_values) > 3)
                                                         <span class="text-gray-400 dark:text-gray-500 dark:text-gray-400">... +{{ count($log->new_values) - 3 }} weitere</span>
                                                     @endif
+                                                </div>
+                                            @elseif($log->action === 'login_failed' && $log->new_values)
+                                                <div class="max-w-md text-orange-600 truncate">
+                                                    {{ $log->new_values['email'] ?? '-' }}
                                                 </div>
                                             @elseif($log->action === 'deleted' && $log->old_values)
                                                 <div class="max-w-md text-red-600 truncate">

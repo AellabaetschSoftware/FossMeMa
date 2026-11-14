@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use AbcAeffchen\Sephpa\SephpaInputException;
+use App\Models\AuditLog;
 use App\Models\BillingRun;
 use App\Models\SepaExport;
 use App\Services\SepaXmlService;
@@ -80,6 +81,8 @@ class SepaExportController extends Controller
                 'downloaded_at' => now(),
             ]);
         }
+
+        AuditLog::record('exported', $sepaExport);
 
         return Storage::disk('local')->download(
             $sepaExport->file_path,
