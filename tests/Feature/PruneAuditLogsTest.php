@@ -145,6 +145,7 @@ class PruneAuditLogsTest extends TestCase
             ->get(route('audit-logs.index', ['action' => 'pruned']))
             ->assertOk()
             ->assertSee('Bereinigt')
-            ->assertSee('1 Einträge älter als');
+            ->assertSee('Gelöschte Einträge:')
+            ->assertSee('Älter als:');
     }
 }

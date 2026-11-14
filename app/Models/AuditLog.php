@@ -2,16 +2,38 @@
 
 namespace App\Models;
 
+use App\Support\UserAgent;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\MorphTo;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Request;
 use Illuminate\Support\Str;
+use Spatie\Permission\Models\Role;
 
 class AuditLog extends Model
 {
     const UPDATED_AT = null;
+
+    /**
+     * Names of the audited object types, used in the list, the filter and the detail page.
+     *
+     * @var array<class-string, string>
+     */
+    public const TYPE_LABELS = [
+        Club::class => 'Vereinsdaten',
+        Member::class => 'Mitglied',
+        Department::class => 'Abteilung',
+        FeeStructure::class => 'Beitragsstruktur',
+        PaymentDetail::class => 'Zahlungsdaten',
+        BillingRun::class => 'Abrechnungslauf',
+        User::class => 'Benutzer',
+        Role::class => 'Rolle',
+        OneTimeFee::class => 'Einmalige Gebühr',
+        Invoice::class => 'Rechnung',
+        SepaExport::class => 'SEPA-Export',
+        self::class => 'Protokoll',
+    ];
 
     protected $fillable = [
         'user_id',
@@ -127,20 +149,7 @@ class AuditLog extends Model
      */
     public function getAuditableTypeLabelAttribute(): string
     {
-        return match ($this->auditable_type) {
-            'App\\Models\\Club' => 'Vereinsdaten',
-            'App\\Models\\Member' => 'Mitglied',
-            'App\\Models\\Department' => 'Abteilung',
-            'App\\Models\\FeeStructure' => 'Beitragsstruktur',
-            'App\\Models\\PaymentDetail' => 'Zahlungsdaten',
-            'App\\Models\\BillingRun' => 'Abrechnungslauf',
-            'App\\Models\\User' => 'Benutzer',
-            'App\\Models\\OneTimeFee' => 'Einmalige Gebühr',
-            'App\\Models\\Invoice' => 'Rechnung',
-            'App\\Models\\SepaExport' => 'SEPA-Export',
-            'App\\Models\\AuditLog' => 'Protokoll',
-            default => class_basename($this->auditable_type),
-        };
+        return self::TYPE_LABELS[$this->auditable_type] ?? class_basename($this->auditable_type);
     }
 
     /**
@@ -184,5 +193,79 @@ class AuditLog extends Model
             'pruned' => 'Protokoll bereinigt ('.($this->new_values['deleted'] ?? 0).' Einträge)',
             default => "{$this->action_label}: {$object}",
         };
+    }
+
+    /**
+     * The values of this entry as rows for display: one per changed field.
+     * Lists (e.g. permissions) are compared and reported as added/removed entries.
+     *
+     * @return array<int, array{label: string, old: ?string, new: ?string, added: array<int, string>, removed: array<int, string>}>
+     */
+    public function getChangesAttribute(): array
+    {
+        $old = $this->old_values ?? [];
+        $new = $this->new_values ?? [];
+        $rows = [];
+
+        foreach (array_unique([...array_keys($new), ...array_keys($old)]) as $field) {
+            $before = $old[$field] ?? null;
+            $after = $new[$field] ?? null;
+            $isList = (is_array($before) && array_is_list($before)) || (is_array($after) && array_is_list($after));
+
+            if ($isList) {
+                $beforeList = array_map('strval', (array) $before);
+                $afterList = array_map('strval', (array) $after);
+
+                $rows[] = [
+                    'label' => self::fieldLabel((string) $field),
+                    'old' => $beforeList === [] ? null : implode(', ', $beforeList),
+                    'new' => $afterList === [] ? null : implode(', ', $afterList),
+                    'added' => array_values(array_diff($afterList, $beforeList)),
+                    'removed' => array_values(array_diff($beforeList, $afterList)),
+                ];
+
+                continue;
+            }
+
+            $rows[] = [
+                'label' => self::fieldLabel((string) $field),
+                'old' => self::formatValue($before),
+                'new' => self::formatValue($after),
+                'added' => [],
+                'removed' => [],
+            ];
+        }
+
+        return $rows;
+    }
+
+    /**
+     * German field name from the validation attributes, otherwise the raw field name.
+     */
+    public static function fieldLabel(string $field): string
+    {
+        $key = 'validation.attributes.'.$field;
+        $label = trans($key);
+
+        return $label === $key ? $field : $label;
+    }
+
+    private static function formatValue(mixed $value): ?string
+    {
+        return match (true) {
+            $value === null || $value === '' => null,
+            is_bool($value) => $value ? 'Ja' : 'Nein',
+            is_array($value) && array_is_list($value) => implode(', ', array_map('strval', $value)),
+            is_array($value) => collect($value)->map(fn ($v, $k) => $k.': '.(is_array($v) ? json_encode($v, JSON_UNESCAPED_UNICODE) : $v))->implode(', '),
+            default => (string) $value,
+        };
+    }
+
+    /**
+     * Short description of the browser and system of the request.
+     */
+    public function getClientDescriptionAttribute(): string
+    {
+        return UserAgent::describe($this->user_agent);
     }
 }

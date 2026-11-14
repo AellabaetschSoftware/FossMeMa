@@ -37,20 +37,15 @@ class AuditLogController extends Controller
 
         $users = User::orderBy('name')->get();
 
-        $modelTypes = [
-            'App\Models\Club' => 'Vereinsdaten',
-            'App\Models\Member' => 'Mitglied',
-            'App\Models\Department' => 'Abteilung',
-            'App\Models\FeeStructure' => 'Beitragsstruktur',
-            'App\Models\PaymentDetail' => 'Zahlungsdaten',
-            'App\Models\BillingRun' => 'Abrechnungslauf',
-            'App\Models\User' => 'Benutzer',
-            'App\Models\OneTimeFee' => 'Einmalige Gebühr',
-            'App\Models\Invoice' => 'Rechnung',
-            'App\Models\SepaExport' => 'SEPA-Export',
-            'App\Models\AuditLog' => 'Protokoll',
-        ];
+        $modelTypes = AuditLog::TYPE_LABELS;
 
         return view('audit-logs.index', compact('logs', 'users', 'modelTypes'));
+    }
+
+    public function show(AuditLog $auditLog): View
+    {
+        $auditLog->load('user');
+
+        return view('audit-logs.show', ['log' => $auditLog]);
     }
 }

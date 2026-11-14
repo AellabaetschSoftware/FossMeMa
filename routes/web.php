@@ -214,6 +214,7 @@ Route::middleware('auth')->group(function () {
     // Audit log
     Route::middleware('permission:audit.view')->group(function () {
         Route::get('/audit-logs', [AuditLogController::class, 'index'])->name('audit-logs.index');
+        Route::get('/audit-logs/{auditLog}', [AuditLogController::class, 'show'])->name('audit-logs.show');
     });
 
     // Documents

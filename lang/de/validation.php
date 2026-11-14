@@ -253,6 +253,12 @@ return [
         // Documents
         'file' => 'Datei',
         'document' => 'Dokument',
+        // Audit log details
+        'rows' => 'Zeilen',
+        'filters' => 'Filter',
+        'deleted' => 'Gelöschte Einträge',
+        'older_than' => 'Älter als',
+        'roles' => 'Rollen',
         // Audit filter
         'date_from' => 'Von',
         'date_to' => 'Bis',
