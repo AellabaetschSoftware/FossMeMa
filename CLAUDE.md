@@ -46,3 +46,4 @@ Feature tests build their data with the `Tests\Concerns\CreatesBillingData` trai
 
 - All documentation and code comments must be written in English, even when the user communicates in German.
 - This applies to everything code-related: class names, tables, columns, constants, variables, methods, routes, commit messages, etc. The only exception is i18n (user-facing translations/UI strings).
+- UI text is German and uses real umlauts and ß (ä, ö, ü, ß), never ae/oe/ue/ss. Identifiers, routes, DB columns and template placeholder keys (e.g. `{{verein.strasse}}`) stay ASCII. `tests/Unit/GermanSpellingTest.php` guards this. The app locale is `de`; validation, auth and pagination texts live in `lang/de/*.php`, Breeze texts in `lang/de.json`.

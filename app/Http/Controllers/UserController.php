@@ -87,12 +87,12 @@ class UserController extends Controller
     {
         if ($user->id === auth()->id()) {
             return redirect()->route('users.index')
-                ->with('error', 'Sie koennen Ihren eigenen Account nicht loeschen.');
+                ->with('error', 'Sie können Ihren eigenen Account nicht löschen.');
         }
 
         $user->delete();
 
         return redirect()->route('users.index')
-            ->with('success', 'Benutzer wurde geloescht.');
+            ->with('success', 'Benutzer wurde gelöscht.');
     }
 }

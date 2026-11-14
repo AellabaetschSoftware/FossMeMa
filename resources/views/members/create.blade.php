@@ -23,7 +23,7 @@
                 <!-- Personal data -->
                 <div class="bg-white dark:bg-gray-800 overflow-hidden shadow-sm sm:rounded-lg mb-6">
                     <div class="p-6">
-                        <h3 class="text-lg font-medium text-gray-900 dark:text-gray-100 mb-4">Persoenliche Daten</h3>
+                        <h3 class="text-lg font-medium text-gray-900 dark:text-gray-100 mb-4">Persönliche Daten</h3>
 
                         <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-4">
                             <div>
@@ -72,7 +72,7 @@
                                 <select name="gender" id="gender"
                                     class="mt-1 block w-full rounded-md border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-gray-300 shadow-sm focus:border-indigo-500 dark:focus:border-indigo-400 focus:ring-indigo-500 dark:focus:ring-indigo-400 sm:text-sm">
                                     <option value="">--</option>
-                                    <option value="m" {{ old('gender') === 'm' ? 'selected' : '' }}>Maennlich</option>
+                                    <option value="m" {{ old('gender') === 'm' ? 'selected' : '' }}>Männlich</option>
                                     <option value="f" {{ old('gender') === 'f' ? 'selected' : '' }}>Weiblich</option>
                                     <option value="d" {{ old('gender') === 'd' ? 'selected' : '' }}>Divers</option>
                                 </select>
@@ -88,7 +88,7 @@
 
                         <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-4">
                             <div class="md:col-span-2">
-                                <label for="street" class="block text-sm font-medium text-gray-700 dark:text-gray-300">Strasse</label>
+                                <label for="street" class="block text-sm font-medium text-gray-700 dark:text-gray-300">Straße</label>
                                 <input type="text" name="street" id="street" value="{{ old('street') }}"
                                     class="mt-1 block w-full rounded-md border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-gray-300 shadow-sm focus:border-indigo-500 dark:focus:border-indigo-400 focus:ring-indigo-500 dark:focus:ring-indigo-400 sm:text-sm">
                             </div>
@@ -169,8 +169,8 @@
                                     class="mt-1 block w-full rounded-md border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-gray-300 shadow-sm focus:border-indigo-500 dark:focus:border-indigo-400 focus:ring-indigo-500 dark:focus:ring-indigo-400 sm:text-sm">
                                     <option value="monthly" {{ old('billing_cycle') === 'monthly' ? 'selected' : '' }}>Monatlich</option>
                                     <option value="quarterly" {{ old('billing_cycle') === 'quarterly' ? 'selected' : '' }}>Quartalsweise</option>
-                                    <option value="halfyearly" {{ old('billing_cycle') === 'halfyearly' ? 'selected' : '' }}>Halbjaehrlich</option>
-                                    <option value="yearly" {{ old('billing_cycle', 'yearly') === 'yearly' ? 'selected' : '' }}>Jaehrlich</option>
+                                    <option value="halfyearly" {{ old('billing_cycle') === 'halfyearly' ? 'selected' : '' }}>Halbjährlich</option>
+                                    <option value="yearly" {{ old('billing_cycle', 'yearly') === 'yearly' ? 'selected' : '' }}>Jährlich</option>
                                 </select>
                             </div>
                         </div>
@@ -193,7 +193,7 @@
                             <select name="payment_method" id="payment_method" required x-data x-on:change="$dispatch('payment-method-changed', $event.target.value)"
                                 class="mt-1 block w-full rounded-md border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-gray-300 shadow-sm focus:border-indigo-500 dark:focus:border-indigo-400 focus:ring-indigo-500 dark:focus:ring-indigo-400 sm:text-sm">
                                 <option value="sepa_debit" {{ old('payment_method', 'sepa_debit') === 'sepa_debit' ? 'selected' : '' }}>SEPA-Lastschrift</option>
-                                <option value="bank_transfer" {{ old('payment_method') === 'bank_transfer' ? 'selected' : '' }}>Ueberweisung</option>
+                                <option value="bank_transfer" {{ old('payment_method') === 'bank_transfer' ? 'selected' : '' }}>Überweisung</option>
                                 <option value="cash" {{ old('payment_method') === 'cash' ? 'selected' : '' }}>Bar</option>
                             </select>
                         </div>
@@ -251,7 +251,7 @@
                                     <select :name="'departments[' + index + '][department_id]'" x-model="entry.department_id" required
                                         x-on:change="updateFeeStructures(index)"
                                         class="mt-1 block w-full rounded-md border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-gray-300 shadow-sm focus:border-indigo-500 dark:focus:border-indigo-400 focus:ring-indigo-500 dark:focus:ring-indigo-400 sm:text-sm">
-                                        <option value="">-- Waehlen --</option>
+                                        <option value="">-- Wählen --</option>
                                         @foreach ($departments as $dept)
                                             <option value="{{ $dept->id }}">{{ $dept->name }}</option>
                                         @endforeach
@@ -261,7 +261,7 @@
                                     <label class="block text-sm font-medium text-gray-700 dark:text-gray-300">Beitragsstruktur *</label>
                                     <select :name="'departments[' + index + '][fee_structure_id]'" x-model="entry.fee_structure_id" required
                                         class="mt-1 block w-full rounded-md border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-gray-300 shadow-sm focus:border-indigo-500 dark:focus:border-indigo-400 focus:ring-indigo-500 dark:focus:ring-indigo-400 sm:text-sm">
-                                        <option value="">-- Waehlen --</option>
+                                        <option value="">-- Wählen --</option>
                                         <template x-for="fs in getFeeStructures(entry.department_id)" :key="fs.id">
                                             <option :value="fs.id" x-text="fs.name"></option>
                                         </template>
@@ -283,7 +283,7 @@
 
                         <button type="button" x-on:click="addEntry()"
                             class="inline-flex items-center px-4 py-2 bg-gray-100 dark:bg-gray-900 border border-gray-300 dark:border-gray-600 rounded-md font-semibold text-xs text-gray-700 dark:text-gray-300 uppercase tracking-widest hover:bg-gray-200 transition ease-in-out duration-150">
-                            + Abteilung hinzufuegen
+                            + Abteilung hinzufügen
                         </button>
 
                         @php

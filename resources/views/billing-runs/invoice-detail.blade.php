@@ -5,7 +5,7 @@
                 Rechnung {{ $invoice->invoice_number }}
             </h2>
             <a href="{{ route('billing-runs.invoices', $billingRun) }}" class="inline-flex items-center px-4 py-2 bg-white dark:bg-gray-800 border border-gray-300 dark:border-gray-600 rounded-md font-semibold text-xs text-gray-700 dark:text-gray-300 uppercase tracking-widest shadow-sm hover:bg-gray-50 dark:hover:bg-gray-700 transition ease-in-out duration-150">
-                Zurueck
+                Zurück
             </a>
         </div>
     </x-slot>
@@ -52,7 +52,7 @@
                                     <dd class="text-sm text-gray-900 dark:text-gray-100">{{ $invoice->payment_method_label }}</dd>
                                 </div>
                                 <div>
-                                    <dt class="text-sm font-medium text-gray-500 dark:text-gray-400">Faelligkeitsdatum</dt>
+                                    <dt class="text-sm font-medium text-gray-500 dark:text-gray-400">Fälligkeitsdatum</dt>
                                     <dd class="text-sm text-gray-900 dark:text-gray-100">{{ $invoice->due_date->format('d.m.Y') }}</dd>
                                 </div>
                                 <div>
@@ -93,7 +93,7 @@
                             @foreach ($invoice->items as $item)
                                 <tr>
                                     <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500 dark:text-gray-400">
-                                        {{ $item->type === 'membership_fee' ? 'Mitgliedsbeitrag' : 'Einmalige Gebuehr' }}
+                                        {{ $item->type === 'membership_fee' ? 'Mitgliedsbeitrag' : 'Einmalige Gebühr' }}
                                     </td>
                                     <td class="px-6 py-4 text-sm text-gray-900 dark:text-gray-100">
                                         {{ $item->description }}

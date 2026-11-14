@@ -22,7 +22,7 @@ class ValidIban implements ValidationRule
         $iban = new Iban($cleaned);
 
         if (! $validator->validate($iban)) {
-            $fail('Die eingegebene IBAN ist ungueltig.');
+            $fail('Die eingegebene IBAN ist ungültig.');
         }
     }
 }

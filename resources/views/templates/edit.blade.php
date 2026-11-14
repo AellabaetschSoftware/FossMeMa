@@ -66,7 +66,7 @@
                             <label class="flex items-center">
                                 <input type="checkbox" name="is_default" value="1" {{ old('is_default', $template->is_default) ? 'checked' : '' }}
                                     class="rounded border-gray-300 dark:border-gray-600 text-indigo-600 shadow-sm focus:ring-indigo-500">
-                                <span class="ml-2 text-sm text-gray-600 dark:text-gray-400">Standardvorlage fuer diese Kategorie</span>
+                                <span class="ml-2 text-sm text-gray-600 dark:text-gray-400">Standardvorlage für diese Kategorie</span>
                             </label>
                             <label class="flex items-center">
                                 <input type="hidden" name="is_active" value="0">
@@ -82,7 +82,7 @@
                 <div class="mt-6 bg-white dark:bg-gray-800 overflow-hidden shadow-sm sm:rounded-lg">
                     <div class="p-6">
                         <details>
-                            <summary class="text-lg font-medium text-gray-900 dark:text-gray-100 cursor-pointer">Verfuegbare Platzhalter</summary>
+                            <summary class="text-lg font-medium text-gray-900 dark:text-gray-100 cursor-pointer">Verfügbare Platzhalter</summary>
                             <div class="mt-4 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
                                 @foreach ($placeholders as $group => $items)
                                     <div>
@@ -113,20 +113,20 @@
                             <button type="button" onclick="formatDoc('italic')" class="px-2 py-1 text-sm italic border border-gray-300 dark:border-gray-600 rounded hover:bg-gray-200" title="Kursiv">I</button>
                             <button type="button" onclick="formatDoc('underline')" class="px-2 py-1 text-sm underline border border-gray-300 dark:border-gray-600 rounded hover:bg-gray-200" title="Unterstrichen">U</button>
                             <span class="border-l border-gray-300 dark:border-gray-600 mx-1"></span>
-                            <button type="button" onclick="formatDoc('insertUnorderedList')" class="px-2 py-1 text-sm border border-gray-300 dark:border-gray-600 rounded hover:bg-gray-200" title="Aufzaehlung">&#8226; Liste</button>
+                            <button type="button" onclick="formatDoc('insertUnorderedList')" class="px-2 py-1 text-sm border border-gray-300 dark:border-gray-600 rounded hover:bg-gray-200" title="Aufzählung">&#8226; Liste</button>
                             <button type="button" onclick="formatDoc('insertOrderedList')" class="px-2 py-1 text-sm border border-gray-300 dark:border-gray-600 rounded hover:bg-gray-200" title="Nummerierung">1. Liste</button>
                             <span class="border-l border-gray-300 dark:border-gray-600 mx-1"></span>
                             <select onchange="formatBlock(this.value); this.value='';" class="px-2 py-1 text-sm border border-gray-300 dark:border-gray-600 rounded">
-                                <option value="">Ueberschrift</option>
+                                <option value="">Überschrift</option>
                                 <option value="h1">H1</option>
                                 <option value="h2">H2</option>
                                 <option value="h3">H3</option>
                                 <option value="p">Normal</option>
                             </select>
                             <span class="border-l border-gray-300 dark:border-gray-600 mx-1"></span>
-                            <button type="button" onclick="formatDoc('justifyLeft')" class="px-2 py-1 text-sm border border-gray-300 dark:border-gray-600 rounded hover:bg-gray-200" title="Linksbuendig">&#8676;</button>
+                            <button type="button" onclick="formatDoc('justifyLeft')" class="px-2 py-1 text-sm border border-gray-300 dark:border-gray-600 rounded hover:bg-gray-200" title="Linksbündig">&#8676;</button>
                             <button type="button" onclick="formatDoc('justifyCenter')" class="px-2 py-1 text-sm border border-gray-300 dark:border-gray-600 rounded hover:bg-gray-200" title="Zentriert">&#8596;</button>
-                            <button type="button" onclick="formatDoc('justifyRight')" class="px-2 py-1 text-sm border border-gray-300 dark:border-gray-600 rounded hover:bg-gray-200" title="Rechtsbuendig">&#8677;</button>
+                            <button type="button" onclick="formatDoc('justifyRight')" class="px-2 py-1 text-sm border border-gray-300 dark:border-gray-600 rounded hover:bg-gray-200" title="Rechtsbündig">&#8677;</button>
                         </div>
 
                         <!-- Contenteditable editor -->

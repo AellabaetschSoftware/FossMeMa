@@ -47,7 +47,7 @@ class SepaExportController extends Controller
     {
         if ($billingRun->status !== 'executed') {
             return redirect()->route('billing-runs.show', $billingRun)
-                ->with('error', 'SEPA-Export kann nur fuer ausgefuehrte Abrechnungslaeufe erstellt werden.');
+                ->with('error', 'SEPA-Export kann nur für ausgeführte Abrechnungsläufe erstellt werden.');
         }
 
         try {
@@ -107,7 +107,7 @@ class SepaExportController extends Controller
         $currentStatus = $sepaExport->status;
         if (! isset($allowedTransitions[$currentStatus]) || ! in_array($newStatus, $allowedTransitions[$currentStatus])) {
             return redirect()->route('sepa-exports.show', $sepaExport)
-                ->with('error', 'Ungueltiger Statusuebergang.');
+                ->with('error', 'Ungültiger Statusübergang.');
         }
 
         $sepaExport->update(['status' => $newStatus]);

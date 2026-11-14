@@ -76,12 +76,12 @@ class DepartmentController extends Controller
         $activeMemberCount = $department->activeMembers()->count();
         if ($activeMemberCount > 0) {
             return redirect()->route('departments.index')
-                ->with('error', "Abteilung kann nicht geloescht werden, da noch {$activeMemberCount} aktive Mitglieder zugeordnet sind.");
+                ->with('error', "Abteilung kann nicht gelöscht werden, da noch {$activeMemberCount} aktive Mitglieder zugeordnet sind.");
         }
 
         $department->delete();
 
         return redirect()->route('departments.index')
-            ->with('success', 'Abteilung wurde geloescht.');
+            ->with('success', 'Abteilung wurde gelöscht.');
     }
 }

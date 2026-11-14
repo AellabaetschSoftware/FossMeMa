@@ -1,7 +1,7 @@
 <x-app-layout>
     <x-slot name="header">
         <h2 class="font-semibold text-xl text-gray-800 dark:text-gray-200 leading-tight">
-            Vorschau fuer: {{ $member->full_name }}
+            Vorschau für: {{ $member->full_name }}
         </h2>
     </x-slot>
 
@@ -24,7 +24,7 @@
 
             <div class="mt-6">
                 <button onclick="window.history.back()" class="inline-flex items-center px-4 py-2 bg-white dark:bg-gray-800 border border-gray-300 dark:border-gray-600 rounded-md font-semibold text-xs text-gray-700 dark:text-gray-300 uppercase tracking-widest shadow-sm hover:bg-gray-50 dark:hover:bg-gray-700 transition ease-in-out duration-150">
-                    Zurueck
+                    Zurück
                 </button>
             </div>
         </div>

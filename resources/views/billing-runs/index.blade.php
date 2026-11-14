@@ -2,7 +2,7 @@
     <x-slot name="header">
         <div class="flex justify-between items-center">
             <h2 class="font-semibold text-xl text-gray-800 dark:text-gray-200 leading-tight">
-                Abrechnungslaeufe
+                Abrechnungsläufe
             </h2>
             @can('billing.run')
             <a href="{{ route('billing-runs.create') }}" class="inline-flex items-center px-4 py-2 bg-indigo-600 border border-transparent rounded-md font-semibold text-xs text-white uppercase tracking-widest hover:bg-indigo-700 transition ease-in-out duration-150">
@@ -37,8 +37,8 @@
                                 <option value="">Alle</option>
                                 <option value="draft" {{ request('status') === 'draft' ? 'selected' : '' }}>Entwurf</option>
                                 <option value="preview" {{ request('status') === 'preview' ? 'selected' : '' }}>Vorschau</option>
-                                <option value="confirmed" {{ request('status') === 'confirmed' ? 'selected' : '' }}>Bestaetigt</option>
-                                <option value="executed" {{ request('status') === 'executed' ? 'selected' : '' }}>Ausgefuehrt</option>
+                                <option value="confirmed" {{ request('status') === 'confirmed' ? 'selected' : '' }}>Bestätigt</option>
+                                <option value="executed" {{ request('status') === 'executed' ? 'selected' : '' }}>Ausgeführt</option>
                                 <option value="cancelled" {{ request('status') === 'cancelled' ? 'selected' : '' }}>Storniert</option>
                             </select>
                         </div>
@@ -47,7 +47,7 @@
                                 Filtern
                             </button>
                             <a href="{{ route('billing-runs.index') }}" class="inline-flex items-center px-4 py-2 bg-white dark:bg-gray-800 border border-gray-300 dark:border-gray-600 rounded-md font-semibold text-xs text-gray-700 dark:text-gray-300 uppercase tracking-widest shadow-sm hover:bg-gray-50 dark:hover:bg-gray-700 transition ease-in-out duration-150">
-                                Zuruecksetzen
+                                Zurücksetzen
                             </a>
                         </div>
                     </form>
@@ -100,7 +100,7 @@
                             @empty
                                 <tr>
                                     <td colspan="7" class="px-6 py-4 text-center text-sm text-gray-500 dark:text-gray-400">
-                                        Keine Abrechnungslaeufe vorhanden.
+                                        Keine Abrechnungsläufe vorhanden.
                                     </td>
                                 </tr>
                             @endforelse

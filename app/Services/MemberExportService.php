@@ -31,13 +31,13 @@ class MemberExportService
     private const BILLING_CYCLE_LABELS = [
         'monthly' => 'Monatlich',
         'quarterly' => 'Quartalsweise',
-        'halfyearly' => 'Halbjaehrlich',
-        'yearly' => 'Jaehrlich',
+        'halfyearly' => 'Halbjährlich',
+        'yearly' => 'Jährlich',
     ];
 
     private const PAYMENT_METHOD_LABELS = [
         'sepa_debit' => 'SEPA-Lastschrift',
-        'bank_transfer' => 'Ueberweisung',
+        'bank_transfer' => 'Überweisung',
         'cash' => 'Bar',
     ];
 
@@ -48,7 +48,7 @@ class MemberExportService
     {
         return [
             'Mitgliedsnummer', 'Anrede', 'Titel', 'Vorname', 'Nachname', 'Geburtsdatum',
-            'Strasse', 'Hausnummer', 'PLZ', 'Ort', 'Land',
+            'Straße', 'Hausnummer', 'PLZ', 'Ort', 'Land',
             'Telefon', 'Mobil', 'E-Mail',
             'Eintrittsdatum', 'Austrittsdatum', 'Status', 'Abrechnungszyklus', 'Zahlungsart', 'Abteilungen',
         ];

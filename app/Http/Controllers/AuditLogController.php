@@ -45,7 +45,7 @@ class AuditLogController extends Controller
             'App\Models\PaymentDetail' => 'Zahlungsdaten',
             'App\Models\BillingRun' => 'Abrechnungslauf',
             'App\Models\User' => 'Benutzer',
-            'App\Models\OneTimeFee' => 'Einmalige Gebuehr',
+            'App\Models\OneTimeFee' => 'Einmalige Gebühr',
             'App\Models\Invoice' => 'Rechnung',
             'App\Models\SepaExport' => 'SEPA-Export',
             'App\Models\AuditLog' => 'Protokoll',

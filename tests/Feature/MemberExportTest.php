@@ -64,7 +64,7 @@ class MemberExportTest extends TestCase
 
     public function test_csv_export_contains_members_and_no_bank_details(): void
     {
-        $dept = Department::forceCreate(['name' => 'Fussball']);
+        $dept = Department::forceCreate(['name' => 'Fußball']);
         $erika = $this->member('M-00001', 'Erika', 'Muster', 'active', ['date_of_birth' => '1980-02-03', 'billing_cycle' => 'quarterly']);
         $fee = FeeStructure::forceCreate(['department_id' => $dept->id, 'name' => 'Erwachsene', 'valid_from' => '2020-01-01']);
         $erika->departments()->attach($dept->id, ['fee_structure_id' => $fee->id, 'joined_at' => '2020-05-17']);
@@ -99,7 +99,7 @@ class MemberExportTest extends TestCase
         $this->assertSame('Aktiv', $erikaRow['Status']);
         $this->assertSame('Quartalsweise', $erikaRow['Abrechnungszyklus']);
         $this->assertSame('SEPA-Lastschrift', $erikaRow['Zahlungsart']);
-        $this->assertSame('Fussball', $erikaRow['Abteilungen']);
+        $this->assertSame('Fußball', $erikaRow['Abteilungen']);
     }
 
     public function test_xlsx_export_is_a_readable_workbook(): void

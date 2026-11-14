@@ -308,7 +308,7 @@ class CorrespondenceService
     {
         return match ($method) {
             'sepa_debit' => 'SEPA-Lastschrift',
-            'bank_transfer' => 'Ueberweisung',
+            'bank_transfer' => 'Überweisung',
             'cash' => 'Bar',
             default => $method ?? '',
         };
@@ -363,7 +363,7 @@ class CorrespondenceService
             }
         }
 
-        return implode(', ', $details) ?: 'Keine Beitraege';
+        return implode(', ', $details) ?: 'Keine Beiträge';
     }
 
     private function formatBillingCycle(?string $cycle): string
@@ -371,8 +371,8 @@ class CorrespondenceService
         return match ($cycle) {
             'monthly' => 'Monatlich',
             'quarterly' => 'Quartalsweise',
-            'halfyearly' => 'Halbjaehrlich',
-            'yearly' => 'Jaehrlich',
+            'halfyearly' => 'Halbjährlich',
+            'yearly' => 'Jährlich',
             default => $cycle ?? '',
         };
     }
@@ -398,7 +398,7 @@ class CorrespondenceService
             ->whereIn('status', ['pending', 'invoiced']);
 
         if ($fees->isEmpty()) {
-            return 'Keine Einmalbeitraege';
+            return 'Keine Einmalbeiträge';
         }
 
         return $fees->map(function ($fee) {

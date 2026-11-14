@@ -93,20 +93,20 @@ class CorrespondencePlaceholderTest extends TestCase
         InvoiceItem::forceCreate([
             'invoice_id' => $open->id,
             'type' => 'membership_fee',
-            'description' => 'Abt. Fussball',
+            'description' => 'Abt. Fußball',
             'amount' => 100.00,
         ]);
         InvoiceItem::forceCreate([
             'invoice_id' => $open->id,
             'type' => 'one_time_fee',
-            'description' => 'Aufnahmegebuehr',
+            'description' => 'Aufnahmegebühr',
             'amount' => 20.50,
         ]);
 
         $result = $this->replace('{{rechnung.nummer}}|{{rechnung.betrag}}|{{rechnung.faellig_am}}|{{rechnung.zeitraum}}|{{rechnung.positionen}}');
 
         $this->assertSame(
-            'RE-2026-0002|120,50 EUR|15.03.2026|01.01.2026 - 31.12.2026|Abt. Fussball: 100,00 EUR, Aufnahmegebuehr: 20,50 EUR',
+            'RE-2026-0002|120,50 EUR|15.03.2026|01.01.2026 - 31.12.2026|Abt. Fußball: 100,00 EUR, Aufnahmegebühr: 20,50 EUR',
             $result,
         );
     }

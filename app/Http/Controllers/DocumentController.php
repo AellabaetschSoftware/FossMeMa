@@ -64,10 +64,10 @@ class DocumentController extends Controller
 
         if ($member) {
             return redirect()->route('members.show', $member)
-                ->with('success', 'Dokument wurde geloescht.');
+                ->with('success', 'Dokument wurde gelöscht.');
         }
 
         return redirect()->route('members.index')
-            ->with('success', 'Dokument wurde geloescht.');
+            ->with('success', 'Dokument wurde gelöscht.');
     }
 }

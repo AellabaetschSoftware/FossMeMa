@@ -5,7 +5,7 @@
                 Korrespondenz: {{ $correspondence->subject ?? 'Ohne Betreff' }}
             </h2>
             <a href="{{ route('correspondence.index') }}" class="inline-flex items-center px-4 py-2 bg-white dark:bg-gray-800 border border-gray-300 dark:border-gray-600 rounded-md font-semibold text-xs text-gray-700 dark:text-gray-300 uppercase tracking-widest shadow-sm hover:bg-gray-50 dark:hover:bg-gray-700 transition ease-in-out duration-150">
-                Zurueck
+                Zurück
             </a>
         </div>
     </x-slot>
@@ -35,7 +35,7 @@
                 <div class="p-6">
                     <div class="flex flex-wrap justify-between items-start gap-4">
                         <div>
-                            <h3 class="text-lg font-medium text-gray-900 dark:text-gray-100 mb-2">Uebersicht</h3>
+                            <h3 class="text-lg font-medium text-gray-900 dark:text-gray-100 mb-2">Übersicht</h3>
                             <dl class="grid grid-cols-1 md:grid-cols-2 gap-4">
                                 <div>
                                     <dt class="text-sm font-medium text-gray-500 dark:text-gray-400">Typ</dt>
@@ -72,7 +72,7 @@
                                     </dd>
                                 </div>
                                 <div>
-                                    <dt class="text-sm font-medium text-gray-500 dark:text-gray-400">Empfaenger</dt>
+                                    <dt class="text-sm font-medium text-gray-500 dark:text-gray-400">Empfänger</dt>
                                     <dd class="mt-1 text-sm text-gray-900 dark:text-gray-100">{{ $correspondence->recipient_count }}</dd>
                                 </div>
                                 <div>
@@ -132,7 +132,7 @@
             <!-- Recipients -->
             <div class="mt-6 bg-white dark:bg-gray-800 overflow-hidden shadow-sm sm:rounded-lg">
                 <div class="p-6">
-                    <h3 class="text-lg font-medium text-gray-900 dark:text-gray-100 mb-4">Empfaenger ({{ $correspondence->recipients->count() }})</h3>
+                    <h3 class="text-lg font-medium text-gray-900 dark:text-gray-100 mb-4">Empfänger ({{ $correspondence->recipients->count() }})</h3>
 
                     <table class="min-w-full divide-y divide-gray-200 dark:divide-gray-700">
                         <thead class="bg-gray-50 dark:bg-gray-700">

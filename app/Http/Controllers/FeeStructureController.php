@@ -83,6 +83,6 @@ class FeeStructureController extends Controller
         $feeStructure->delete();
 
         return redirect()->route('departments.fee-structures.index', $department)
-            ->with('success', 'Beitragsstruktur wurde geloescht.');
+            ->with('success', 'Beitragsstruktur wurde gelöscht.');
     }
 }

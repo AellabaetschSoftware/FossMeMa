@@ -125,6 +125,6 @@ class TemplateController extends Controller
         $template->delete();
 
         return redirect()->route('templates.index')
-            ->with('success', 'Vorlage wurde geloescht.');
+            ->with('success', 'Vorlage wurde gelöscht.');
     }
 }

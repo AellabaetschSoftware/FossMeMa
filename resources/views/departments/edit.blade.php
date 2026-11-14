@@ -21,7 +21,7 @@
                         </div>
 
                         <div class="mb-4">
-                            <label for="short_name" class="block text-sm font-medium text-gray-700 dark:text-gray-300">Kuerzel</label>
+                            <label for="short_name" class="block text-sm font-medium text-gray-700 dark:text-gray-300">Kürzel</label>
                             <input type="text" name="short_name" id="short_name" value="{{ old('short_name', $department->short_name) }}" maxlength="50"
                                 class="mt-1 block w-full rounded-md border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-gray-300 shadow-sm focus:border-indigo-500 dark:focus:border-indigo-400 focus:ring-indigo-500 dark:focus:ring-indigo-400 sm:text-sm">
                             @error('short_name') <p class="mt-1 text-sm text-red-600">{{ $message }}</p> @enderror

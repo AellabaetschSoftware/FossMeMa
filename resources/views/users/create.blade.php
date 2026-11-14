@@ -34,7 +34,7 @@
                         </div>
 
                         <div class="mb-4">
-                            <label for="password_confirmation" class="block text-sm font-medium text-gray-700 dark:text-gray-300">Passwort bestaetigen *</label>
+                            <label for="password_confirmation" class="block text-sm font-medium text-gray-700 dark:text-gray-300">Passwort bestätigen *</label>
                             <input type="password" name="password_confirmation" id="password_confirmation" required
                                 class="mt-1 block w-full rounded-md border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-gray-300 shadow-sm focus:border-indigo-500 dark:focus:border-indigo-400 focus:ring-indigo-500 dark:focus:ring-indigo-400 sm:text-sm">
                         </div>
@@ -43,7 +43,7 @@
                             <label for="role" class="block text-sm font-medium text-gray-700 dark:text-gray-300">Rolle *</label>
                             <select name="role" id="role" required
                                 class="mt-1 block w-full rounded-md border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-gray-300 shadow-sm focus:border-indigo-500 dark:focus:border-indigo-400 focus:ring-indigo-500 dark:focus:ring-indigo-400 sm:text-sm">
-                                <option value="">-- Rolle waehlen --</option>
+                                <option value="">-- Rolle wählen --</option>
                                 @foreach ($roles as $role)
                                     <option value="{{ $role->name }}" {{ old('role') === $role->name ? 'selected' : '' }}>
                                         {{ $role->display_name ?? ucfirst($role->name) }}

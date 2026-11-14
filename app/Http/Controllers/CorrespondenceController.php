@@ -77,7 +77,7 @@ class CorrespondenceController extends Controller
         );
 
         return redirect()->route('correspondence.show', $log)
-            ->with('success', 'Korrespondenz wurde erstellt. Bitte pruefen und versenden.');
+            ->with('success', 'Korrespondenz wurde erstellt. Bitte prüfen und versenden.');
     }
 
     public function show(CorrespondenceLog $correspondence): View
@@ -136,9 +136,9 @@ class CorrespondenceController extends Controller
                     'pdf_file_path' => $results['path'],
                 ]);
 
-                $message = 'Serienbrief wurde als PDF erstellt. Sie koennen ihn jetzt herunterladen.';
+                $message = 'Serienbrief wurde als PDF erstellt. Sie können ihn jetzt herunterladen.';
                 if ($results['failed'] > 0) {
-                    $message .= " {$results['failed']} Empfaenger konnten nicht verarbeitet werden.";
+                    $message .= " {$results['failed']} Empfänger konnten nicht verarbeitet werden.";
                 }
 
                 return redirect()->route('correspondence.show', $correspondence)

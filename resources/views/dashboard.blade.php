@@ -46,7 +46,7 @@
                     <h3 class="text-lg font-medium text-gray-900 dark:text-gray-100 mb-4">Finanzen ({{ date('Y') }})</h3>
                     <dl class="space-y-3">
                         <div class="flex justify-between">
-                            <dt class="text-sm text-gray-500 dark:text-gray-400">Abrechnungslaeufe</dt>
+                            <dt class="text-sm text-gray-500 dark:text-gray-400">Abrechnungsläufe</dt>
                             <dd class="text-sm font-medium text-gray-900 dark:text-gray-100">{{ $billingRunsThisYear }}</dd>
                         </div>
                         <div class="flex justify-between">
@@ -54,7 +54,7 @@
                             <dd class="text-sm font-medium text-gray-900 dark:text-gray-100">{{ number_format($totalBilled, 2, ',', '.') }} EUR</dd>
                         </div>
                         <div class="flex justify-between">
-                            <dt class="text-sm text-gray-500 dark:text-gray-400">SEPA-Einzuege</dt>
+                            <dt class="text-sm text-gray-500 dark:text-gray-400">SEPA-Einzüge</dt>
                             <dd class="text-sm font-medium text-gray-900 dark:text-gray-100">{{ number_format($totalSepa, 2, ',', '.') }} EUR</dd>
                         </div>
                     </dl>
@@ -86,7 +86,7 @@
                         @endcan
                         @can('one_time_fees.view')
                         <a href="{{ route('one-time-fees.index') }}" class="block p-3 bg-amber-50 dark:bg-amber-900/50 rounded-lg hover:bg-amber-100 dark:hover:bg-amber-900 transition text-sm text-amber-700 dark:text-amber-300 font-medium">
-                            Einmalige Gebuehren
+                            Einmalige Gebühren
                         </a>
                         @endcan
                     </div>
@@ -97,7 +97,7 @@
             @can('audit.view')
             <div class="bg-white dark:bg-gray-800 overflow-hidden shadow-sm sm:rounded-lg p-6">
                 <div class="flex justify-between items-center mb-4">
-                    <h3 class="text-lg font-medium text-gray-900 dark:text-gray-100">Letzte Aktivitaeten</h3>
+                    <h3 class="text-lg font-medium text-gray-900 dark:text-gray-100">Letzte Aktivitäten</h3>
                     <a href="{{ route('audit-logs.index') }}" class="text-sm text-indigo-600 dark:text-indigo-400 hover:text-indigo-900 dark:hover:text-indigo-300">Alle anzeigen &rarr;</a>
                 </div>
                 @if($recentActivity->count() > 0)
@@ -111,14 +111,14 @@
                                     <span class="font-medium text-gray-900 dark:text-gray-100">{{ $activity->user?->name ?? 'System' }}</span>
                                     hat
                                     <span class="font-medium">{{ $activity->auditable_type_label }} #{{ $activity->auditable_id }}</span>
-                                    {{ $activity->action === 'created' ? 'erstellt' : ($activity->action === 'updated' ? 'bearbeitet' : ($activity->action === 'deleted' ? 'geloescht' : $activity->action_label)) }}
+                                    {{ $activity->action === 'created' ? 'erstellt' : ($activity->action === 'updated' ? 'bearbeitet' : ($activity->action === 'deleted' ? 'gelöscht' : $activity->action_label)) }}
                                 </div>
                                 <span class="text-xs text-gray-400 dark:text-gray-500 dark:text-gray-400 whitespace-nowrap">{{ $activity->created_at->diffForHumans() }}</span>
                             </div>
                         @endforeach
                     </div>
                 @else
-                    <p class="text-sm text-gray-500 dark:text-gray-400">Keine Aktivitaeten vorhanden.</p>
+                    <p class="text-sm text-gray-500 dark:text-gray-400">Keine Aktivitäten vorhanden.</p>
                 @endif
             </div>
             @endcan

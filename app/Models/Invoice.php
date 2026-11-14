@@ -60,7 +60,7 @@ class Invoice extends Model
             'open' => 'Offen',
             'paid' => 'Bezahlt',
             'partial' => 'Teilbezahlt',
-            'overdue' => 'Ueberfaellig',
+            'overdue' => 'Überfällig',
             'cancelled' => 'Storniert',
             'refunded' => 'Erstattet',
             default => $this->status,
@@ -74,7 +74,7 @@ class Invoice extends Model
     {
         return match ($this->payment_method) {
             'sepa_debit' => 'SEPA-Lastschrift',
-            'bank_transfer' => 'Ueberweisung',
+            'bank_transfer' => 'Überweisung',
             'cash' => 'Bar',
             default => $this->payment_method,
         };
