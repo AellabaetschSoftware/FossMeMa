@@ -11,9 +11,11 @@ use App\Models\Member;
 use App\Models\OneTimeFee;
 use App\Models\PaymentDetail;
 use App\Models\SepaExport;
+use App\Models\Setting;
 use App\Models\User;
 use App\Observers\AuditObserver;
 use Illuminate\Support\ServiceProvider;
+use Throwable;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -41,5 +43,39 @@ class AppServiceProvider extends ServiceProvider
         OneTimeFee::observe(AuditObserver::class);
         Invoice::observe(AuditObserver::class);
         SepaExport::observe(AuditObserver::class);
+
+        $this->applyMailSettings();
+    }
+
+    /**
+     * Override the SMTP configuration with the values stored in the settings table.
+     * Without a configured SMTP host the mail configuration from .env stays active.
+     */
+    private function applyMailSettings(): void
+    {
+        try {
+            $host = Setting::get('mail', 'smtp_host');
+            if (blank($host)) {
+                return;
+            }
+
+            config([
+                'mail.default' => 'smtp',
+                'mail.mailers.smtp.host' => $host,
+                'mail.mailers.smtp.port' => (int) Setting::get('mail', 'smtp_port', 587),
+                'mail.mailers.smtp.username' => Setting::get('mail', 'smtp_username') ?: null,
+                'mail.mailers.smtp.password' => Setting::get('mail', 'smtp_password') ?: null,
+                'mail.mailers.smtp.scheme' => Setting::get('mail', 'smtp_encryption') === 'ssl' ? 'smtps' : null,
+            ]);
+
+            if (filled($address = Setting::get('mail', 'mail_from_address'))) {
+                config(['mail.from.address' => $address]);
+            }
+            if (filled($name = Setting::get('mail', 'mail_from_name'))) {
+                config(['mail.from.name' => $name]);
+            }
+        } catch (Throwable) {
+            // Settings table is not available yet (e.g. before the first migration)
+        }
     }
 }

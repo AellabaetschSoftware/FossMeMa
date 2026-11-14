@@ -4,12 +4,12 @@
     <meta charset="UTF-8">
     <style>
         @page {
-            margin: 2.5cm 2cm 2cm 2.5cm;
+            margin: {{ $layout['margin_top'] ?? 25 }}mm {{ $layout['margin_right'] ?? 20 }}mm {{ $layout['margin_bottom'] ?? 20 }}mm {{ $layout['margin_left'] ?? 25 }}mm;
         }
 
         body {
             font-family: DejaVu Sans, sans-serif;
-            font-size: 11pt;
+            font-size: {{ $layout['font_size'] ?? 11 }}pt;
             line-height: 1.5;
             color: #333;
         }
