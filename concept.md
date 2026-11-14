@@ -51,7 +51,7 @@ Jede verwendete Komponente muss unter einer anerkannten Open-Source-Lizenz stehe
 │ PDF-Generierung    │ barryvdh/laravel-dompdf (DomPDF)    │ MIT    │
 │ SEPA-XML           │ AbcAeffchen/SEPA                    │ LGPL-3 │
 │ IBAN-Validierung   │ jschaedl/iban-validation             │ MIT    │
-│ Excel/CSV-Export   │ PhpSpreadsheet (direkt)              │ MIT    │
+│ Excel/CSV-Export   │ openspout (PhpSpreadsheet braucht GD)│ MIT    │
 │ WYSIWYG-Editor     │ Tiptap                              │ MIT    │
 │ Charts             │ Chart.js                             │ MIT    │
 │ Testing            │ PHPUnit + Laravel Dusk               │ BSD/MIT│

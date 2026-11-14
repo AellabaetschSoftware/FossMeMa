@@ -99,6 +99,11 @@ Route::middleware('auth')->group(function () {
         Route::post('/members', [MemberController::class, 'store'])->name('members.store');
     });
 
+    // Registered before the wildcard member routes below
+    Route::get('/members/export', [MemberController::class, 'export'])
+        ->middleware('permission:members.export')
+        ->name('members.export');
+
     Route::middleware('permission:members.view')->group(function () {
         Route::get('/members', [MemberController::class, 'index'])->name('members.index');
         Route::get('/members/{member}', [MemberController::class, 'show'])->name('members.show');
