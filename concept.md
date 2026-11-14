@@ -883,17 +883,20 @@ correspondence_recipients
 -- =====================================================
 audit_logs
 ├── id                      BIGINT UNSIGNED  PK AUTO_INCREMENT
-├── user_id                 BIGINT UNSIGNED  NULL  FK → users.id  -- NULL = System
+├── user_id                 BIGINT UNSIGNED  NULL  FK → users.id  -- NULL = System bzw. nicht angemeldet (login_failed)
 │
 ├── action                  VARCHAR(50)      NOT NULL        -- 'created','updated','deleted',
-│                                                            -- 'exported','login','logout'
+│                                                            -- 'exported','login','logout',
+│                                                            -- 'login_failed'
 │
 │   -- Polymorphe Beziehung
 ├── auditable_type          VARCHAR(255)     NOT NULL        -- 'App\Models\Member'
-├── auditable_id            BIGINT UNSIGNED  NOT NULL
+├── auditable_id            BIGINT UNSIGNED  NULL            -- NULL bei 'login_failed' ohne bekanntes Konto
 │
 ├── old_values              JSON             NULL            -- {"first_name": "Hans"}
 ├── new_values              JSON             NULL            -- {"first_name": "Johann"}
+│                                                            -- login_failed: {"email": "eingegebene@adresse"}
+│                                                            -- (niemals das eingegebene Passwort)
 │
 ├── ip_address              VARCHAR(45)      NULL
 ├── user_agent              VARCHAR(500)     NULL
