@@ -38,9 +38,15 @@ class Setting extends Model
 
     /**
      * Set a setting (invalidates the cache).
+     *
+     * Without an explicit type the type of the existing setting is kept, so that
+     * updating a value (e.g. a counter) never changes how it is stored and cast.
      */
-    public static function set(string $group, string $key, mixed $value, string $type = 'string', ?string $description = null): void
+    public static function set(string $group, string $key, mixed $value, ?string $type = null, ?string $description = null): void
     {
+        $existing = self::where('setting_group', $group)->where('key', $key)->first();
+        $type ??= $existing?->type ?? 'string';
+
         $data = [
             'value' => $type === 'encrypted' ? Crypt::encryptString((string) $value) : (string) $value,
             'type' => $type,

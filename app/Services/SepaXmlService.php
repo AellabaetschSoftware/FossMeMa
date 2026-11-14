@@ -17,9 +17,6 @@ use Illuminate\Support\Str;
 class SepaXmlService
 {
     /**
-     * Generate the SEPA XML file for a billing run.
-     */
-    /**
      * Check whether all required SEPA data is set for the club.
      *
      * @return array<string> List of missing fields
@@ -49,8 +46,20 @@ class SepaXmlService
         return $missing;
     }
 
+    /**
+     * Generate the SEPA XML file for a billing run.
+     */
     public function generateSepaXml(BillingRun $billingRun): SepaExport
     {
+        // A second export of the same run would debit every member twice.
+        // Only a rejected export may be replaced.
+        if ($billingRun->sepaExports()->where('status', '!=', 'rejected')->exists()) {
+            throw new \RuntimeException(
+                'Fuer diesen Abrechnungslauf existiert bereits ein SEPA-Export. '
+                .'Ein neuer Export ist erst moeglich, wenn der bestehende abgelehnt wurde.'
+            );
+        }
+
         $club = Club::first();
 
         // Check the club's SEPA data
