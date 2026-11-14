@@ -110,8 +110,16 @@ class PaymentDetail extends Model
         return trim(chunk_split($masked, 4, ' '));
     }
 
+    /**
+     * The member, including soft-deleted ones. If the member no longer exists at all,
+     * a placeholder is returned so that pages showing historic records do not fail.
+     */
     public function member(): BelongsTo
     {
-        return $this->belongsTo(Member::class);
+        return $this->belongsTo(Member::class)->withTrashed()->withDefault([
+            'member_number' => '-',
+            'first_name' => 'Gelöschtes',
+            'last_name' => 'Mitglied',
+        ]);
     }
 }

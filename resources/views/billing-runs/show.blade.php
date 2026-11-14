@@ -1,6 +1,6 @@
 <x-app-layout>
     <x-slot name="header">
-        <div class="flex justify-between items-center">
+        <div class="flex flex-wrap items-center justify-between gap-3">
             <h2 class="font-semibold text-xl text-gray-800 dark:text-gray-200 leading-tight">
                 Abrechnungslauf: {{ $billingRun->name }}
             </h2>
@@ -48,7 +48,7 @@
             <div class="mb-6 bg-white dark:bg-gray-800 overflow-hidden shadow-sm sm:rounded-lg">
                 <div class="p-6">
                     <h3 class="text-lg font-medium text-gray-900 dark:text-gray-100 mb-4">Workflow</h3>
-                    <div class="flex items-center space-x-4">
+                    <div class="flex items-center gap-x-2 sm:gap-x-4">
                         @php
                             $steps = ['draft' => 'Entwurf', 'preview' => 'Vorschau', 'confirmed' => 'Bestätigt', 'executed' => 'Ausgeführt'];
                             $stepKeys = array_keys($steps);
@@ -69,10 +69,10 @@
                                         {{ $index + 1 }}
                                     @endif
                                 </div>
-                                <span class="ml-2 text-sm {{ $isActive ? 'font-bold text-indigo-600' : ($isDone ? 'text-green-600' : 'text-gray-500 dark:text-gray-400') }}">{{ $label }}</span>
+                                <span class="ml-2 text-sm {{ $isActive ? 'font-bold text-indigo-600 dark:text-indigo-400' : ($isDone ? 'hidden text-green-600 dark:text-green-400 sm:inline' : 'hidden text-gray-500 dark:text-gray-400 sm:inline') }}">{{ $label }}</span>
                             </div>
                             @if (!$loop->last)
-                                <div class="flex-1 h-0.5 {{ $isDone ? 'bg-green-500' : 'bg-gray-200' }}"></div>
+                                <div class="h-0.5 min-w-3 flex-1 {{ $isDone ? 'bg-green-500' : 'bg-gray-200 dark:bg-gray-600' }}"></div>
                             @endif
                         @endforeach
 
@@ -235,6 +235,7 @@
             <div class="mb-6 bg-white dark:bg-gray-800 overflow-hidden shadow-sm sm:rounded-lg">
                 <div class="p-6">
                     <h3 class="text-lg font-medium text-gray-900 dark:text-gray-100 mb-4">Vorschau ({{ count($preview['members']) }} Mitglieder)</h3>
+                    <div class="overflow-x-auto">
                     <table class="min-w-full divide-y divide-gray-200 dark:divide-gray-700">
                         <thead class="bg-gray-50 dark:bg-gray-700">
                             <tr>
@@ -270,6 +271,7 @@
                             @endforeach
                         </tbody>
                     </table>
+                    </div>
                 </div>
             </div>
             @endif
@@ -282,6 +284,7 @@
                         <h3 class="text-lg font-medium text-gray-900 dark:text-gray-100">Rechnungen ({{ $billingRun->invoices->count() }})</h3>
                         <a href="{{ route('billing-runs.invoices', $billingRun) }}" class="text-indigo-600 dark:text-indigo-400 hover:text-indigo-900 dark:hover:text-indigo-300 text-sm">Alle anzeigen</a>
                     </div>
+                    <div class="overflow-x-auto">
                     <table class="min-w-full divide-y divide-gray-200 dark:divide-gray-700">
                         <thead class="bg-gray-50 dark:bg-gray-700">
                             <tr>
@@ -328,6 +331,7 @@
                             @endforeach
                         </tbody>
                     </table>
+                    </div>
                 </div>
             </div>
             @endif
@@ -337,6 +341,7 @@
             <div class="bg-white dark:bg-gray-800 overflow-hidden shadow-sm sm:rounded-lg">
                 <div class="p-6">
                     <h3 class="text-lg font-medium text-gray-900 dark:text-gray-100 mb-4">SEPA-Exporte</h3>
+                    <div class="overflow-x-auto">
                     <table class="min-w-full divide-y divide-gray-200 dark:divide-gray-700">
                         <thead class="bg-gray-50 dark:bg-gray-700">
                             <tr>
@@ -366,6 +371,7 @@
                             @endforeach
                         </tbody>
                     </table>
+                    </div>
                 </div>
             </div>
             @endif

@@ -1,10 +1,10 @@
 <x-app-layout>
     <x-slot name="header">
-        <div class="flex justify-between items-center">
+        <div class="flex flex-wrap items-center justify-between gap-3">
             <h2 class="font-semibold text-xl text-gray-800 dark:text-gray-200 leading-tight">
                 Mitglied: {{ $member->full_name }}
             </h2>
-            <div class="flex space-x-3">
+            <div class="flex flex-wrap gap-2">
                 <a href="{{ route('members.index') }}" class="inline-flex items-center px-4 py-2 bg-white dark:bg-gray-800 border border-gray-300 dark:border-gray-600 rounded-md font-semibold text-xs text-gray-700 dark:text-gray-300 uppercase tracking-widest shadow-sm hover:bg-gray-50 dark:hover:bg-gray-700 transition ease-in-out duration-150">
                     Zurück
                 </a>
@@ -155,6 +155,7 @@
                 <div class="p-6">
                     <h3 class="text-lg font-medium text-gray-900 dark:text-gray-100 mb-4">Abteilungen</h3>
                     @if ($member->departments->count() > 0)
+                        <div class="overflow-x-auto">
                         <table class="min-w-full divide-y divide-gray-200 dark:divide-gray-700">
                             <thead class="bg-gray-50 dark:bg-gray-700">
                                 <tr>
@@ -181,6 +182,7 @@
                                 @endforeach
                             </tbody>
                         </table>
+                        </div>
                     @else
                         <p class="text-sm text-gray-500 dark:text-gray-400">Keine Abteilungszuordnungen.</p>
                     @endif
@@ -247,6 +249,7 @@
                     </div>
 
                     @if ($member->documents->count() > 0)
+                        <div class="overflow-x-auto">
                         <table class="min-w-full divide-y divide-gray-200 dark:divide-gray-700 mb-4">
                             <thead class="bg-gray-50 dark:bg-gray-700">
                                 <tr>
@@ -283,6 +286,7 @@
                                 @endforeach
                             </tbody>
                         </table>
+                        </div>
                     @else
                         <p class="text-sm text-gray-500 dark:text-gray-400 mb-4">Keine Dokumente vorhanden.</p>
                     @endif
