@@ -48,6 +48,7 @@ class AuditLogController extends Controller
             'App\Models\OneTimeFee' => 'Einmalige Gebuehr',
             'App\Models\Invoice' => 'Rechnung',
             'App\Models\SepaExport' => 'SEPA-Export',
+            'App\Models\AuditLog' => 'Protokoll',
         ];
 
         return view('audit-logs.index', compact('logs', 'users', 'modelTypes'));

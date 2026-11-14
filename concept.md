@@ -880,6 +880,9 @@ correspondence_recipients
 ```sql
 -- =====================================================
 -- TABELLE: audit_logs (Änderungsprotokoll)
+-- Aufbewahrung: 2 Jahre (Konfiguration audit.retention_months, Standard 24).
+-- Der täglich geplante Befehl 'audit:prune' löscht ältere Einträge und
+-- protokolliert die Bereinigung mit der Aktion 'pruned'.
 -- =====================================================
 audit_logs
 ├── id                      BIGINT UNSIGNED  PK AUTO_INCREMENT
@@ -887,7 +890,7 @@ audit_logs
 │
 ├── action                  VARCHAR(50)      NOT NULL        -- 'created','updated','deleted',
 │                                                            -- 'exported','login','logout',
-│                                                            -- 'login_failed'
+│                                                            -- 'login_failed','pruned'
 │
 │   -- Polymorphe Beziehung
 ├── auditable_type          VARCHAR(255)     NOT NULL        -- 'App\Models\Member'

@@ -117,6 +117,7 @@ class AuditLog extends Model
             'login' => 'Anmeldung',
             'logout' => 'Abmeldung',
             'login_failed' => 'Anmeldung fehlgeschlagen',
+            'pruned' => 'Bereinigt',
             default => $this->action,
         };
     }
@@ -137,6 +138,7 @@ class AuditLog extends Model
             'App\\Models\\OneTimeFee' => 'Einmalige Gebuehr',
             'App\\Models\\Invoice' => 'Rechnung',
             'App\\Models\\SepaExport' => 'SEPA-Export',
+            'App\\Models\\AuditLog' => 'Protokoll',
             default => class_basename($this->auditable_type),
         };
     }
@@ -154,6 +156,7 @@ class AuditLog extends Model
             'login' => 'text-gray-700 bg-gray-100',
             'logout' => 'text-gray-700 bg-gray-100',
             'login_failed' => 'text-orange-700 bg-orange-100',
+            'pruned' => 'text-gray-700 bg-gray-100',
             default => 'text-gray-700 bg-gray-100',
         };
     }
