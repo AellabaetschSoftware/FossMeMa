@@ -67,6 +67,25 @@ class AuditLog extends Model
     }
 
     /**
+     * Record a data export that is not tied to a single record (e.g. a filtered list).
+     *
+     * @param  class-string<Model>  $modelClass
+     * @param  array<string, mixed>  $details
+     */
+    public static function recordExport(string $modelClass, array $details): self
+    {
+        return self::create([
+            'user_id' => Auth::id(),
+            'action' => 'exported',
+            'auditable_type' => $modelClass,
+            'auditable_id' => null,
+            'new_values' => $details,
+            'ip_address' => Request::ip(),
+            'user_agent' => Request::userAgent(),
+        ]);
+    }
+
+    /**
      * Record a failed login attempt.
      *
      * Only the entered email is stored, never the password. The entry points at the

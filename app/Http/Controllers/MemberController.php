@@ -2,18 +2,43 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\AuditLog;
 use App\Models\Department;
 use App\Models\Member;
 use App\Rules\ValidIban;
+use App\Services\MemberExportService;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class MemberController extends Controller
 {
     public function index(Request $request): View
     {
-        $query = Member::with(['departments', 'activePaymentDetail']);
+        $members = $this->filteredQuery($request)
+            ->with(['departments', 'activePaymentDetail'])
+            ->orderBy('last_name')
+            ->orderBy('first_name')
+            ->paginate(20)
+            ->withQueryString();
+
+        $departments = Department::where('is_active', true)
+            ->orderBy('name')
+            ->get();
+
+        return view('members.index', compact('members', 'departments'));
+    }
+
+    /**
+     * Members matching the search and filter parameters of the member list.
+     *
+     * @return Builder<Member>
+     */
+    private function filteredQuery(Request $request): Builder
+    {
+        $query = Member::query();
 
         // Search
         if ($search = $request->input('search')) {
@@ -42,16 +67,35 @@ class MemberController extends Controller
             $query->where('billing_cycle', $billingCycle);
         }
 
-        $members = $query->orderBy('last_name')
-            ->orderBy('first_name')
-            ->paginate(20)
-            ->withQueryString();
+        return $query;
+    }
 
-        $departments = Department::where('is_active', true)
-            ->orderBy('name')
-            ->get();
+    /**
+     * Export the (filtered) member list as XLSX or CSV.
+     */
+    public function export(Request $request, MemberExportService $exporter): StreamedResponse
+    {
+        $request->validate(['format' => 'nullable|in:'.implode(',', MemberExportService::FORMATS)]);
 
-        return view('members.index', compact('members', 'departments'));
+        $format = $request->input('format', 'xlsx');
+        $query = $this->filteredQuery($request)->orderBy('last_name')->orderBy('first_name');
+
+        AuditLog::recordExport(Member::class, [
+            'format' => $format,
+            'rows' => (clone $query)->count(),
+            'filters' => $request->only(['search', 'status', 'department_id', 'billing_cycle']),
+        ]);
+
+        $fileName = 'Mitglieder_'.now()->format('Y-m-d_His').'.'.$format;
+        $contentType = $format === 'csv'
+            ? 'text/csv; charset=UTF-8'
+            : 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
+
+        return response()->streamDownload(
+            fn () => $exporter->write($query, $format),
+            $fileName,
+            ['Content-Type' => $contentType],
+        );
     }
 
     public function create(): View

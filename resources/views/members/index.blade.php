@@ -4,11 +4,21 @@
             <h2 class="font-semibold text-xl text-gray-800 dark:text-gray-200 leading-tight">
                 Mitglieder
             </h2>
-            @can('members.create')
-            <a href="{{ route('members.create') }}" class="inline-flex items-center px-4 py-2 bg-indigo-600 border border-transparent rounded-md font-semibold text-xs text-white uppercase tracking-widest hover:bg-indigo-700 transition ease-in-out duration-150">
-                Neues Mitglied
-            </a>
-            @endcan
+            <div class="flex flex-wrap gap-2">
+                @can('members.export')
+                <a href="{{ route('members.export', array_merge(request()->only(['search', 'status', 'department_id', 'billing_cycle']), ['format' => 'xlsx'])) }}" class="inline-flex items-center px-4 py-2 bg-white dark:bg-gray-800 border border-gray-300 dark:border-gray-600 rounded-md font-semibold text-xs text-gray-700 dark:text-gray-300 uppercase tracking-widest shadow-sm hover:bg-gray-50 dark:hover:bg-gray-700 transition ease-in-out duration-150">
+                    Excel-Export
+                </a>
+                <a href="{{ route('members.export', array_merge(request()->only(['search', 'status', 'department_id', 'billing_cycle']), ['format' => 'csv'])) }}" class="inline-flex items-center px-4 py-2 bg-white dark:bg-gray-800 border border-gray-300 dark:border-gray-600 rounded-md font-semibold text-xs text-gray-700 dark:text-gray-300 uppercase tracking-widest shadow-sm hover:bg-gray-50 dark:hover:bg-gray-700 transition ease-in-out duration-150">
+                    CSV-Export
+                </a>
+                @endcan
+                @can('members.create')
+                <a href="{{ route('members.create') }}" class="inline-flex items-center px-4 py-2 bg-indigo-600 border border-transparent rounded-md font-semibold text-xs text-white uppercase tracking-widest hover:bg-indigo-700 transition ease-in-out duration-150">
+                    Neues Mitglied
+                </a>
+                @endcan
+            </div>
         </div>
     </x-slot>
 

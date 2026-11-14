@@ -119,6 +119,13 @@
                                                         <span class="text-gray-400 dark:text-gray-500 dark:text-gray-400">... +{{ count($log->new_values) - 3 }} weitere</span>
                                                     @endif
                                                 </div>
+                                            @elseif($log->action === 'exported' && $log->new_values)
+                                                <div class="max-w-md text-purple-600">
+                                                    @php
+                                                        $filters = collect($log->new_values['filters'] ?? [])->filter()->map(fn ($v, $k) => "$k: $v")->implode(', ');
+                                                    @endphp
+                                                    {{ strtoupper($log->new_values['format'] ?? '') }}, {{ $log->new_values['rows'] ?? '?' }} Zeilen{{ $filters ? ' ('.$filters.')' : '' }}
+                                                </div>
                                             @elseif($log->action === 'login_failed' && $log->new_values)
                                                 <div class="max-w-md text-orange-600 truncate">
                                                     {{ $log->new_values['email'] ?? '-' }}
