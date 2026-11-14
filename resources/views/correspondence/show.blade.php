@@ -30,7 +30,7 @@
                 </div>
             @endif
 
-            <!-- Status und Aktionen -->
+            <!-- Status and actions -->
             <div class="bg-white dark:bg-gray-800 overflow-hidden shadow-sm sm:rounded-lg">
                 <div class="p-6">
                     <div class="flex flex-wrap justify-between items-start gap-4">
@@ -116,7 +116,7 @@
                 </div>
             </div>
 
-            <!-- Inhalt -->
+            <!-- Content -->
             <div class="mt-6 bg-white dark:bg-gray-800 overflow-hidden shadow-sm sm:rounded-lg">
                 <div class="p-6">
                     <h3 class="text-lg font-medium text-gray-900 dark:text-gray-100 mb-4">Inhalt (Vorlage mit Platzhaltern)</h3>
@@ -129,7 +129,7 @@
                 </div>
             </div>
 
-            <!-- Empfaenger -->
+            <!-- Recipients -->
             <div class="mt-6 bg-white dark:bg-gray-800 overflow-hidden shadow-sm sm:rounded-lg">
                 <div class="p-6">
                     <h3 class="text-lg font-medium text-gray-900 dark:text-gray-100 mb-4">Empfaenger ({{ $correspondence->recipients->count() }})</h3>

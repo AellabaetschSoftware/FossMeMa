@@ -52,7 +52,7 @@ class Invoice extends Model
     }
 
     /**
-     * Status als lesbarer Text.
+     * Status as readable text.
      */
     public function getStatusLabelAttribute(): string
     {
@@ -68,7 +68,7 @@ class Invoice extends Model
     }
 
     /**
-     * Zahlungsart als lesbarer Text.
+     * Payment method as readable text.
      */
     public function getPaymentMethodLabelAttribute(): string
     {
@@ -81,7 +81,7 @@ class Invoice extends Model
     }
 
     /**
-     * Offener Betrag.
+     * Outstanding amount.
      */
     public function getOpenAmountAttribute(): string
     {
@@ -89,7 +89,7 @@ class Invoice extends Model
     }
 
     /**
-     * Rechnungsnummer generieren.
+     * Generate the invoice number.
      */
     public static function generateInvoiceNumber(): string
     {

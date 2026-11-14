@@ -17,7 +17,7 @@ class Setting extends Model
     ];
 
     /**
-     * Einstellung lesen (mit Cache).
+     * Read a setting (cached).
      */
     public static function get(string $group, string $key, mixed $default = null): mixed
     {
@@ -37,7 +37,7 @@ class Setting extends Model
     }
 
     /**
-     * Einstellung setzen (Cache wird invalidiert).
+     * Set a setting (invalidates the cache).
      */
     public static function set(string $group, string $key, mixed $value, string $type = 'string', ?string $description = null): void
     {
@@ -59,7 +59,7 @@ class Setting extends Model
     }
 
     /**
-     * Alle Einstellungen einer Gruppe laden.
+     * Load all settings of a group.
      */
     public static function getGroup(string $group): array
     {
@@ -74,7 +74,7 @@ class Setting extends Model
     }
 
     /**
-     * Wert basierend auf dem Typ casten.
+     * Cast the value based on its type.
      */
     public function castValue(): mixed
     {

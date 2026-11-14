@@ -15,7 +15,7 @@ class ValidIban implements ValidationRule
             return;
         }
 
-        // Leerzeichen entfernen fuer Validierung
+        // Strip whitespace for validation
         $cleaned = str_replace(' ', '', $value);
 
         $validator = new Validator;

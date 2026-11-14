@@ -25,7 +25,7 @@ class CorrespondenceRecipient extends Model
     }
 
     /**
-     * Korrespondenz-Eintrag.
+     * Correspondence entry.
      */
     public function correspondenceLog(): BelongsTo
     {
@@ -33,7 +33,7 @@ class CorrespondenceRecipient extends Model
     }
 
     /**
-     * Mitglied.
+     * Member.
      */
     public function member(): BelongsTo
     {
@@ -41,7 +41,7 @@ class CorrespondenceRecipient extends Model
     }
 
     /**
-     * Status-Label fuer Anzeige.
+     * Status label for display.
      */
     public function getStatusLabelAttribute(): string
     {

@@ -43,7 +43,7 @@ class FeeStructure extends Model
     }
 
     /**
-     * Betrag fuer einen bestimmten Abrechnungszyklus.
+     * Amount for a given billing cycle.
      */
     public function amountForCycle(string $cycle): string
     {

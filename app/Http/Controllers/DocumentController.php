@@ -12,7 +12,7 @@ use Symfony\Component\HttpFoundation\BinaryFileResponse;
 class DocumentController extends Controller
 {
     /**
-     * Dokument hochladen (fuer ein Mitglied).
+     * Upload a document (for a member).
      */
     public function store(Request $request, Member $member): RedirectResponse
     {
@@ -38,7 +38,7 @@ class DocumentController extends Controller
     }
 
     /**
-     * Dokument herunterladen.
+     * Download a document.
      */
     public function download(Document $document): BinaryFileResponse|RedirectResponse
     {
@@ -53,7 +53,7 @@ class DocumentController extends Controller
     }
 
     /**
-     * Dokument loeschen.
+     * Delete a document.
      */
     public function destroy(Document $document): RedirectResponse
     {

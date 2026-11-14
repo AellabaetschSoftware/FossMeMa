@@ -20,7 +20,7 @@
             <form method="POST" action="{{ route('correspondence.store') }}" id="correspondence-form">
                 @csrf
 
-                <!-- Schritt 1: Typ und Vorlage -->
+                <!-- Step 1: Type and template -->
                 <div class="bg-white dark:bg-gray-800 overflow-hidden shadow-sm sm:rounded-lg">
                     <div class="p-6">
                         <h3 class="text-lg font-medium text-gray-900 dark:text-gray-100 mb-4">1. Typ und Vorlage</h3>
@@ -58,7 +58,7 @@
                     </div>
                 </div>
 
-                <!-- Schritt 2: Inhalt -->
+                <!-- Step 2: Content -->
                 <div class="mt-6 bg-white dark:bg-gray-800 overflow-hidden shadow-sm sm:rounded-lg">
                     <div class="p-6">
                         <div class="flex justify-between items-center mb-4">
@@ -69,7 +69,7 @@
                             </button>
                         </div>
 
-                        <!-- Platzhalter -->
+                        <!-- Placeholders -->
                         <div x-show="showPlaceholders" x-transition class="mb-4 p-4 bg-gray-50 dark:bg-gray-700 rounded-md">
                             <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
                                 @foreach (\App\Models\Template::availablePlaceholders() as $group => $items)
@@ -114,12 +114,12 @@
                     </div>
                 </div>
 
-                <!-- Schritt 3: Empfaenger -->
+                <!-- Step 3: Recipients -->
                 <div class="mt-6 bg-white dark:bg-gray-800 overflow-hidden shadow-sm sm:rounded-lg">
                     <div class="p-6">
                         <h3 class="text-lg font-medium text-gray-900 dark:text-gray-100 mb-4">3. Empfaenger auswaehlen</h3>
 
-                        <!-- Schnellfilter -->
+                        <!-- Quick filters -->
                         <div class="mb-4 flex flex-wrap gap-4 items-end">
                             <div>
                                 <label class="block text-sm font-medium text-gray-700 dark:text-gray-300">Abteilung</label>

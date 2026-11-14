@@ -30,7 +30,7 @@ class CorrespondenceLog extends Model
     }
 
     /**
-     * Vorlage.
+     * Template.
      */
     public function template(): BelongsTo
     {
@@ -38,7 +38,7 @@ class CorrespondenceLog extends Model
     }
 
     /**
-     * Versendet von (Benutzer).
+     * Sent by (user).
      */
     public function sender(): BelongsTo
     {
@@ -46,7 +46,7 @@ class CorrespondenceLog extends Model
     }
 
     /**
-     * Empfaenger.
+     * Recipients.
      */
     public function recipients(): HasMany
     {
@@ -54,7 +54,7 @@ class CorrespondenceLog extends Model
     }
 
     /**
-     * Typ-Label fuer Anzeige.
+     * Type label for display.
      */
     public function getTypeLabelAttribute(): string
     {
@@ -66,7 +66,7 @@ class CorrespondenceLog extends Model
     }
 
     /**
-     * Status-Label fuer Anzeige.
+     * Status label for display.
      */
     public function getStatusLabelAttribute(): string
     {
@@ -81,7 +81,7 @@ class CorrespondenceLog extends Model
     }
 
     /**
-     * Status-Farbe fuer Badge.
+     * Status color for badge.
      */
     public function getStatusColorAttribute(): string
     {

@@ -10,7 +10,7 @@ use Illuminate\Support\Facades\Request;
 class AuditObserver
 {
     /**
-     * Felder, die nicht protokolliert werden sollen.
+     * Fields that should not be logged.
      */
     private array $excludedFields = [
         'password',

@@ -2,46 +2,46 @@
 
 The free and open source membership management web tool for clubs.
 
-## Voraussetzungen
+## Requirements
 
 - PHP 8.2+
 - Composer
 - Node.js 18+ & npm
-- MySQL 8.0+ / MariaDB 10.6+ (oder SQLite fuer Entwicklung)
+- MySQL 8.0+ / MariaDB 10.6+ (or SQLite for development)
 
 ## Installation
 
 ```bash
-# Abhaengigkeiten installieren
+# Install dependencies
 composer install
 npm install
 
-# Umgebung konfigurieren
+# Configure the environment
 cp .env.example .env
 php artisan key:generate
 
-# Datenbank migrieren und Seed-Daten laden
+# Migrate the database and load seed data
 php artisan migrate --seed
 
-# Frontend-Assets bauen
+# Build frontend assets
 npm run build
 
-# Entwicklungsserver starten
+# Start the development server
 php artisan serve
 ```
 
-## Standard-Zugangsdaten (Entwicklung)
+## Default credentials (development)
 
-- **E-Mail:** admin@fossmema.local
-- **Passwort:** password
+- **Email:** admin@fossmema.local
+- **Password:** password
 
-## Tech-Stack
+## Tech stack
 
 - **Backend:** Laravel 11 (PHP 8.2+)
 - **Frontend:** Blade + Tailwind CSS + Alpine.js
-- **Auth & Rollen:** Laravel Breeze + Spatie Permission
-- **Datenbank:** MySQL 8.0+ / MariaDB 10.6+
+- **Auth & roles:** Laravel Breeze + Spatie Permission
+- **Database:** MySQL 8.0+ / MariaDB 10.6+
 
-## Lizenz
+## License
 
 MIT

@@ -15,7 +15,7 @@ use Illuminate\Support\Facades\Storage;
 class CorrespondenceService
 {
     /**
-     * Platzhalter im Text durch Mitgliedsdaten ersetzen.
+     * Replace placeholders in the text with member data.
      */
     public function replacePlaceholders(string $body, Member $member): string
     {
@@ -23,7 +23,7 @@ class CorrespondenceService
         $payment = $member->activePaymentDetail;
 
         $replacements = [
-            // Vereinsdaten
+            // Club data
             '{{verein.name}}' => $club->name ?? '',
             '{{verein.name_kurz}}' => $club->short_name ?? $club->name ?? '',
             '{{verein.strasse}}' => trim(($club->street ?? '').' '.($club->house_number ?? '')),
@@ -41,7 +41,7 @@ class CorrespondenceService
             '{{verein.glaeubigerid}}' => $club->creditor_id ?? '',
             '{{verein.bankname}}' => $club->bank_name ?? '',
 
-            // Mitgliedsdaten
+            // Member data
             '{{mitglied.anrede}}' => $this->formatSalutation($member->salutation),
             '{{mitglied.titel}}' => $member->title ?? '',
             '{{mitglied.vorname}}' => $member->first_name ?? '',
@@ -68,7 +68,7 @@ class CorrespondenceService
             '{{mitglied.beitrag_gesamt}}' => $this->calculateTotalFees($member),
             '{{mitglied.zahlungsart}}' => $this->formatPaymentMethod($payment?->payment_method),
 
-            // SEPA-spezifisch
+            // SEPA-specific
             '{{sepa.mandatsreferenz}}' => $payment?->mandate_reference ?? '',
             '{{sepa.mandatsdatum}}' => $payment?->mandate_date?->format('d.m.Y') ?? '',
             '{{sepa.iban_masked}}' => $payment?->masked_iban ?? '',
@@ -83,7 +83,7 @@ class CorrespondenceService
     }
 
     /**
-     * Serienbrief als PDF generieren (alle Empfaenger in einem Dokument).
+     * Generate the bulk letter as PDF (all recipients in one document).
      *
      * @return array{path: string, sent: int, failed: int}
      */
@@ -136,7 +136,7 @@ class CorrespondenceService
     }
 
     /**
-     * E-Mails an alle Empfaenger senden.
+     * Send emails to all recipients.
      */
     public function sendEmails(CorrespondenceLog $log): array
     {
@@ -182,7 +182,7 @@ class CorrespondenceService
     }
 
     /**
-     * Korrespondenz-Eintrag mit Empfaengern erstellen.
+     * Create a correspondence entry with recipients.
      *
      * @param  array<int>  $memberIds
      */
@@ -219,7 +219,7 @@ class CorrespondenceService
     }
 
     /**
-     * Vorschau fuer ein einzelnes Mitglied generieren.
+     * Generate a preview for a single member.
      */
     public function preview(string $body, Member $member): string
     {
@@ -259,7 +259,7 @@ class CorrespondenceService
     }
 
     /**
-     * Beitrag basierend auf dem Zahlungsrhythmus des Mitglieds berechnen.
+     * Calculate the fee based on the member's billing cycle.
      */
     private function calculateFeeForMemberCycle(Member $member): string
     {
@@ -269,7 +269,7 @@ class CorrespondenceService
     }
 
     /**
-     * Beitrag fuer einen bestimmten Abrechnungszyklus berechnen (ueber alle Abteilungen).
+     * Calculate the fee for a given billing cycle (across all departments).
      */
     private function calculateFeeForCycle(Member $member, string $cycle): string
     {
@@ -289,7 +289,7 @@ class CorrespondenceService
     }
 
     /**
-     * Detaillierte Beitrags-Aufstellung pro Abteilung.
+     * Detailed fee breakdown per department.
      */
     private function formatFeeDetails(Member $member): string
     {
@@ -322,7 +322,7 @@ class CorrespondenceService
     }
 
     /**
-     * Summe offener Einmalbeitraege.
+     * Sum of open one-time fees.
      */
     private function calculateOneTimeFees(Member $member): string
     {
@@ -334,7 +334,7 @@ class CorrespondenceService
     }
 
     /**
-     * Detaillierte Aufstellung der offenen Einmalbeitraege.
+     * Detailed breakdown of open one-time fees.
      */
     private function formatOneTimeFeeDetails(Member $member): string
     {
@@ -351,7 +351,7 @@ class CorrespondenceService
     }
 
     /**
-     * Gesamtbeitrag: regulaerer Beitrag (jaehrlich) + offene Einmalbeitraege.
+     * Total fee: regular fee (yearly) + open one-time fees.
      */
     private function calculateTotalFees(Member $member): string
     {

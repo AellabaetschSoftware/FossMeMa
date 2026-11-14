@@ -30,7 +30,7 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
-        // Audit-Observer fuer automatische Protokollierung
+        // Audit observer for automatic logging
         Club::observe(AuditObserver::class);
         Member::observe(AuditObserver::class);
         Department::observe(AuditObserver::class);

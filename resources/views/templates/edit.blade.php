@@ -78,7 +78,7 @@
                     </div>
                 </div>
 
-                <!-- Platzhalter-Referenz -->
+                <!-- Placeholder reference -->
                 <div class="mt-6 bg-white dark:bg-gray-800 overflow-hidden shadow-sm sm:rounded-lg">
                     <div class="p-6">
                         <details>
@@ -129,7 +129,7 @@
                             <button type="button" onclick="formatDoc('justifyRight')" class="px-2 py-1 text-sm border border-gray-300 dark:border-gray-600 rounded hover:bg-gray-200" title="Rechtsbuendig">&#8677;</button>
                         </div>
 
-                        <!-- Contenteditable Editor -->
+                        <!-- Contenteditable editor -->
                         <div id="editor" contenteditable="true"
                             class="border border-gray-300 dark:border-gray-600 rounded-b-md p-4 min-h-[300px] prose dark:prose-invert max-w-none focus:outline-none focus:ring-2 focus:ring-indigo-500 bg-white dark:bg-gray-900 dark:text-gray-100">
                             {!! old('body', $template->body) !!}

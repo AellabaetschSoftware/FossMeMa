@@ -14,13 +14,13 @@ return new class extends Migration
             $table->string('name');
             $table->string('description', 500)->nullable();
 
-            // Beitraege pro Frequenz
+            // Fees per billing frequency
             $table->decimal('amount_monthly', 8, 2)->default(0.00);
             $table->decimal('amount_quarterly', 8, 2)->default(0.00);
             $table->decimal('amount_halfyearly', 8, 2)->default(0.00);
             $table->decimal('amount_yearly', 8, 2)->default(0.00);
 
-            // Gueltigkeit
+            // Validity
             $table->date('valid_from');
             $table->date('valid_to')->nullable();
 

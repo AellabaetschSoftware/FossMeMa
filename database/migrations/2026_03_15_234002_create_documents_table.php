@@ -11,12 +11,12 @@ return new class extends Migration
         Schema::create('documents', function (Blueprint $table) {
             $table->id();
 
-            // Polymorphe Beziehung
+            // Polymorphic relation
             $table->string('documentable_type');
             $table->unsignedBigInteger('documentable_id');
 
-            $table->string('file_name'); // Originalname
-            $table->string('file_path', 500); // Storage-Pfad
+            $table->string('file_name'); // Original name
+            $table->string('file_path', 500); // Storage path
             $table->unsignedInteger('file_size'); // Bytes
             $table->string('mime_type', 100);
             $table->string('description', 500)->nullable();

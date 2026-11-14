@@ -44,7 +44,7 @@
                 </div>
             @endif
 
-            <!-- Status-Workflow -->
+            <!-- Status workflow -->
             <div class="mb-6 bg-white dark:bg-gray-800 overflow-hidden shadow-sm sm:rounded-lg">
                 <div class="p-6">
                     <h3 class="text-lg font-medium text-gray-900 dark:text-gray-100 mb-4">Workflow</h3>
@@ -83,7 +83,7 @@
                         @endif
                     </div>
 
-                    <!-- Aktionsbuttons -->
+                    <!-- Action buttons -->
                     <div class="mt-6 flex space-x-3">
                         @if ($billingRun->status === 'draft')
                             @can('billing.run')
@@ -190,7 +190,7 @@
                 </div>
             </div>
 
-            <!-- Summen -->
+            <!-- Totals -->
             @if ($billingRun->total_amount > 0 || $preview)
             <div class="mb-6 bg-white dark:bg-gray-800 overflow-hidden shadow-sm sm:rounded-lg">
                 <div class="p-6">
@@ -230,7 +230,7 @@
             </div>
             @endif
 
-            <!-- Vorschau der Positionen -->
+            <!-- Line item preview -->
             @if ($preview && !empty($preview['members']))
             <div class="mb-6 bg-white dark:bg-gray-800 overflow-hidden shadow-sm sm:rounded-lg">
                 <div class="p-6">
@@ -274,7 +274,7 @@
             </div>
             @endif
 
-            <!-- Rechnungen (nach Ausfuehrung) -->
+            <!-- Invoices (after execution) -->
             @if ($billingRun->status === 'executed' && $billingRun->invoices->count() > 0)
             <div class="mb-6 bg-white dark:bg-gray-800 overflow-hidden shadow-sm sm:rounded-lg">
                 <div class="p-6">
@@ -332,7 +332,7 @@
             </div>
             @endif
 
-            <!-- SEPA-Exporte -->
+            <!-- SEPA exports -->
             @if ($billingRun->status === 'executed' && $billingRun->sepaExports->count() > 0)
             <div class="bg-white dark:bg-gray-800 overflow-hidden shadow-sm sm:rounded-lg">
                 <div class="p-6">

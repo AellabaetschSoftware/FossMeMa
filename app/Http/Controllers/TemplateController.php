@@ -60,7 +60,7 @@ class TemplateController extends Controller
         $validated['created_by'] = auth()->id();
         $validated['updated_by'] = auth()->id();
 
-        // Wenn als Standard gesetzt, andere Vorlagen gleichen Typs/Kategorie zuruecksetzen
+        // If set as default, reset other templates of the same type/category
         if ($validated['is_default'] && $validated['category']) {
             Template::where('type', $validated['type'])
                 ->where('category', $validated['category'])
@@ -105,7 +105,7 @@ class TemplateController extends Controller
         $validated['is_active'] = $request->boolean('is_active');
         $validated['updated_by'] = auth()->id();
 
-        // Wenn als Standard gesetzt, andere Vorlagen gleichen Typs/Kategorie zuruecksetzen
+        // If set as default, reset other templates of the same type/category
         if ($validated['is_default'] && $validated['category']) {
             Template::where('type', $validated['type'])
                 ->where('category', $validated['category'])

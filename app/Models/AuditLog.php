@@ -28,7 +28,7 @@ class AuditLog extends Model
     ];
 
     /**
-     * Benutzer, der die Aenderung vorgenommen hat.
+     * User who made the change.
      */
     public function user(): BelongsTo
     {
@@ -36,7 +36,7 @@ class AuditLog extends Model
     }
 
     /**
-     * Polymorphe Beziehung zum geaenderten Objekt.
+     * Polymorphic relation to the changed object.
      */
     public function auditable(): MorphTo
     {
@@ -44,7 +44,7 @@ class AuditLog extends Model
     }
 
     /**
-     * Lesbarer Name der Aktion.
+     * Human-readable action name.
      */
     public function getActionLabelAttribute(): string
     {
@@ -60,7 +60,7 @@ class AuditLog extends Model
     }
 
     /**
-     * Lesbarer Name des Model-Typs.
+     * Human-readable model type name.
      */
     public function getAuditableTypeLabelAttribute(): string
     {
@@ -80,7 +80,7 @@ class AuditLog extends Model
     }
 
     /**
-     * CSS-Klasse fuer die Aktion.
+     * CSS class for the action.
      */
     public function getActionColorAttribute(): string
     {

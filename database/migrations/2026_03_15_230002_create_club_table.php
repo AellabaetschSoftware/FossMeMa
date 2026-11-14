@@ -11,7 +11,7 @@ return new class extends Migration
         Schema::create('club', function (Blueprint $table) {
             $table->id();
 
-            // Allgemein
+            // General
             $table->string('name');
             $table->string('short_name', 100)->nullable();
             $table->date('founding_date')->nullable();
@@ -20,7 +20,7 @@ return new class extends Migration
             $table->string('tax_number', 50)->nullable();
             $table->string('logo_path', 500)->nullable();
 
-            // Adresse
+            // Address
             $table->string('street')->nullable();
             $table->string('house_number', 20)->nullable();
             $table->string('zip_code', 10)->nullable();
@@ -28,18 +28,18 @@ return new class extends Migration
             $table->string('state', 100)->nullable();
             $table->string('country', 2)->nullable()->default('DE');
 
-            // Kontakt
+            // Contact
             $table->string('phone', 50)->nullable();
             $table->string('fax', 50)->nullable();
             $table->string('email')->nullable();
             $table->string('website', 500)->nullable();
 
-            // Verantwortliche Personen
+            // Responsible persons
             $table->string('chairman_name')->nullable();
             $table->string('vice_chairman_name')->nullable();
             $table->string('treasurer_name')->nullable();
 
-            // Bankverbindung
+            // Bank details
             $table->text('iban')->nullable(); // verschlüsselt gespeichert
             $table->string('bic', 20)->nullable();
             $table->string('bank_name')->nullable();

@@ -75,14 +75,14 @@
         @endif
 
         <div class="letter-header">
-            <!-- Absender-Kurzzeile -->
+            <!-- Sender short line -->
             <div class="sender-info">
                 {{ $club->name }} &middot;
                 {{ $club->street }} {{ $club->house_number }} &middot;
                 {{ $club->zip_code }} {{ $club->city }}
             </div>
 
-            <!-- Empfaenger-Adresse -->
+            <!-- Recipient address -->
             <div class="recipient-address">
                 @if ($page['member']->salutation)
                     {{ $page['member']->salutation === 'herr' ? 'Herrn' : ($page['member']->salutation === 'frau' ? 'Frau' : '') }}<br>
@@ -96,19 +96,19 @@
             </div>
         </div>
 
-        <!-- Datum -->
+        <!-- Date -->
         <div class="letter-date">
             {{ $club->city }}, den {{ $date }}
         </div>
 
-        <!-- Betreff -->
+        <!-- Subject -->
         @if (!empty($page['subject']))
             <div class="letter-subject">
                 {{ $page['subject'] }}
             </div>
         @endif
 
-        <!-- Inhalt -->
+        <!-- Content -->
         <div class="letter-body">
             {!! $page['content'] !!}
         </div>

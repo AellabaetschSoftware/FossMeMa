@@ -69,14 +69,14 @@ class BillingRunController extends Controller
             $preview = $this->billingService->generatePreview($billingRun);
         }
 
-        // SEPA-Daten-Vollstaendigkeitspruefung
+        // SEPA data completeness check
         $missingSepaData = SepaXmlService::getMissingClubSepaData();
 
         return view('billing-runs.show', compact('billingRun', 'preview', 'missingSepaData'));
     }
 
     /**
-     * Vorschau generieren und Status auf preview setzen.
+     * Generate the preview and set the status to preview.
      */
     public function preview(BillingRun $billingRun): RedirectResponse
     {
@@ -101,7 +101,7 @@ class BillingRunController extends Controller
     }
 
     /**
-     * Abrechnungslauf bestaetigen.
+     * Confirm the billing run.
      */
     public function confirm(BillingRun $billingRun): RedirectResponse
     {
@@ -120,7 +120,7 @@ class BillingRunController extends Controller
     }
 
     /**
-     * Abrechnungslauf ausfuehren: Rechnungen generieren.
+     * Execute the billing run: generate invoices.
      */
     public function execute(BillingRun $billingRun): RedirectResponse
     {
@@ -141,7 +141,7 @@ class BillingRunController extends Controller
     }
 
     /**
-     * Abrechnungslauf stornieren.
+     * Cancel the billing run.
      */
     public function cancel(BillingRun $billingRun): RedirectResponse
     {
@@ -157,7 +157,7 @@ class BillingRunController extends Controller
     }
 
     /**
-     * Rechnungen eines Abrechnungslaufs anzeigen.
+     * Show the invoices of a billing run.
      */
     public function invoices(BillingRun $billingRun): View
     {
@@ -170,7 +170,7 @@ class BillingRunController extends Controller
     }
 
     /**
-     * Einzelne Rechnung anzeigen.
+     * Show a single invoice.
      */
     public function showInvoice(BillingRun $billingRun, Invoice $invoice): View
     {

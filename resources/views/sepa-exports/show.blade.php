@@ -83,7 +83,7 @@
                         @endif
                     </dl>
 
-                    <!-- Aktionen -->
+                    <!-- Actions -->
                     <div class="mt-6 flex space-x-3">
                         <a href="{{ route('sepa-exports.download', $sepaExport) }}" class="inline-flex items-center px-4 py-2 bg-green-600 border border-transparent rounded-md font-semibold text-xs text-white uppercase tracking-widest hover:bg-green-700 transition ease-in-out duration-150">
                             XML herunterladen
@@ -124,7 +124,7 @@
                 </div>
             </div>
 
-            <!-- Transaktionen -->
+            <!-- Transactions -->
             <div class="bg-white dark:bg-gray-800 overflow-hidden shadow-sm sm:rounded-lg">
                 <div class="p-6">
                     <h3 class="text-lg font-medium text-gray-900 dark:text-gray-100 mb-4">Transaktionen ({{ $sepaExport->transactions->count() }})</h3>

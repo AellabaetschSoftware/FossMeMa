@@ -14,8 +14,8 @@ use Illuminate\Support\Facades\DB;
 class BillingService
 {
     /**
-     * Vorschau fuer einen Abrechnungslauf generieren.
-     * Berechnet die Beitraege fuer alle betroffenen Mitglieder.
+     * Generate a preview for a billing run.
+     * Calculates the fees for all affected members.
      *
      * @return array{members: array, totals: array}
      */
@@ -70,7 +70,7 @@ class BillingService
     }
 
     /**
-     * Abrechnungslauf ausfuehren: Rechnungen und Positionen erstellen.
+     * Execute the billing run: create invoices and line items.
      */
     public function execute(BillingRun $billingRun): void
     {
@@ -101,7 +101,7 @@ class BillingService
                         'period_to' => $item['period_to'] ?? null,
                     ]);
 
-                    // Einmalige Gebuehr als abgerechnet markieren
+                    // Mark the one-time fee as billed
                     if (isset($item['one_time_fee_id'])) {
                         OneTimeFee::where('id', $item['one_time_fee_id'])
                             ->update([
@@ -112,7 +112,7 @@ class BillingService
                 }
             }
 
-            // Summen aktualisieren
+            // Update totals
             $billingRun->update([
                 'status' => 'executed',
                 'execution_date' => now()->toDateString(),
@@ -126,7 +126,7 @@ class BillingService
     }
 
     /**
-     * Berechtigte Mitglieder fuer den Abrechnungslauf ermitteln.
+     * Determine the eligible members for the billing run.
      *
      * @return Collection<int, Member>
      */
@@ -140,7 +140,7 @@ class BillingService
     }
 
     /**
-     * Beitraege eines Mitglieds berechnen.
+     * Calculate the fees of a member.
      *
      * @return array<int, array{type: string, description: string, amount: float, department_id: int, fee_structure_id: int, period_from: string, period_to: string}>
      */
@@ -177,7 +177,7 @@ class BillingService
     }
 
     /**
-     * Offene einmalige Gebuehren eines Mitglieds laden.
+     * Load the open one-time fees of a member.
      *
      * @return array<int, array{type: string, description: string, amount: float, one_time_fee_id: int}>
      */

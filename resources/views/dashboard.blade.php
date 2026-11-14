@@ -7,7 +7,7 @@
 
     <div class="py-12">
         <div class="max-w-7xl mx-auto sm:px-6 lg:px-8">
-            {{-- Statistik-Karten --}}
+            {{-- Statistics cards --}}
             <div class="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
                 <div class="bg-white dark:bg-gray-800 overflow-hidden shadow-sm sm:rounded-lg p-6">
                     <div class="text-sm font-medium text-gray-500 dark:text-gray-400">Aktive Mitglieder</div>
@@ -39,7 +39,7 @@
                 </div>
             </div>
 
-            {{-- Finanz-Uebersicht & Schnellzugriff --}}
+            {{-- Financial overview & quick access --}}
             <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
                 @can('billing.view')
                 <div class="bg-white dark:bg-gray-800 overflow-hidden shadow-sm sm:rounded-lg p-6">
@@ -93,7 +93,7 @@
                 </div>
             </div>
 
-            {{-- Letzte Aktivitaeten --}}
+            {{-- Recent activity --}}
             @can('audit.view')
             <div class="bg-white dark:bg-gray-800 overflow-hidden shadow-sm sm:rounded-lg p-6">
                 <div class="flex justify-between items-center mb-4">

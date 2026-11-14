@@ -15,7 +15,7 @@ class MemberController extends Controller
     {
         $query = Member::with(['departments', 'activePaymentDetail']);
 
-        // Suche
+        // Search
         if ($search = $request->input('search')) {
             $query->where(function ($q) use ($search) {
                 $q->where('first_name', 'like', "%{$search}%")
@@ -25,19 +25,19 @@ class MemberController extends Controller
             });
         }
 
-        // Filter: Status
+        // Filter: status
         if ($status = $request->input('status')) {
             $query->where('status', $status);
         }
 
-        // Filter: Abteilung
+        // Filter: department
         if ($departmentId = $request->input('department_id')) {
             $query->whereHas('activeDepartments', function ($q) use ($departmentId) {
                 $q->where('departments.id', $departmentId);
             });
         }
 
-        // Filter: Abrechnungszyklus
+        // Filter: billing cycle
         if ($billingCycle = $request->input('billing_cycle')) {
             $query->where('billing_cycle', $billingCycle);
         }
@@ -88,7 +88,7 @@ class MemberController extends Controller
             'status' => 'required|in:active,passive,exited,deceased',
             'billing_cycle' => 'required|in:monthly,quarterly,halfyearly,yearly',
             'notes' => 'nullable|string',
-            // Zahlungsinformationen
+            // Payment details
             'payment_method' => 'required|in:sepa_debit,bank_transfer,cash',
             'account_holder' => 'nullable|string|max:255',
             'iban' => ['nullable', 'string', 'max:42', new ValidIban],
@@ -96,7 +96,7 @@ class MemberController extends Controller
             'bank_name' => 'nullable|string|max:255',
             'mandate_reference' => 'nullable|string|max:35',
             'mandate_date' => 'nullable|date',
-            // Abteilungen
+            // Departments
             'departments' => 'nullable|array',
             'departments.*.department_id' => 'required|exists:departments,id',
             'departments.*.fee_structure_id' => 'required|exists:fee_structures,id',
@@ -106,14 +106,14 @@ class MemberController extends Controller
         $validated['created_by'] = auth()->id();
         $validated['updated_by'] = auth()->id();
 
-        // IBAN: Leerzeichen entfernen
+        // IBAN: strip whitespace
         if (! empty($validated['iban'])) {
             $validated['iban'] = str_replace(' ', '', $validated['iban']);
         }
 
         $member = Member::create($validated);
 
-        // Zahlungsinformationen speichern
+        // Store payment details
         $paymentData = [
             'payment_method' => $validated['payment_method'],
             'account_holder' => $validated['account_holder'] ?? null,
@@ -128,7 +128,7 @@ class MemberController extends Controller
 
         $member->paymentDetails()->create($paymentData);
 
-        // Abteilungen zuordnen
+        // Assign departments
         if (! empty($validated['departments'])) {
             foreach ($validated['departments'] as $dept) {
                 $member->departments()->attach($dept['department_id'], [
@@ -198,7 +198,7 @@ class MemberController extends Controller
             'status' => 'required|in:active,passive,exited,deceased',
             'billing_cycle' => 'required|in:monthly,quarterly,halfyearly,yearly',
             'notes' => 'nullable|string',
-            // Zahlungsinformationen
+            // Payment details
             'payment_method' => 'required|in:sepa_debit,bank_transfer,cash',
             'account_holder' => 'nullable|string|max:255',
             'iban' => ['nullable', 'string', 'max:42', new ValidIban],
@@ -206,7 +206,7 @@ class MemberController extends Controller
             'bank_name' => 'nullable|string|max:255',
             'mandate_reference' => 'nullable|string|max:35',
             'mandate_date' => 'nullable|date',
-            // Abteilungen
+            // Departments
             'departments' => 'nullable|array',
             'departments.*.department_id' => 'required|exists:departments,id',
             'departments.*.fee_structure_id' => 'required|exists:fee_structures,id',
@@ -215,14 +215,14 @@ class MemberController extends Controller
 
         $validated['updated_by'] = auth()->id();
 
-        // IBAN: Leerzeichen entfernen
+        // IBAN: strip whitespace
         if (! empty($validated['iban'])) {
             $validated['iban'] = str_replace(' ', '', $validated['iban']);
         }
 
         $member->update($validated);
 
-        // Zahlungsinformationen aktualisieren
+        // Update payment details
         $activePayment = $member->activePaymentDetail;
         $paymentData = [
             'payment_method' => $validated['payment_method'],
@@ -242,7 +242,7 @@ class MemberController extends Controller
             $member->paymentDetails()->create($paymentData);
         }
 
-        // Abteilungen synchronisieren
+        // Sync departments
         $existingDeptIds = $member->departments()->pluck('departments.id')->toArray();
         $newDeptIds = [];
 
@@ -251,7 +251,7 @@ class MemberController extends Controller
                 $newDeptIds[] = (int) $dept['department_id'];
             }
 
-            // Neue Zuordnungen hinzufuegen / bestehende aktualisieren
+            // Add new assignments / update existing ones
             foreach ($validated['departments'] as $dept) {
                 $deptId = (int) $dept['department_id'];
                 if (in_array($deptId, $existingDeptIds)) {
@@ -268,7 +268,7 @@ class MemberController extends Controller
             }
         }
 
-        // Entfernte Abteilungen als "left" markieren
+        // Mark removed departments as "left"
         $removedDeptIds = array_diff($existingDeptIds, $newDeptIds);
         foreach ($removedDeptIds as $removedId) {
             $member->departments()->updateExistingPivot($removedId, [

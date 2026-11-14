@@ -17,12 +17,12 @@ use Illuminate\Support\Str;
 class SepaXmlService
 {
     /**
-     * SEPA-XML-Datei fuer einen Abrechnungslauf generieren.
+     * Generate the SEPA XML file for a billing run.
      */
     /**
-     * Pruefen ob alle erforderlichen SEPA-Daten im Verein hinterlegt sind.
+     * Check whether all required SEPA data is set for the club.
      *
-     * @return array<string> Liste der fehlenden Felder
+     * @return array<string> List of missing fields
      */
     public static function getMissingClubSepaData(): array
     {
@@ -53,7 +53,7 @@ class SepaXmlService
     {
         $club = Club::first();
 
-        // Vereins-SEPA-Daten pruefen
+        // Check the club's SEPA data
         $missingFields = self::getMissingClubSepaData();
         if (! empty($missingFields)) {
             throw new \RuntimeException(
@@ -65,7 +65,7 @@ class SepaXmlService
         $messageId = $this->generateMessageId();
         $collectionDate = $billingRun->due_date->format('Y-m-d');
 
-        // SEPA-Lastschrift initialisieren (pain.008.001.02)
+        // Initialize SEPA direct debit (pain.008.001.02)
         try {
             $sepaFile = new SephpaDirectDebit(
                 $club->account_holder ?? $club->name,
@@ -81,14 +81,14 @@ class SepaXmlService
 
         $batchBooking = Setting::get('sepa', 'batch_booking', true);
 
-        // SEPA-faehige Rechnungen laden
+        // Load SEPA-eligible invoices
         $sepaInvoices = $billingRun->invoices()
             ->where('payment_method', 'sepa_debit')
             ->where('status', 'open')
             ->with(['member.activePaymentDetail'])
             ->get();
 
-        // Rechnungen nach Sequenztyp gruppieren (FRST vs RCUR)
+        // Group invoices by sequence type (FRST vs RCUR)
         $groupedInvoices = ['FRST' => [], 'RCUR' => []];
 
         foreach ($sepaInvoices as $invoice) {
@@ -110,7 +110,7 @@ class SepaXmlService
         $transactionCount = 0;
         $transactions = [];
 
-        // Fuer jeden Sequenztyp eine eigene Collection (PaymentInformation) erstellen
+        // Create a separate collection (PaymentInformation) for each sequence type
         $seqTypeMap = [
             'FRST' => SepaUtilities::SEQUENCE_TYPE_FIRST,
             'RCUR' => SepaUtilities::SEQUENCE_TYPE_RECURRING,
@@ -185,7 +185,7 @@ class SepaXmlService
             throw new \RuntimeException('Keine SEPA-faehigen Rechnungen fuer den Export gefunden.');
         }
 
-        // XML generieren und speichern
+        // Generate and store the XML
         try {
             $xmlContent = $sepaFile->generateOutput()[0]['data'];
         } catch (\Throwable $e) {
@@ -200,7 +200,7 @@ class SepaXmlService
 
         $fileHash = hash('sha256', $xmlContent);
 
-        // SepaExport in DB speichern (inkl. Mandats-Erstverwendung)
+        // Persist the SepaExport in the DB (incl. first use of the mandate)
         return DB::transaction(function () use ($billingRun, $messageId, $fileName, $filePath, $fileHash, $collectionDate, $totalAmount, $transactionCount, $transactions) {
             $sepaExport = SepaExport::create([
                 'billing_run_id' => $billingRun->id,
@@ -215,7 +215,7 @@ class SepaXmlService
                 'created_by' => auth()->id(),
             ]);
 
-            // Einzeltransaktionen speichern
+            // Store individual transactions
             foreach ($transactions as $txData) {
                 SepaTransaction::create([
                     'sepa_export_id' => $sepaExport->id,
@@ -231,7 +231,7 @@ class SepaXmlService
                 ]);
             }
 
-            // Mandats-Erstverwendung innerhalb der Transaktion markieren
+            // Mark the first use of the mandate within the transaction
             foreach ($transactions as $txData) {
                 $paymentDetail = $txData['invoice']->member->activePaymentDetail;
                 if ($paymentDetail && ! $paymentDetail->mandate_first_used_at) {
@@ -244,7 +244,7 @@ class SepaXmlService
     }
 
     /**
-     * Eindeutige Message-ID generieren.
+     * Generate a unique message ID.
      */
     private function generateMessageId(): string
     {
@@ -252,7 +252,7 @@ class SepaXmlService
     }
 
     /**
-     * End-to-End-ID fuer eine Transaktion generieren.
+     * Generate an end-to-end ID for a transaction.
      */
     private function generateEndToEndId(Invoice $invoice): string
     {
@@ -260,7 +260,7 @@ class SepaXmlService
     }
 
     /**
-     * Verwendungszweck generieren.
+     * Generate the remittance information.
      */
     private function generateRemittanceInfo(Invoice $invoice, BillingRun $billingRun): string
     {
@@ -269,7 +269,7 @@ class SepaXmlService
             .' '.$billingRun->name
             .' '.$invoice->invoice_number;
 
-        // SEPA erlaubt max. 140 Zeichen
+        // SEPA allows at most 140 characters
         return Str::limit($info, 140, '');
     }
 }

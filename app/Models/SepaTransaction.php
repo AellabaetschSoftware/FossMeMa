@@ -47,7 +47,7 @@ class SepaTransaction extends Model
     }
 
     /**
-     * Sequenztyp als lesbarer Text.
+     * Sequence type as readable text.
      */
     public function getSequenceTypeLabelAttribute(): string
     {

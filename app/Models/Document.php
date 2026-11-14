@@ -20,7 +20,7 @@ class Document extends Model
     ];
 
     /**
-     * Polymorphe Beziehung zum zugehoerigen Objekt.
+     * Polymorphic relation to the owning object.
      */
     public function documentable(): MorphTo
     {
@@ -28,7 +28,7 @@ class Document extends Model
     }
 
     /**
-     * Benutzer, der das Dokument hochgeladen hat.
+     * User who uploaded the document.
      */
     public function uploader(): BelongsTo
     {
@@ -36,7 +36,7 @@ class Document extends Model
     }
 
     /**
-     * Formatierte Dateigroesse.
+     * Formatted file size.
      */
     public function getFormattedFileSizeAttribute(): string
     {
@@ -54,7 +54,7 @@ class Document extends Model
     }
 
     /**
-     * Icon-Klasse basierend auf MIME-Type.
+     * Icon class based on MIME type.
      */
     public function getFileIconAttribute(): string
     {
