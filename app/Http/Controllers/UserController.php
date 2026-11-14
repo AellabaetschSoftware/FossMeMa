@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\AuditLog;
 use App\Models\User;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -46,6 +47,8 @@ class UserController extends Controller
 
         $user->assignRole($validated['role']);
 
+        AuditLog::record('updated', $user, ['roles' => []], ['roles' => [$this->roleLabel($validated['role'])]]);
+
         return redirect()->route('users.index')
             ->with('success', 'Benutzer wurde erstellt.');
     }
@@ -77,7 +80,13 @@ class UserController extends Controller
             $user->update(['password' => Hash::make($validated['password'])]);
         }
 
+        $rolesBefore = $user->roles->pluck('name')->all();
+
         $user->syncRoles([$validated['role']]);
+
+        if ($rolesBefore !== [$validated['role']]) {
+            AuditLog::record('updated', $user, ['roles' => array_map($this->roleLabel(...), $rolesBefore)], ['roles' => [$this->roleLabel($validated['role'])]]);
+        }
 
         return redirect()->route('users.index')
             ->with('success', 'Benutzer wurde aktualisiert.');
@@ -94,5 +103,10 @@ class UserController extends Controller
 
         return redirect()->route('users.index')
             ->with('success', 'Benutzer wurde gelöscht.');
+    }
+
+    private function roleLabel(string $name): string
+    {
+        return Role::where('name', $name)->value('display_name') ?? $name;
     }
 }

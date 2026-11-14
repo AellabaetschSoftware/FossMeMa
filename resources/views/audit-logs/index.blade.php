@@ -66,16 +66,17 @@
                         {{ $logs->total() }} Einträge gefunden
                     </div>
 
-                    <div class="overflow-x-auto">
+                    <div class="relative overflow-x-auto">
                         <table class="min-w-full divide-y divide-gray-200 dark:divide-gray-700">
                             <thead class="bg-gray-50 dark:bg-gray-700">
                                 <tr>
                                     <th scope="col" class="px-4 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase">Zeitpunkt</th>
                                     <th scope="col" class="px-4 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase">Benutzer</th>
                                     <th scope="col" class="px-4 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase">Aktion</th>
-                                    <th scope="col" class="px-4 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase">Objekttyp</th>
-                                    <th scope="col" class="px-4 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase">Objekt-ID</th>
+                                    <th scope="col" class="px-4 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase">Objekt</th>
+                                    <th scope="col" class="hidden px-4 xl:table-cell py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase">IP-Adresse</th>
                                     <th scope="col" class="px-4 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase">Änderungen</th>
+                                    <th scope="col" class="px-4 py-3"><span class="sr-only">Details</span></th>
                                 </tr>
                             </thead>
                             <tbody class="bg-white dark:bg-gray-800 divide-y divide-gray-200 dark:divide-gray-700">
@@ -93,63 +94,41 @@
                                             </x-badge>
                                         </td>
                                         <td class="px-4 py-3 text-sm text-gray-600 dark:text-gray-400 whitespace-nowrap">
-                                            {{ $log->auditable_type_label }}
+                                            {{ $log->auditable_type_label }}{{ $log->auditable_id ? ' #'.$log->auditable_id : '' }}
                                         </td>
-                                        <td class="px-4 py-3 text-sm text-gray-600 dark:text-gray-400 whitespace-nowrap">
-                                            {{ $log->auditable_id ? '#'.$log->auditable_id : '-' }}
+                                        <td class="hidden whitespace-nowrap px-4 py-3 font-mono text-xs text-gray-600 dark:text-gray-400 xl:table-cell">
+                                            {{ $log->ip_address ?? '-' }}
                                         </td>
                                         <td class="px-4 py-3 text-sm text-gray-600 dark:text-gray-400">
-                                            @if($log->action === 'updated' && $log->old_values && $log->new_values)
-                                                <div class="max-w-md">
-                                                    @foreach($log->new_values as $field => $newValue)
-                                                        <div class="mb-1">
-                                                            <span class="font-medium">{{ $field }}:</span>
-                                                            <span class="text-red-600 line-through">{{ $log->old_values[$field] ?? '-' }}</span>
-                                                            &rarr;
-                                                            <span class="text-green-600">{{ $newValue ?? '-' }}</span>
-                                                        </div>
-                                                    @endforeach
-                                                </div>
-                                            @elseif($log->action === 'created' && $log->new_values)
-                                                <div class="max-w-md text-green-600 truncate">
-                                                    @php
-                                                        $preview = collect($log->new_values)->take(3)->map(fn($v, $k) => "$k: $v")->implode(', ');
-                                                    @endphp
-                                                    {{ $preview }}
-                                                    @if(count($log->new_values) > 3)
-                                                        <span class="text-gray-400 dark:text-gray-500 dark:text-gray-400">... +{{ count($log->new_values) - 3 }} weitere</span>
+                                            @php($changes = $log->changes)
+                                            @forelse (array_slice($changes, 0, 3) as $change)
+                                                <div class="max-w-md truncate">
+                                                    <span class="font-medium">{{ $change['label'] }}:</span>
+                                                    @if ($log->action === 'updated' && ($change['added'] || $change['removed']))
+                                                        @foreach ($change['added'] as $item)<span class="text-green-600 dark:text-green-400">+ {{ $item }}</span>@endforeach
+                                                        @foreach ($change['removed'] as $item)<span class="text-red-600 dark:text-red-400">- {{ $item }}</span>@endforeach
+                                                    @elseif ($log->action === 'updated')
+                                                        <span class="text-red-600 line-through dark:text-red-400">{{ $change['old'] ?? '-' }}</span>
+                                                        &rarr;
+                                                        <span class="text-green-600 dark:text-green-400">{{ $change['new'] ?? '-' }}</span>
+                                                    @else
+                                                        {{ $change['new'] ?? $change['old'] ?? '-' }}
                                                     @endif
                                                 </div>
-                                            @elseif($log->action === 'exported' && $log->new_values)
-                                                <div class="max-w-md text-purple-600">
-                                                    @php
-                                                        $filters = collect($log->new_values['filters'] ?? [])->filter()->map(fn ($v, $k) => "$k: $v")->implode(', ');
-                                                    @endphp
-                                                    {{ strtoupper($log->new_values['format'] ?? '') }}, {{ $log->new_values['rows'] ?? '?' }} Zeilen{{ $filters ? ' ('.$filters.')' : '' }}
-                                                </div>
-                                            @elseif($log->action === 'pruned' && $log->new_values)
-                                                <div class="max-w-md text-gray-600 dark:text-gray-400">
-                                                    {{ $log->new_values['deleted'] ?? '?' }} Einträge älter als {{ \Illuminate\Support\Carbon::parse($log->new_values['older_than'] ?? now())->format('d.m.Y') }} gelöscht
-                                                </div>
-                                            @elseif($log->action === 'login_failed' && $log->new_values)
-                                                <div class="max-w-md text-orange-600 truncate">
-                                                    {{ $log->new_values['email'] ?? '-' }}
-                                                </div>
-                                            @elseif($log->action === 'deleted' && $log->old_values)
-                                                <div class="max-w-md text-red-600 truncate">
-                                                    @php
-                                                        $preview = collect($log->old_values)->take(3)->map(fn($v, $k) => "$k: $v")->implode(', ');
-                                                    @endphp
-                                                    {{ $preview }}
-                                                </div>
-                                            @else
-                                                <span class="text-gray-400 dark:text-gray-500 dark:text-gray-400">-</span>
+                                            @empty
+                                                <span class="text-gray-400 dark:text-gray-500">-</span>
+                                            @endforelse
+                                            @if (count($changes) > 3)
+                                                <span class="text-xs text-gray-400 dark:text-gray-500">+{{ count($changes) - 3 }} weitere</span>
                                             @endif
+                                        </td>
+                                        <td class="whitespace-nowrap px-4 py-3 text-right text-sm">
+                                            <a href="{{ route('audit-logs.show', $log) }}" class="text-indigo-600 hover:text-indigo-900 dark:text-indigo-400 dark:hover:text-indigo-300" aria-label="Details zu Eintrag {{ $log->id }}">Details</a>
                                         </td>
                                     </tr>
                                 @empty
                                     <tr>
-                                        <td colspan="6" class="px-4 py-8 text-center text-gray-500 dark:text-gray-400">
+                                        <td colspan="7" class="px-4 py-8 text-center text-gray-500 dark:text-gray-400">
                                             Keine Protokolleinträge gefunden.
                                         </td>
                                     </tr>

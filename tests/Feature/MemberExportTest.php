@@ -211,6 +211,9 @@ class MemberExportTest extends TestCase
         $this->actingAs($admin)
             ->get(route('audit-logs.index'))
             ->assertOk()
-            ->assertSee('XLSX, 42 Zeilen (status: active)');
+            ->assertSee('Zeilen:')
+            ->assertSee('42')
+            ->assertSee('Filter:')
+            ->assertSee('status: active');
     }
 }

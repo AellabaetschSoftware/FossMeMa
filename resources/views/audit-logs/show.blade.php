@@ -1,0 +1,117 @@
+<x-app-layout>
+    <x-slot name="header">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+            <h1 class="font-semibold text-xl text-gray-800 dark:text-gray-200 leading-tight">
+                Protokolleintrag #{{ $log->id }}
+            </h1>
+            <x-button variant="secondary" href="{{ route('audit-logs.index') }}">Zurück zum Protokoll</x-button>
+        </div>
+    </x-slot>
+
+    <div class="py-12">
+        <div class="max-w-4xl mx-auto sm:px-6 lg:px-8 space-y-6">
+            <div class="bg-white dark:bg-gray-800 overflow-hidden shadow-sm sm:rounded-lg">
+                <div class="p-6">
+                    <h2 class="text-lg font-medium text-gray-900 dark:text-gray-100 mb-4">Ereignis</h2>
+                    <dl class="grid grid-cols-1 gap-x-6 gap-y-4 sm:grid-cols-2">
+                        <div>
+                            <dt class="text-sm text-gray-500 dark:text-gray-400">Zeitpunkt</dt>
+                            <dd class="mt-1 text-sm text-gray-900 dark:text-gray-100">{{ $log->created_at->format('d.m.Y H:i:s') }}</dd>
+                        </div>
+                        <div>
+                            <dt class="text-sm text-gray-500 dark:text-gray-400">Aktion</dt>
+                            <dd class="mt-1"><x-badge :color="$log->action_color">{{ $log->action_label }}</x-badge></dd>
+                        </div>
+                        <div>
+                            <dt class="text-sm text-gray-500 dark:text-gray-400">Benutzer</dt>
+                            <dd class="mt-1 text-sm text-gray-900 dark:text-gray-100">
+                                {{ $log->actor_label }}
+                                @if ($log->user)
+                                    <span class="block text-xs text-gray-500 dark:text-gray-400">{{ $log->user->email }}</span>
+                                @endif
+                            </dd>
+                        </div>
+                        <div>
+                            <dt class="text-sm text-gray-500 dark:text-gray-400">Objekt</dt>
+                            <dd class="mt-1 text-sm text-gray-900 dark:text-gray-100">
+                                {{ $log->auditable_type_label }}{{ $log->auditable_id ? ' #'.$log->auditable_id : '' }}
+                            </dd>
+                        </div>
+                        <div class="sm:col-span-2">
+                            <dt class="text-sm text-gray-500 dark:text-gray-400">Zusammenfassung</dt>
+                            <dd class="mt-1 text-sm text-gray-900 dark:text-gray-100">{{ $log->actor_label }} {{ $log->summary }}</dd>
+                        </div>
+                    </dl>
+                </div>
+            </div>
+
+            <div class="bg-white dark:bg-gray-800 overflow-hidden shadow-sm sm:rounded-lg">
+                <div class="p-6">
+                    <h2 class="text-lg font-medium text-gray-900 dark:text-gray-100 mb-4">Herkunft der Anfrage</h2>
+                    <dl class="grid grid-cols-1 gap-x-6 gap-y-4 sm:grid-cols-2">
+                        <div>
+                            <dt class="text-sm text-gray-500 dark:text-gray-400">IP-Adresse</dt>
+                            <dd class="mt-1 font-mono text-sm text-gray-900 dark:text-gray-100">{{ $log->ip_address ?? 'Nicht erfasst' }}</dd>
+                        </div>
+                        <div>
+                            <dt class="text-sm text-gray-500 dark:text-gray-400">Browser und System</dt>
+                            <dd class="mt-1 text-sm text-gray-900 dark:text-gray-100">{{ $log->client_description }}</dd>
+                        </div>
+                        <div class="sm:col-span-2">
+                            <dt class="text-sm text-gray-500 dark:text-gray-400">User-Agent</dt>
+                            <dd class="mt-1 break-words font-mono text-xs text-gray-700 dark:text-gray-300">{{ $log->user_agent ?? 'Nicht erfasst' }}</dd>
+                        </div>
+                    </dl>
+                </div>
+            </div>
+
+            @php($changes = $log->changes)
+            @if ($changes)
+                <div class="bg-white dark:bg-gray-800 overflow-hidden shadow-sm sm:rounded-lg">
+                    <div class="p-6">
+                        <h2 class="text-lg font-medium text-gray-900 dark:text-gray-100 mb-4">
+                            {{ $log->action === 'updated' ? 'Änderungen' : 'Daten' }}
+                        </h2>
+                        <div class="overflow-x-auto">
+                            <table class="min-w-full divide-y divide-gray-200 dark:divide-gray-700">
+                                <thead>
+                                    <tr>
+                                        <th scope="col" class="px-3 py-2 text-left text-xs font-medium text-gray-500 dark:text-gray-400">Feld</th>
+                                        @if ($log->action === 'updated')
+                                            <th scope="col" class="px-3 py-2 text-left text-xs font-medium text-gray-500 dark:text-gray-400">Vorher</th>
+                                            <th scope="col" class="px-3 py-2 text-left text-xs font-medium text-gray-500 dark:text-gray-400">Nachher</th>
+                                        @else
+                                            <th scope="col" class="px-3 py-2 text-left text-xs font-medium text-gray-500 dark:text-gray-400">Wert</th>
+                                        @endif
+                                    </tr>
+                                </thead>
+                                <tbody class="divide-y divide-gray-100 dark:divide-gray-700">
+                                    @foreach ($changes as $change)
+                                        <tr>
+                                            <th scope="row" class="px-3 py-2 text-left text-sm font-medium text-gray-900 dark:text-gray-100 align-top">{{ $change['label'] }}</th>
+                                            @if ($log->action === 'updated' && ($change['added'] || $change['removed']))
+                                                <td colspan="2" class="px-3 py-2 text-sm">
+                                                    @foreach ($change['added'] as $item)
+                                                        <div class="text-green-700 dark:text-green-400">+ {{ $item }}</div>
+                                                    @endforeach
+                                                    @foreach ($change['removed'] as $item)
+                                                        <div class="text-red-700 dark:text-red-400">- {{ $item }}</div>
+                                                    @endforeach
+                                                </td>
+                                            @elseif ($log->action === 'updated')
+                                                <td class="px-3 py-2 text-sm text-red-700 dark:text-red-400 break-words">{{ $change['old'] ?? '–' }}</td>
+                                                <td class="px-3 py-2 text-sm text-green-700 dark:text-green-400 break-words">{{ $change['new'] ?? '–' }}</td>
+                                            @else
+                                                <td class="px-3 py-2 text-sm text-gray-700 dark:text-gray-300 break-words">{{ $change['new'] ?? $change['old'] ?? '–' }}</td>
+                                            @endif
+                                        </tr>
+                                    @endforeach
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            @endif
+        </div>
+    </div>
+</x-app-layout>
