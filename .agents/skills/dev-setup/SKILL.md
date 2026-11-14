@@ -1,10 +1,10 @@
 # FossMeMa Development & Testing
 
 ## Tech Stack
-- Laravel 11 + Blade + Tailwind CSS + Alpine.js
+- Laravel 12 + Blade + Tailwind CSS + Alpine.js
 - Spatie Permission v7.2 for role-based access control
 - SQLite for development database
-- PHP 8.3
+- PHP 8.4
 
 ## Local Setup
 ```bash

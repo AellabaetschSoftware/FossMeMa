@@ -4,7 +4,7 @@ The free and open source membership management web tool for clubs.
 
 ## Requirements
 
-- PHP 8.2+
+- PHP 8.4+
 - Composer
 - Node.js 18+ & npm
 - MySQL 8.0+ / MariaDB 10.6+ (or SQLite for development)
@@ -37,7 +37,7 @@ php artisan serve
 
 ## Tech stack
 
-- **Backend:** Laravel 11 (PHP 8.2+)
+- **Backend:** Laravel 12 (PHP 8.4+)
 - **Frontend:** Blade + Tailwind CSS + Alpine.js
 - **Auth & roles:** Laravel Breeze + Spatie Permission
 - **Database:** MySQL 8.0+ / MariaDB 10.6+

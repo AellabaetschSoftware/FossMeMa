@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "68cf9dbead3572a84e3c59d5913e49b5",
+    "content-hash": "d5583b3d809e425d7d5dc2c960fe80ca",
     "packages": [
         {
             "name": "abcaeffchen/sepa-utilities",
@@ -9385,7 +9385,7 @@
     "prefer-stable": true,
     "prefer-lowest": false,
     "platform": {
-        "php": "^8.2"
+        "php": "^8.4"
     },
     "platform-dev": {},
     "plugin-api-version": "2.9.0"
