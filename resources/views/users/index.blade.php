@@ -51,7 +51,7 @@
                                     <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500 dark:text-gray-400">
                                         @foreach ($user->roles as $role)
                                             <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-indigo-100 text-indigo-800">
-                                                {{ ucfirst($role->name) }}
+                                                {{ $role->display_name ?? ucfirst($role->name) }}
                                             </span>
                                         @endforeach
                                     </td>
