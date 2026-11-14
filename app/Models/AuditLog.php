@@ -5,6 +5,8 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\MorphTo;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Request;
 
 class AuditLog extends Model
 {
@@ -41,6 +43,26 @@ class AuditLog extends Model
     public function auditable(): MorphTo
     {
         return $this->morphTo();
+    }
+
+    /**
+     * Record an audit entry for a model with the current user and request context.
+     *
+     * @param  array<string, mixed>  $oldValues
+     * @param  array<string, mixed>  $newValues
+     */
+    public static function record(string $action, Model $model, array $oldValues = [], array $newValues = [], ?int $userId = null): self
+    {
+        return self::create([
+            'user_id' => $userId ?? Auth::id(),
+            'action' => $action,
+            'auditable_type' => $model::class,
+            'auditable_id' => $model->getKey(),
+            'old_values' => $oldValues ?: null,
+            'new_values' => $newValues ?: null,
+            'ip_address' => Request::ip(),
+            'user_agent' => Request::userAgent(),
+        ]);
     }
 
     /**

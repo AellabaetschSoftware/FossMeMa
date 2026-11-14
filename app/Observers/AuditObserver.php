@@ -4,8 +4,6 @@ namespace App\Observers;
 
 use App\Models\AuditLog;
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\Request;
 
 class AuditObserver
 {
@@ -19,6 +17,10 @@ class AuditObserver
         'bic',
         'updated_at',
         'created_at',
+        // Per-user preferences and session bookkeeping are not audit-relevant
+        'dark_mode',
+        'last_login_at',
+        'last_login_ip',
     ];
 
     public function created(Model $model): void
@@ -58,16 +60,7 @@ class AuditObserver
 
     private function log(Model $model, string $action, array $oldValues, array $newValues): void
     {
-        AuditLog::create([
-            'user_id' => Auth::id(),
-            'action' => $action,
-            'auditable_type' => $model::class,
-            'auditable_id' => $model->getKey(),
-            'old_values' => $oldValues ?: null,
-            'new_values' => $newValues ?: null,
-            'ip_address' => Request::ip(),
-            'user_agent' => Request::userAgent(),
-        ]);
+        AuditLog::record($action, $model, $oldValues, $newValues);
     }
 
     private function filterValues(array $values): array
