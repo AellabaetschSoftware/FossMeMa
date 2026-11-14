@@ -14,6 +14,7 @@ use App\Http\Controllers\OneTimeFeeController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\RoleController;
 use App\Http\Controllers\SepaExportController;
+use App\Http\Controllers\SettingController;
 use App\Http\Controllers\TemplateController;
 use App\Http\Controllers\UserController;
 use Illuminate\Support\Facades\Route;
@@ -39,6 +40,10 @@ Route::middleware('auth')->group(function () {
         Route::get('/club', [ClubController::class, 'edit'])->name('club.edit');
         Route::put('/club', [ClubController::class, 'update'])->name('club.update');
     });
+
+    // System settings
+    Route::get('/settings', [SettingController::class, 'edit'])->middleware('permission:settings.view')->name('settings.edit');
+    Route::put('/settings', [SettingController::class, 'update'])->middleware('permission:settings.edit')->name('settings.update');
 
     // User management
     Route::middleware('permission:users.view')->group(function () {

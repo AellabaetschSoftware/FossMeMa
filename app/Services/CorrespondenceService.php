@@ -7,6 +7,7 @@ use App\Models\CorrespondenceLog;
 use App\Models\CorrespondenceRecipient;
 use App\Models\FeeStructure;
 use App\Models\Member;
+use App\Models\Setting;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Mail;
@@ -121,9 +122,16 @@ class CorrespondenceService
             'pages' => $pages,
             'club' => $club,
             'date' => Carbon::now()->format('d.m.Y'),
+            'layout' => [
+                'margin_top' => (int) Setting::get('template', 'letter_margin_top', 25),
+                'margin_right' => (int) Setting::get('template', 'letter_margin_right', 20),
+                'margin_bottom' => (int) Setting::get('template', 'letter_margin_bottom', 20),
+                'margin_left' => (int) Setting::get('template', 'letter_margin_left', 25),
+                'font_size' => (int) Setting::get('template', 'letter_font_size', 11),
+            ],
         ]);
 
-        $pdf->setPaper('a4');
+        $pdf->setPaper(strtolower((string) Setting::get('template', 'letter_paper_format', 'A4')));
 
         $fileName = 'Serienbrief_'.Carbon::now()->format('Y-m-d_His').'.pdf';
         $path = 'correspondence/'.$fileName;

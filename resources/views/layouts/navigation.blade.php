@@ -22,6 +22,12 @@
                     </x-nav-link>
                     @endcan
 
+                    @can('settings.view')
+                    <x-nav-link :href="route('settings.edit')" :active="request()->routeIs('settings.*')">
+                        Einstellungen
+                    </x-nav-link>
+                    @endcan
+
                     @can('users.view')
                     <x-nav-link :href="route('users.index')" :active="request()->routeIs('users.*')">
                         Benutzer
@@ -143,6 +149,12 @@
             @can('club.edit')
             <x-responsive-nav-link :href="route('club.edit')" :active="request()->routeIs('club.*')">
                 Vereinsdaten
+            </x-responsive-nav-link>
+            @endcan
+
+            @can('settings.view')
+            <x-responsive-nav-link :href="route('settings.edit')" :active="request()->routeIs('settings.*')">
+                Einstellungen
             </x-responsive-nav-link>
             @endcan
 
