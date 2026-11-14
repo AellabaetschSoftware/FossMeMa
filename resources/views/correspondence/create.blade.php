@@ -1,8 +1,8 @@
 <x-app-layout>
     <x-slot name="header">
-        <h2 class="font-semibold text-xl text-gray-800 dark:text-gray-200 leading-tight">
+        <h1 class="font-semibold text-xl text-gray-800 dark:text-gray-200 leading-tight">
             Neue Korrespondenz erstellen
-        </h2>
+        </h1>
     </x-slot>
 
     <div class="py-12">
@@ -89,14 +89,14 @@
 
                         <!-- Toolbar -->
                         <div class="border border-b-0 border-gray-300 dark:border-gray-600 rounded-t-md bg-gray-50 dark:bg-gray-700 p-2 flex flex-wrap gap-1">
-                            <button type="button" onclick="formatDoc('bold')" class="px-2 py-1 text-sm font-bold border border-gray-300 dark:border-gray-600 rounded hover:bg-gray-200" title="Fett">B</button>
-                            <button type="button" onclick="formatDoc('italic')" class="px-2 py-1 text-sm italic border border-gray-300 dark:border-gray-600 rounded hover:bg-gray-200" title="Kursiv">I</button>
-                            <button type="button" onclick="formatDoc('underline')" class="px-2 py-1 text-sm underline border border-gray-300 dark:border-gray-600 rounded hover:bg-gray-200" title="Unterstrichen">U</button>
+                            <x-button variant="secondary" size="sm" class="font-bold" type="button" onclick="formatDoc('bold')" title="Fett">B</x-button>
+                            <x-button variant="secondary" size="sm" class="italic" type="button" onclick="formatDoc('italic')" title="Kursiv">I</x-button>
+                            <x-button variant="secondary" size="sm" class="underline" type="button" onclick="formatDoc('underline')" title="Unterstrichen">U</x-button>
                             <span class="border-l border-gray-300 dark:border-gray-600 mx-1"></span>
-                            <button type="button" onclick="formatDoc('insertUnorderedList')" class="px-2 py-1 text-sm border border-gray-300 dark:border-gray-600 rounded hover:bg-gray-200">&#8226; Liste</button>
-                            <button type="button" onclick="formatDoc('insertOrderedList')" class="px-2 py-1 text-sm border border-gray-300 dark:border-gray-600 rounded hover:bg-gray-200">1. Liste</button>
+                            <x-button variant="secondary" size="sm" type="button" onclick="formatDoc('insertUnorderedList')">&#8226; Liste</x-button>
+                            <x-button variant="secondary" size="sm" type="button" onclick="formatDoc('insertOrderedList')">1. Liste</x-button>
                             <span class="border-l border-gray-300 dark:border-gray-600 mx-1"></span>
-                            <select onchange="formatBlock(this.value); this.value='';" class="px-2 py-1 text-sm border border-gray-300 dark:border-gray-600 rounded">
+                            <select onchange="formatBlock(this.value); this.value='';" aria-label="Überschrift einfügen" class="rounded-md border border-gray-300 bg-white px-2 py-1 text-sm text-gray-700 shadow-sm dark:border-gray-600 dark:bg-gray-800 dark:text-gray-200">
                                 <option value="">Überschrift</option>
                                 <option value="h1">H1</option>
                                 <option value="h2">H2</option>
@@ -122,8 +122,8 @@
                         <!-- Quick filters -->
                         <div class="mb-4 flex flex-wrap gap-4 items-end">
                             <div>
-                                <label class="block text-sm font-medium text-gray-700 dark:text-gray-300">Abteilung</label>
-                                <select x-model="departmentFilter" @change="filterByDepartment()"
+                                <label for="department-filter" class="block text-sm font-medium text-gray-700 dark:text-gray-300">Abteilung</label>
+                                <select id="department-filter" x-model="departmentFilter" @change="filterByDepartment()"
                                     class="mt-1 block w-full rounded-md border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-gray-300 shadow-sm focus:border-indigo-500 dark:focus:border-indigo-400 focus:ring-indigo-500 dark:focus:ring-indigo-400 sm:text-sm">
                                     <option value="">Alle</option>
                                     @foreach ($departments as $dept)
@@ -132,12 +132,12 @@
                                 </select>
                             </div>
                             <div class="flex space-x-2">
-                                <button type="button" @click="selectAll()" class="inline-flex items-center px-3 py-2 bg-gray-100 dark:bg-gray-900 border border-gray-300 dark:border-gray-600 rounded-md text-xs font-medium text-gray-700 dark:text-gray-300 hover:bg-gray-200">
+                                <x-button variant="secondary" size="sm" type="button" @click="selectAll()">
                                     Alle auswählen
-                                </button>
-                                <button type="button" @click="deselectAll()" class="inline-flex items-center px-3 py-2 bg-gray-100 dark:bg-gray-900 border border-gray-300 dark:border-gray-600 rounded-md text-xs font-medium text-gray-700 dark:text-gray-300 hover:bg-gray-200">
+                                </x-button>
+                                <x-button variant="secondary" size="sm" type="button" @click="deselectAll()">
                                     Keine auswählen
-                                </button>
+                                </x-button>
                             </div>
                             <div class="text-sm text-gray-600 dark:text-gray-400">
                                 <span x-text="selectedCount"></span> von {{ count($members) }} ausgewählt
@@ -148,13 +148,13 @@
                             <table class="min-w-full divide-y divide-gray-200 dark:divide-gray-700">
                                 <thead class="bg-gray-50 dark:bg-gray-700 sticky top-0">
                                     <tr>
-                                        <th class="px-4 py-2 text-left text-xs font-medium text-gray-500 dark:text-gray-400">
+                                        <th scope="col" class="px-4 py-2 text-left text-xs font-medium text-gray-500 dark:text-gray-400">
                                             <input type="checkbox" @change="toggleAll($event)" class="rounded border-gray-300 dark:border-gray-600">
                                         </th>
-                                        <th class="px-4 py-2 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase">Name</th>
-                                        <th class="px-4 py-2 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase">Nr.</th>
-                                        <th class="px-4 py-2 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase">E-Mail</th>
-                                        <th class="px-4 py-2 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase">Abteilungen</th>
+                                        <th scope="col" class="px-4 py-2 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase">Name</th>
+                                        <th scope="col" class="px-4 py-2 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase">Nr.</th>
+                                        <th scope="col" class="px-4 py-2 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase">E-Mail</th>
+                                        <th scope="col" class="px-4 py-2 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase">Abteilungen</th>
                                     </tr>
                                 </thead>
                                 <tbody class="divide-y divide-gray-200 dark:divide-gray-700">
@@ -184,12 +184,12 @@
                 </div>
 
                 <div class="mt-6 flex justify-end space-x-3">
-                    <a href="{{ route('correspondence.index') }}" class="inline-flex items-center px-4 py-2 bg-white dark:bg-gray-800 border border-gray-300 dark:border-gray-600 rounded-md font-semibold text-xs text-gray-700 dark:text-gray-300 uppercase tracking-widest shadow-sm hover:bg-gray-50 dark:hover:bg-gray-700 transition ease-in-out duration-150">
+                    <x-button variant="secondary" href="{{ route('correspondence.index') }}">
                         Abbrechen
-                    </a>
-                    <button type="submit" class="inline-flex items-center px-4 py-2 bg-indigo-600 border border-transparent rounded-md font-semibold text-xs text-white uppercase tracking-widest hover:bg-indigo-700 transition ease-in-out duration-150">
+                    </x-button>
+                    <x-button variant="primary" type="submit">
                         Korrespondenz erstellen
-                    </button>
+                    </x-button>
                 </div>
             </form>
         </div>

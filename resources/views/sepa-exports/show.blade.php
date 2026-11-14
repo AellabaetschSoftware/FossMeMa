@@ -1,12 +1,12 @@
 <x-app-layout>
     <x-slot name="header">
         <div class="flex flex-wrap items-center justify-between gap-3">
-            <h2 class="font-semibold text-xl text-gray-800 dark:text-gray-200 leading-tight">
+            <h1 class="font-semibold text-xl text-gray-800 dark:text-gray-200 leading-tight">
                 SEPA-Export: {{ $sepaExport->file_name }}
-            </h2>
-            <a href="{{ route('sepa-exports.index') }}" class="inline-flex items-center px-4 py-2 bg-white dark:bg-gray-800 border border-gray-300 dark:border-gray-600 rounded-md font-semibold text-xs text-gray-700 dark:text-gray-300 uppercase tracking-widest shadow-sm hover:bg-gray-50 dark:hover:bg-gray-700 transition ease-in-out duration-150">
+            </h1>
+            <x-button variant="secondary" href="{{ route('sepa-exports.index') }}">
                 Zurück
-            </a>
+            </x-button>
         </div>
     </x-slot>
 
@@ -56,9 +56,9 @@
                         <div>
                             <dt class="text-sm font-medium text-gray-500 dark:text-gray-400">Status</dt>
                             <dd class="mt-1 text-sm">
-                                <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-blue-100 dark:bg-blue-900/50 text-blue-800 dark:text-blue-300">
+                                <x-badge color="blue">
                                     {{ $sepaExport->status_label }}
-                                </span>
+                                </x-badge>
                             </dd>
                         </div>
                         <div>
@@ -85,9 +85,9 @@
 
                     <!-- Actions -->
                     <div class="mt-6 flex space-x-3">
-                        <a href="{{ route('sepa-exports.download', $sepaExport) }}" class="inline-flex items-center px-4 py-2 bg-green-600 border border-transparent rounded-md font-semibold text-xs text-white uppercase tracking-widest hover:bg-green-700 transition ease-in-out duration-150">
+                        <x-button variant="success" href="{{ route('sepa-exports.download', $sepaExport) }}">
                             XML herunterladen
-                        </a>
+                        </x-button>
 
                         @can('billing.export')
                             @if (in_array($sepaExport->status, ['created', 'downloaded']))
@@ -95,9 +95,9 @@
                                 @csrf
                                 @method('PATCH')
                                 <input type="hidden" name="status" value="submitted">
-                                <button type="submit" class="inline-flex items-center px-4 py-2 bg-blue-600 border border-transparent rounded-md font-semibold text-xs text-white uppercase tracking-widest hover:bg-blue-700 transition ease-in-out duration-150" onclick="return confirm('Status auf eingereicht setzen?')">
+                                <x-button variant="primary" type="submit" onclick="return confirm('Status auf eingereicht setzen?')">
                                     Als eingereicht markieren
-                                </button>
+                                </x-button>
                             </form>
                             @endif
 
@@ -106,17 +106,17 @@
                                 @csrf
                                 @method('PATCH')
                                 <input type="hidden" name="status" value="processed">
-                                <button type="submit" class="inline-flex items-center px-4 py-2 bg-green-600 border border-transparent rounded-md font-semibold text-xs text-white uppercase tracking-widest hover:bg-green-700 transition ease-in-out duration-150" onclick="return confirm('Alle Transaktionen als erfolgreich verarbeitet markieren?')">
+                                <x-button variant="success" type="submit" onclick="return confirm('Alle Transaktionen als erfolgreich verarbeitet markieren?')">
                                     Als verarbeitet markieren
-                                </button>
+                                </x-button>
                             </form>
                             <form method="POST" action="{{ route('sepa-exports.update-status', $sepaExport) }}">
                                 @csrf
                                 @method('PATCH')
                                 <input type="hidden" name="status" value="rejected">
-                                <button type="submit" class="inline-flex items-center px-4 py-2 bg-red-600 border border-transparent rounded-md font-semibold text-xs text-white uppercase tracking-widest hover:bg-red-700 transition ease-in-out duration-150" onclick="return confirm('Export als abgelehnt markieren?')">
+                                <x-button variant="danger" type="submit" onclick="return confirm('Export als abgelehnt markieren?')">
                                     Als abgelehnt markieren
-                                </button>
+                                </x-button>
                             </form>
                             @endif
                         @endcan
@@ -132,12 +132,12 @@
                     <table class="min-w-full divide-y divide-gray-200 dark:divide-gray-700">
                         <thead class="bg-gray-50 dark:bg-gray-700">
                             <tr>
-                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">Mitglied</th>
-                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">Rechnungsnr.</th>
-                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">Mandatsreferenz</th>
-                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">Sequenztyp</th>
-                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">Status</th>
-                                <th class="px-6 py-3 text-right text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">Betrag</th>
+                                <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">Mitglied</th>
+                                <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">Rechnungsnr.</th>
+                                <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">Mandatsreferenz</th>
+                                <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">Sequenztyp</th>
+                                <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">Status</th>
+                                <th scope="col" class="px-6 py-3 text-right text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">Betrag</th>
                             </tr>
                         </thead>
                         <tbody class="bg-white dark:bg-gray-800 divide-y divide-gray-200 dark:divide-gray-700">
@@ -159,16 +159,16 @@
                                     <td class="px-6 py-4 whitespace-nowrap text-sm">
                                         @switch($transaction->status)
                                             @case('pending')
-                                                <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-yellow-100 dark:bg-yellow-900/50 text-yellow-800 dark:text-yellow-300">Ausstehend</span>
+                                                <x-badge color="yellow">Ausstehend</x-badge>
                                                 @break
                                             @case('success')
-                                                <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-green-100 dark:bg-green-900/50 text-green-800 dark:text-green-300">Erfolgreich</span>
+                                                <x-badge color="green">Erfolgreich</x-badge>
                                                 @break
                                             @case('returned')
-                                                <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-orange-100 text-orange-800">Rückgabe</span>
+                                                <x-badge color="orange">Rückgabe</x-badge>
                                                 @break
                                             @case('rejected')
-                                                <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-red-100 dark:bg-red-900/50 text-red-800 dark:text-red-300">Abgelehnt</span>
+                                                <x-badge color="red">Abgelehnt</x-badge>
                                                 @break
                                         @endswitch
                                     </td>

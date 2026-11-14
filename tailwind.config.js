@@ -9,6 +9,8 @@ export default {
         './vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php',
         './storage/framework/views/*.php',
         './resources/views/**/*.blade.php',
+        // Classes that models and services return as strings (badge colors etc.)
+        './app/**/*.php',
     ],
 
     theme: {

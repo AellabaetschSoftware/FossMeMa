@@ -1,12 +1,12 @@
 <x-app-layout>
     <x-slot name="header">
         <div class="flex flex-wrap items-center justify-between gap-3">
-            <h2 class="font-semibold text-xl text-gray-800 dark:text-gray-200 leading-tight">
+            <h1 class="font-semibold text-xl text-gray-800 dark:text-gray-200 leading-tight">
                 Korrespondenz: {{ $correspondence->subject ?? 'Ohne Betreff' }}
-            </h2>
-            <a href="{{ route('correspondence.index') }}" class="inline-flex items-center px-4 py-2 bg-white dark:bg-gray-800 border border-gray-300 dark:border-gray-600 rounded-md font-semibold text-xs text-gray-700 dark:text-gray-300 uppercase tracking-widest shadow-sm hover:bg-gray-50 dark:hover:bg-gray-700 transition ease-in-out duration-150">
+            </h1>
+            <x-button variant="secondary" href="{{ route('correspondence.index') }}">
                 Zurück
-            </a>
+            </x-button>
         </div>
     </x-slot>
 
@@ -54,9 +54,9 @@
                                                 default => 'gray',
                                             };
                                         @endphp
-                                        <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-{{ $statusColor }}-100 text-{{ $statusColor }}-800">
+                                        <x-badge :color="$statusColor">
                                             {{ $correspondence->status_label }}
-                                        </span>
+                                        </x-badge>
                                     </dd>
                                 </div>
                                 <div>
@@ -98,18 +98,17 @@
                                 <form method="POST" action="{{ route('correspondence.send', $correspondence) }}"
                                     onsubmit="return confirm('{{ $correspondence->type === 'email' ? 'E-Mails jetzt versenden?' : 'Serienbrief-PDF jetzt erstellen?' }}')">
                                     @csrf
-                                    <button type="submit" class="inline-flex items-center px-4 py-2 bg-green-600 border border-transparent rounded-md font-semibold text-xs text-white uppercase tracking-widest hover:bg-green-700 transition ease-in-out duration-150">
+                                    <x-button variant="success" type="submit">
                                         {{ $correspondence->type === 'email' ? 'E-Mails versenden' : 'PDF erstellen' }}
-                                    </button>
+                                    </x-button>
                                 </form>
                                 @endcan
                             @endif
 
                             @if ($correspondence->pdf_file_path)
-                                <a href="{{ route('correspondence.download-pdf', $correspondence) }}"
-                                    class="inline-flex items-center px-4 py-2 bg-indigo-600 border border-transparent rounded-md font-semibold text-xs text-white uppercase tracking-widest hover:bg-indigo-700 transition ease-in-out duration-150">
+                                <x-button variant="primary" href="{{ route('correspondence.download-pdf', $correspondence) }}">
                                     PDF herunterladen
-                                </a>
+                                </x-button>
                             @endif
                         </div>
                     </div>
@@ -138,11 +137,11 @@
                     <table class="min-w-full divide-y divide-gray-200 dark:divide-gray-700">
                         <thead class="bg-gray-50 dark:bg-gray-700">
                             <tr>
-                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">Name</th>
-                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">E-Mail</th>
-                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">Status</th>
-                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">Versendet</th>
-                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">Fehler</th>
+                                <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">Name</th>
+                                <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">E-Mail</th>
+                                <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">Status</th>
+                                <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">Versendet</th>
+                                <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">Fehler</th>
                             </tr>
                         </thead>
                         <tbody class="bg-white dark:bg-gray-800 divide-y divide-gray-200 dark:divide-gray-700">
@@ -167,9 +166,9 @@
                                                 default => 'gray',
                                             };
                                         @endphp
-                                        <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-{{ $recipientColor }}-100 text-{{ $recipientColor }}-800">
+                                        <x-badge :color="$recipientColor">
                                             {{ $recipient->status_label }}
-                                        </span>
+                                        </x-badge>
                                     </td>
                                     <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500 dark:text-gray-400">
                                         {{ $recipient->sent_at?->format('d.m.Y H:i') ?? '-' }}

@@ -1,8 +1,8 @@
 <x-app-layout>
     <x-slot name="header">
-        <h2 class="font-semibold text-xl text-gray-800 dark:text-gray-200 leading-tight">
-            Dashboard
-        </h2>
+        <h1 class="font-semibold text-xl text-gray-800 dark:text-gray-200 leading-tight">
+            Übersicht
+        </h1>
     </x-slot>
 
     <div class="py-12">
@@ -31,11 +31,15 @@
             <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
                 <div class="bg-white dark:bg-gray-800 overflow-hidden shadow-sm sm:rounded-lg p-6">
                     <h3 class="text-lg font-medium text-gray-900 dark:text-gray-100 mb-4">Mitglieder-Entwicklung (12 Monate)</h3>
-                    <canvas id="memberGrowthChart" height="200"></canvas>
+                    <div class="relative h-64">
+                        <canvas id="memberGrowthChart" role="img" aria-label="Verlauf der aktiven Mitglieder in den letzten 12 Monaten" data-points="{{ json_encode($memberGrowth) }}"></canvas>
+                    </div>
                 </div>
                 <div class="bg-white dark:bg-gray-800 overflow-hidden shadow-sm sm:rounded-lg p-6">
                     <h3 class="text-lg font-medium text-gray-900 dark:text-gray-100 mb-4">Mitglieder nach Abteilung</h3>
-                    <canvas id="departmentChart" height="200"></canvas>
+                    <div class="relative h-64">
+                        <canvas id="departmentChart" role="img" aria-label="Anzahl der Mitglieder je Abteilung" data-points="{{ json_encode($departmentDistribution) }}"></canvas>
+                    </div>
                 </div>
             </div>
 
@@ -63,32 +67,26 @@
 
                 <div class="bg-white dark:bg-gray-800 overflow-hidden shadow-sm sm:rounded-lg p-6">
                     <h3 class="text-lg font-medium text-gray-900 dark:text-gray-100 mb-4">Schnellzugriff</h3>
-                    <div class="grid grid-cols-2 gap-3">
-                        @can('members.create')
-                        <a href="{{ route('members.create') }}" class="block p-3 bg-indigo-50 dark:bg-indigo-900/50 rounded-lg hover:bg-indigo-100 dark:hover:bg-indigo-900 transition text-sm text-indigo-700 dark:text-indigo-300 font-medium">
-                            + Neues Mitglied
-                        </a>
-                        @endcan
-                        @can('billing.run')
-                        <a href="{{ route('billing-runs.create') }}" class="block p-3 bg-rose-50 dark:bg-rose-900/50 rounded-lg hover:bg-rose-100 dark:hover:bg-rose-900 transition text-sm text-rose-700 dark:text-rose-300 font-medium">
-                            + Neuer Abrechnungslauf
-                        </a>
-                        @endcan
-                        @can('members.view')
-                        <a href="{{ route('members.index') }}" class="block p-3 bg-orange-50 dark:bg-orange-900/50 rounded-lg hover:bg-orange-100 dark:hover:bg-orange-900 transition text-sm text-orange-700 dark:text-orange-300 font-medium">
-                            Mitglieder anzeigen
-                        </a>
-                        @endcan
-                        @can('billing.view')
-                        <a href="{{ route('billing-runs.index') }}" class="block p-3 bg-green-50 dark:bg-green-900/50 rounded-lg hover:bg-green-100 dark:hover:bg-green-900 transition text-sm text-green-700 dark:text-green-300 font-medium">
-                            Abrechnungen anzeigen
-                        </a>
-                        @endcan
-                        @can('one_time_fees.view')
-                        <a href="{{ route('one-time-fees.index') }}" class="block p-3 bg-amber-50 dark:bg-amber-900/50 rounded-lg hover:bg-amber-100 dark:hover:bg-amber-900 transition text-sm text-amber-700 dark:text-amber-300 font-medium">
-                            Einmalige Gebühren
-                        </a>
-                        @endcan
+                    <div class="space-y-4">
+                        <div class="flex flex-wrap gap-3">
+                            @can('members.create')
+                            <x-button variant="primary" href="{{ route('members.create') }}">Mitglied anlegen</x-button>
+                            @endcan
+                            @can('billing.run')
+                            <x-button variant="primary" href="{{ route('billing-runs.create') }}">Abrechnungslauf starten</x-button>
+                            @endcan
+                        </div>
+                        <div class="flex flex-wrap gap-3">
+                            @can('members.view')
+                            <x-button variant="secondary" href="{{ route('members.index') }}">Mitglieder</x-button>
+                            @endcan
+                            @can('billing.view')
+                            <x-button variant="secondary" href="{{ route('billing-runs.index') }}">Abrechnungsläufe</x-button>
+                            @endcan
+                            @can('one_time_fees.view')
+                            <x-button variant="secondary" href="{{ route('one-time-fees.index') }}">Einmalige Gebühren</x-button>
+                            @endcan
+                        </div>
                     </div>
                 </div>
             </div>
@@ -104,14 +102,12 @@
                     <div class="space-y-3">
                         @foreach($recentActivity as $activity)
                             <div class="flex items-start space-x-3 text-sm">
-                                <span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium {{ $activity->action_color }} whitespace-nowrap">
+                                <x-badge :color="$activity->action_color">
                                     {{ $activity->action_label }}
-                                </span>
+                                </x-badge>
                                 <div class="flex-1 text-gray-600 dark:text-gray-400">
-                                    <span class="font-medium text-gray-900 dark:text-gray-100">{{ $activity->user?->name ?? 'System' }}</span>
-                                    hat
-                                    <span class="font-medium">{{ $activity->auditable_type_label }} #{{ $activity->auditable_id }}</span>
-                                    {{ $activity->action === 'created' ? 'erstellt' : ($activity->action === 'updated' ? 'bearbeitet' : ($activity->action === 'deleted' ? 'gelöscht' : $activity->action_label)) }}
+                                    <span class="font-medium text-gray-900 dark:text-gray-100">{{ $activity->actor_label }}</span>
+                                    {{ $activity->summary }}
                                 </div>
                                 <span class="text-xs text-gray-400 dark:text-gray-500 dark:text-gray-400 whitespace-nowrap">{{ $activity->created_at->diffForHumans() }}</span>
                             </div>
@@ -126,61 +122,6 @@
     </div>
 
     @push('scripts')
-    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
-    <script>
-        document.addEventListener('DOMContentLoaded', function() {
-            const memberData = @json($memberGrowth);
-            new Chart(document.getElementById('memberGrowthChart'), {
-                type: 'line',
-                data: {
-                    labels: memberData.map(d => d.label),
-                    datasets: [{
-                        label: 'Aktive Mitglieder',
-                        data: memberData.map(d => d.count),
-                        borderColor: 'rgb(79, 70, 229)',
-                        backgroundColor: 'rgba(79, 70, 229, 0.1)',
-                        fill: true,
-                        tension: 0.3,
-                    }]
-                },
-                options: {
-                    responsive: true,
-                    plugins: { legend: { display: false } },
-                    scales: {
-                        y: { beginAtZero: true, ticks: { precision: 0 } },
-                        x: { ticks: { maxRotation: 45 } }
-                    }
-                }
-            });
-
-            const deptData = @json($departmentDistribution);
-            const colors = [
-                'rgb(79, 70, 229)', 'rgb(16, 185, 129)', 'rgb(245, 158, 11)',
-                'rgb(239, 68, 68)', 'rgb(14, 165, 233)', 'rgb(168, 85, 247)',
-                'rgb(236, 72, 153)', 'rgb(20, 184, 166)', 'rgb(251, 146, 60)',
-                'rgb(139, 92, 246)'
-            ];
-            new Chart(document.getElementById('departmentChart'), {
-                type: 'bar',
-                data: {
-                    labels: deptData.map(d => d.name),
-                    datasets: [{
-                        label: 'Mitglieder',
-                        data: deptData.map(d => d.count),
-                        backgroundColor: deptData.map((_, i) => colors[i % colors.length] + '80'),
-                        borderColor: deptData.map((_, i) => colors[i % colors.length]),
-                        borderWidth: 1,
-                    }]
-                },
-                options: {
-                    responsive: true,
-                    plugins: { legend: { display: false } },
-                    scales: {
-                        y: { beginAtZero: true, ticks: { precision: 0 } }
-                    }
-                }
-            });
-        });
-    </script>
+        @vite('resources/js/dashboard.js')
     @endpush
 </x-app-layout>
