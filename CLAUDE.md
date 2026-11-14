@@ -20,6 +20,8 @@ php artisan test --filter=Name     # single test
 
 `.agents/skills/*/SKILL.md` contain manual testing notes (dev setup, app testing, SEPA billing testing).
 
+Feature tests build their data with the `Tests\Concerns\CreatesBillingData` trait (club with valid SEPA data, members, fee structures, billing runs, payment details with valid test IBANs). Seed roles and settings with `seedBaseData()` when a test needs permissions.
+
 ## Architecture
 
 - **Permissions are enforced at the route level** in `routes/web.php` via `permission:xxx` middleware groups (Laravel 11 has no `$this->middleware()` in controllers). Roles: admin, vorstand, abteilungsleiter, readonly (readonly has no permissions). Seeded by `RolesAndPermissionsSeeder`.
