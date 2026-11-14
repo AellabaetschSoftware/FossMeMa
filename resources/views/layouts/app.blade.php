@@ -5,11 +5,14 @@
         <meta name="viewport" content="width=device-width, initial-scale=1">
         <meta name="csrf-token" content="{{ csrf_token() }}">
 
-        <title>{{ config('app.name', 'Laravel') }}</title>
+        @php
+            // Tab title = page heading (the h1 of the header slot) plus the app name
+            $pageTitle = isset($header) && preg_match('/<h1[^>]*>(.*?)<\/h1>/s', (string) $header, $heading)
+                ? trim(preg_replace('/\s+/', ' ', strip_tags($heading[1])))
+                : null;
+        @endphp
+        <title>{{ $pageTitle ? $pageTitle.' – ' : '' }}{{ config('app.name') }}</title>
 
-        <!-- Fonts -->
-        <link rel="preconnect" href="https://fonts.bunny.net">
-        <link href="https://fonts.bunny.net/css?family=figtree:400,500,600&display=swap" rel="stylesheet" />
 
         <!-- Scripts -->
         @vite(['resources/css/app.css', 'resources/js/app.js'])

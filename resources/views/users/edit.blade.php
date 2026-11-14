@@ -1,8 +1,8 @@
 <x-app-layout>
     <x-slot name="header">
-        <h2 class="font-semibold text-xl text-gray-800 dark:text-gray-200 leading-tight">
+        <h1 class="font-semibold text-xl text-gray-800 dark:text-gray-200 leading-tight">
             Benutzer bearbeiten: {{ $user->name }}
-        </h2>
+        </h1>
     </x-slot>
 
     <div class="py-12">
@@ -62,12 +62,12 @@
                         </div>
 
                         <div class="flex justify-end space-x-3">
-                            <a href="{{ route('users.index') }}" class="inline-flex items-center px-4 py-2 bg-white dark:bg-gray-800 border border-gray-300 dark:border-gray-600 rounded-md font-semibold text-xs text-gray-700 dark:text-gray-300 uppercase tracking-widest shadow-sm hover:bg-gray-50 dark:hover:bg-gray-700 transition ease-in-out duration-150">
+                            <x-button variant="secondary" href="{{ route('users.index') }}">
                                 Abbrechen
-                            </a>
-                            <button type="submit" class="inline-flex items-center px-4 py-2 bg-indigo-600 border border-transparent rounded-md font-semibold text-xs text-white uppercase tracking-widest hover:bg-indigo-700 transition ease-in-out duration-150">
+                            </x-button>
+                            <x-button variant="primary" type="submit">
                                 Speichern
-                            </button>
+                            </x-button>
                         </div>
                     </form>
                 </div>

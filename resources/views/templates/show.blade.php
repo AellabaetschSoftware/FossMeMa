@@ -1,18 +1,18 @@
 <x-app-layout>
     <x-slot name="header">
         <div class="flex flex-wrap items-center justify-between gap-3">
-            <h2 class="font-semibold text-xl text-gray-800 dark:text-gray-200 leading-tight">
+            <h1 class="font-semibold text-xl text-gray-800 dark:text-gray-200 leading-tight">
                 Vorlage: {{ $template->name }}
-            </h2>
+            </h1>
             <div class="flex flex-wrap gap-2">
                 @can('templates.edit')
-                <a href="{{ route('templates.edit', $template) }}" class="inline-flex items-center px-4 py-2 bg-indigo-600 border border-transparent rounded-md font-semibold text-xs text-white uppercase tracking-widest hover:bg-indigo-700 transition ease-in-out duration-150">
+                <x-button variant="primary" href="{{ route('templates.edit', $template) }}">
                     Bearbeiten
-                </a>
+                </x-button>
                 @endcan
-                <a href="{{ route('templates.index') }}" class="inline-flex items-center px-4 py-2 bg-white dark:bg-gray-800 border border-gray-300 dark:border-gray-600 rounded-md font-semibold text-xs text-gray-700 dark:text-gray-300 uppercase tracking-widest shadow-sm hover:bg-gray-50 dark:hover:bg-gray-700 transition ease-in-out duration-150">
+                <x-button variant="secondary" href="{{ route('templates.index') }}">
                     Zurück
-                </a>
+                </x-button>
             </div>
         </div>
     </x-slot>
@@ -44,12 +44,12 @@
                             <dt class="text-sm font-medium text-gray-500 dark:text-gray-400">Status</dt>
                             <dd class="mt-1">
                                 @if ($template->is_active)
-                                    <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-green-100 dark:bg-green-900/50 text-green-800 dark:text-green-300">Aktiv</span>
+                                    <x-badge color="green">Aktiv</x-badge>
                                 @else
-                                    <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-gray-100 dark:bg-gray-700 text-gray-800 dark:text-gray-300">Inaktiv</span>
+                                    <x-badge color="gray">Inaktiv</x-badge>
                                 @endif
                                 @if ($template->is_default)
-                                    <span class="ml-1 inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-indigo-100 text-indigo-800">Standardvorlage</span>
+                                    <x-badge color="indigo" class="ml-1">Standardvorlage</x-badge>
                                 @endif
                             </dd>
                         </div>

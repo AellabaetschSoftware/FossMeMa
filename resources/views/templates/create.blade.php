@@ -1,8 +1,8 @@
 <x-app-layout>
     <x-slot name="header">
-        <h2 class="font-semibold text-xl text-gray-800 dark:text-gray-200 leading-tight">
+        <h1 class="font-semibold text-xl text-gray-800 dark:text-gray-200 leading-tight">
             Neue Vorlage erstellen
-        </h2>
+        </h1>
     </x-slot>
 
     <div class="py-12">
@@ -109,14 +109,14 @@
 
                         <!-- Toolbar -->
                         <div id="toolbar" class="border border-b-0 border-gray-300 dark:border-gray-600 rounded-t-md bg-gray-50 dark:bg-gray-700 p-2 flex flex-wrap gap-1">
-                            <button type="button" onclick="formatDoc('bold')" class="px-2 py-1 text-sm font-bold border border-gray-300 dark:border-gray-600 rounded hover:bg-gray-200" title="Fett">B</button>
-                            <button type="button" onclick="formatDoc('italic')" class="px-2 py-1 text-sm italic border border-gray-300 dark:border-gray-600 rounded hover:bg-gray-200" title="Kursiv">I</button>
-                            <button type="button" onclick="formatDoc('underline')" class="px-2 py-1 text-sm underline border border-gray-300 dark:border-gray-600 rounded hover:bg-gray-200" title="Unterstrichen">U</button>
+                            <x-button variant="secondary" size="sm" class="font-bold" type="button" onclick="formatDoc('bold')" title="Fett">B</x-button>
+                            <x-button variant="secondary" size="sm" class="italic" type="button" onclick="formatDoc('italic')" title="Kursiv">I</x-button>
+                            <x-button variant="secondary" size="sm" class="underline" type="button" onclick="formatDoc('underline')" title="Unterstrichen">U</x-button>
                             <span class="border-l border-gray-300 dark:border-gray-600 mx-1"></span>
-                            <button type="button" onclick="formatDoc('insertUnorderedList')" class="px-2 py-1 text-sm border border-gray-300 dark:border-gray-600 rounded hover:bg-gray-200" title="Aufzählung">&#8226; Liste</button>
-                            <button type="button" onclick="formatDoc('insertOrderedList')" class="px-2 py-1 text-sm border border-gray-300 dark:border-gray-600 rounded hover:bg-gray-200" title="Nummerierung">1. Liste</button>
+                            <x-button variant="secondary" size="sm" type="button" onclick="formatDoc('insertUnorderedList')" title="Aufzählung">&#8226; Liste</x-button>
+                            <x-button variant="secondary" size="sm" type="button" onclick="formatDoc('insertOrderedList')" title="Nummerierung">1. Liste</x-button>
                             <span class="border-l border-gray-300 dark:border-gray-600 mx-1"></span>
-                            <select onchange="formatBlock(this.value); this.value='';" class="px-2 py-1 text-sm border border-gray-300 dark:border-gray-600 rounded">
+                            <select onchange="formatBlock(this.value); this.value='';" aria-label="Überschrift einfügen" class="rounded-md border border-gray-300 bg-white px-2 py-1 text-sm text-gray-700 shadow-sm dark:border-gray-600 dark:bg-gray-800 dark:text-gray-200">
                                 <option value="">Überschrift</option>
                                 <option value="h1">H1</option>
                                 <option value="h2">H2</option>
@@ -124,9 +124,9 @@
                                 <option value="p">Normal</option>
                             </select>
                             <span class="border-l border-gray-300 dark:border-gray-600 mx-1"></span>
-                            <button type="button" onclick="formatDoc('justifyLeft')" class="px-2 py-1 text-sm border border-gray-300 dark:border-gray-600 rounded hover:bg-gray-200" title="Linksbündig">&#8676;</button>
-                            <button type="button" onclick="formatDoc('justifyCenter')" class="px-2 py-1 text-sm border border-gray-300 dark:border-gray-600 rounded hover:bg-gray-200" title="Zentriert">&#8596;</button>
-                            <button type="button" onclick="formatDoc('justifyRight')" class="px-2 py-1 text-sm border border-gray-300 dark:border-gray-600 rounded hover:bg-gray-200" title="Rechtsbündig">&#8677;</button>
+                            <x-button variant="secondary" size="sm" type="button" onclick="formatDoc('justifyLeft')" title="Linksbündig">&#8676;</x-button>
+                            <x-button variant="secondary" size="sm" type="button" onclick="formatDoc('justifyCenter')" title="Zentriert">&#8596;</x-button>
+                            <x-button variant="secondary" size="sm" type="button" onclick="formatDoc('justifyRight')" title="Rechtsbündig">&#8677;</x-button>
                         </div>
 
                         <!-- Contenteditable editor -->
@@ -140,12 +140,12 @@
                 </div>
 
                 <div class="mt-6 flex justify-end space-x-3">
-                    <a href="{{ route('templates.index') }}" class="inline-flex items-center px-4 py-2 bg-white dark:bg-gray-800 border border-gray-300 dark:border-gray-600 rounded-md font-semibold text-xs text-gray-700 dark:text-gray-300 uppercase tracking-widest shadow-sm hover:bg-gray-50 dark:hover:bg-gray-700 transition ease-in-out duration-150">
+                    <x-button variant="secondary" href="{{ route('templates.index') }}">
                         Abbrechen
-                    </a>
-                    <button type="submit" class="inline-flex items-center px-4 py-2 bg-indigo-600 border border-transparent rounded-md font-semibold text-xs text-white uppercase tracking-widest hover:bg-indigo-700 transition ease-in-out duration-150">
+                    </x-button>
+                    <x-button variant="primary" type="submit">
                         Speichern
-                    </button>
+                    </x-button>
                 </div>
             </form>
         </div>

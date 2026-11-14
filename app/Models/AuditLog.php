@@ -144,20 +144,45 @@ class AuditLog extends Model
     }
 
     /**
-     * CSS class for the action.
+     * Badge color name for the action (see x-badge).
      */
     public function getActionColorAttribute(): string
     {
         return match ($this->action) {
-            'created' => 'text-green-700 bg-green-100',
-            'updated' => 'text-blue-700 bg-blue-100',
-            'deleted' => 'text-red-700 bg-red-100',
-            'exported' => 'text-purple-700 bg-purple-100',
-            'login' => 'text-gray-700 bg-gray-100',
-            'logout' => 'text-gray-700 bg-gray-100',
-            'login_failed' => 'text-orange-700 bg-orange-100',
-            'pruned' => 'text-gray-700 bg-gray-100',
-            default => 'text-gray-700 bg-gray-100',
+            'created' => 'green',
+            'updated' => 'blue',
+            'deleted' => 'red',
+            'exported' => 'purple',
+            'login_failed' => 'orange',
+            default => 'gray',
+        };
+    }
+
+    /**
+     * Who did it: the user, "Nicht angemeldet" for failed logins, otherwise the system.
+     */
+    public function getActorLabelAttribute(): string
+    {
+        return $this->user?->name ?? ($this->action === 'login_failed' ? 'Nicht angemeldet' : 'System');
+    }
+
+    /**
+     * What happened, as the rest of a sentence after the actor ("hat Mitglied #8 erstellt").
+     */
+    public function getSummaryAttribute(): string
+    {
+        $object = $this->auditable_type_label.($this->auditable_id ? ' #'.$this->auditable_id : '');
+
+        return match ($this->action) {
+            'created' => "hat {$object} erstellt",
+            'updated' => "hat {$object} bearbeitet",
+            'deleted' => "hat {$object} gelöscht",
+            'exported' => "hat Daten exportiert ({$this->auditable_type_label})",
+            'login' => 'hat sich angemeldet',
+            'logout' => 'hat sich abgemeldet',
+            'login_failed' => 'Anmeldeversuch fehlgeschlagen'.(isset($this->new_values['email']) ? " ({$this->new_values['email']})" : ''),
+            'pruned' => 'Protokoll bereinigt ('.($this->new_values['deleted'] ?? 0).' Einträge)',
+            default => "{$this->action_label}: {$object}",
         };
     }
 }

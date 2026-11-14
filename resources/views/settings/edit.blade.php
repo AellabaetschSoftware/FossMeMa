@@ -1,8 +1,8 @@
 <x-app-layout>
     <x-slot name="header">
-        <h2 class="font-semibold text-xl text-gray-800 dark:text-gray-200 leading-tight">
+        <h1 class="font-semibold text-xl text-gray-800 dark:text-gray-200 leading-tight">
             Einstellungen
-        </h2>
+        </h1>
     </x-slot>
 
     @php
@@ -70,9 +70,9 @@
 
                 @can('settings.edit')
                     <div class="flex justify-end">
-                        <button type="submit" class="inline-flex items-center px-4 py-2 bg-indigo-600 border border-transparent rounded-md font-semibold text-xs text-white uppercase tracking-widest hover:bg-indigo-700 transition ease-in-out duration-150">
+                        <x-button variant="primary" type="submit">
                             Speichern
-                        </button>
+                        </x-button>
                     </div>
                 @endcan
             </form>
