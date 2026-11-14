@@ -1014,14 +1014,52 @@ Document    → * (polymorph)                 morph     documentable_type + docu
 
 ---
 
-## 4. Nächste Schritte
+## 4. Stand und offene Punkte
 
-Mit dem ER-Diagramm als Grundlage können wir jetzt folgende nächste Schritte angehen:
+Stand: 14.11.2026. Die Schritte aus dem ursprünglichen Plan (Projektstruktur, Migrations, Models, Seeder, Phase 1) sind erledigt. Umgesetzt sind alle Tabellen aus Abschnitt 3, Abrechnungsläufe, SEPA-Export, Korrespondenz mit Serienbrief-PDF, Systemeinstellungen, Audit-Log mit Aufbewahrungsfrist, Mitglieder-Export, Rechteverwaltung und die Oberfläche in Deutsch.
+
+### 4.1 Abweichungen vom Konzept
+
+Die Tabellen in Abschnitt 1 und 2 beschreiben den ursprünglichen Plan und wurden nicht angepasst. Im Code gilt:
 
 ```
-1 → Laravel-Projektstruktur aufsetzen (Verzeichnisstruktur, composer.json)
-2 → Migrations erstellen (basierend auf dem ER-Diagramm)
-3 → Models mit Relationships definieren
-4 → Seeder für Rollen, Berechtigungen & Testdaten
-5 → Phase 1 implementieren (Auth, Layout, Benutzer-CRUD)
+KONZEPT                         UMSETZUNG
+Livewire 3 + Alpine.js          Blade + Alpine.js (Livewire wird nicht verwendet)
+Tiptap (WYSIWYG)                eigener contenteditable-Editor, Inhalt wird mit
+                                HtmlSanitizer bereinigt
+Laravel 11 (PHP 8.2+)           Laravel 12, PHP 8.4 oder neuer
+PhpSpreadsheet                  openspout ^5 (PhpSpreadsheet braucht ext-gd)
+Laravel Dusk                    nicht installiert, nur PHPUnit
+settings.group                  Spalte heißt setting_group
+Chart.js und Schrift            lokal über Vite eingebunden (keine Anfragen an
+                                Drittserver)
+Benutzer-Registrierung          keine Selbstregistrierung; Benutzer legt ein
+                                Admin an (Recht users.create)
+```
+
+### 4.2 Offene Punkte
+
+```
+1 → Doppelte Abrechnung verhindern
+    Ein Abrechnungslauf prüft nicht, ob für denselben Zeitraum und Zyklus schon
+    ein Lauf ausgeführt wurde. Wer denselben Zeitraum zweimal ausführt, rechnet
+    alle Mitglieder doppelt ab. (Ein zweiter SEPA-Export desselben Laufs ist
+    bereits gesperrt.)
+
+2 → Dubletten bei Mitgliedern erkennen
+    Die Mitglied-Anlage warnt nicht, wenn eine Person mit gleichem Namen und
+    Geburtsdatum schon existiert.
+
+3 → Beschriftungen im Mitgliedsformular verbinden
+    In den wiederholten Abteilungszeilen (Alpine x-for) sind die Beschriftungen
+    nicht mit ihren Feldern verbunden. Dafür braucht jede Zeile eigene IDs.
+
+4 → Menüs mit einem Screenreader prüfen
+    Tastaturbedienung und Markierungen sind im Code vorhanden, aber nicht mit
+    einem Screenreader getestet.
+
+5 → Alte Schreibweise in vorhandenen Daten
+    Demo-Mitglieder und ältere Einträge in Entwicklungsdatenbanken tragen noch
+    die Schreibweise mit ae/oe/ue (z.B. "Mueller"). Ein erneutes Seeden behebt
+    das; produktive Daten sind nicht betroffen, sofern sie korrekt erfasst wurden.
 ```
