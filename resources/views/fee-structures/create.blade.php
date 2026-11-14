@@ -27,7 +27,7 @@
                         </div>
 
                         <div class="mb-4 border-t pt-4">
-                            <h3 class="text-sm font-semibold text-gray-700 dark:text-gray-300 mb-3">Beitraege (in EUR)</h3>
+                            <h3 class="text-sm font-semibold text-gray-700 dark:text-gray-300 mb-3">Beiträge (in EUR)</h3>
                             <div class="grid grid-cols-2 gap-4">
                                 <div>
                                     <label for="amount_monthly" class="block text-sm font-medium text-gray-700 dark:text-gray-300">Monatlich *</label>
@@ -42,13 +42,13 @@
                                     @error('amount_quarterly') <p class="mt-1 text-sm text-red-600">{{ $message }}</p> @enderror
                                 </div>
                                 <div>
-                                    <label for="amount_halfyearly" class="block text-sm font-medium text-gray-700 dark:text-gray-300">Halbjaehrlich *</label>
+                                    <label for="amount_halfyearly" class="block text-sm font-medium text-gray-700 dark:text-gray-300">Halbjährlich *</label>
                                     <input type="number" name="amount_halfyearly" id="amount_halfyearly" value="{{ old('amount_halfyearly', '0.00') }}" step="0.01" min="0" required
                                         class="mt-1 block w-full rounded-md border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-gray-300 shadow-sm focus:border-indigo-500 dark:focus:border-indigo-400 focus:ring-indigo-500 dark:focus:ring-indigo-400 sm:text-sm">
                                     @error('amount_halfyearly') <p class="mt-1 text-sm text-red-600">{{ $message }}</p> @enderror
                                 </div>
                                 <div>
-                                    <label for="amount_yearly" class="block text-sm font-medium text-gray-700 dark:text-gray-300">Jaehrlich *</label>
+                                    <label for="amount_yearly" class="block text-sm font-medium text-gray-700 dark:text-gray-300">Jährlich *</label>
                                     <input type="number" name="amount_yearly" id="amount_yearly" value="{{ old('amount_yearly', '0.00') }}" step="0.01" min="0" required
                                         class="mt-1 block w-full rounded-md border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-gray-300 shadow-sm focus:border-indigo-500 dark:focus:border-indigo-400 focus:ring-indigo-500 dark:focus:ring-indigo-400 sm:text-sm">
                                     @error('amount_yearly') <p class="mt-1 text-sm text-red-600">{{ $message }}</p> @enderror
@@ -57,16 +57,16 @@
                         </div>
 
                         <div class="mb-4 border-t pt-4">
-                            <h3 class="text-sm font-semibold text-gray-700 dark:text-gray-300 mb-3">Gueltigkeit</h3>
+                            <h3 class="text-sm font-semibold text-gray-700 dark:text-gray-300 mb-3">Gültigkeit</h3>
                             <div class="grid grid-cols-2 gap-4">
                                 <div>
-                                    <label for="valid_from" class="block text-sm font-medium text-gray-700 dark:text-gray-300">Gueltig ab *</label>
+                                    <label for="valid_from" class="block text-sm font-medium text-gray-700 dark:text-gray-300">Gültig ab *</label>
                                     <input type="date" name="valid_from" id="valid_from" value="{{ old('valid_from', date('Y-m-d')) }}" required
                                         class="mt-1 block w-full rounded-md border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-gray-300 shadow-sm focus:border-indigo-500 dark:focus:border-indigo-400 focus:ring-indigo-500 dark:focus:ring-indigo-400 sm:text-sm">
                                     @error('valid_from') <p class="mt-1 text-sm text-red-600">{{ $message }}</p> @enderror
                                 </div>
                                 <div>
-                                    <label for="valid_to" class="block text-sm font-medium text-gray-700 dark:text-gray-300">Gueltig bis (leer = unbefristet)</label>
+                                    <label for="valid_to" class="block text-sm font-medium text-gray-700 dark:text-gray-300">Gültig bis (leer = unbefristet)</label>
                                     <input type="date" name="valid_to" id="valid_to" value="{{ old('valid_to') }}"
                                         class="mt-1 block w-full rounded-md border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-gray-300 shadow-sm focus:border-indigo-500 dark:focus:border-indigo-400 focus:ring-indigo-500 dark:focus:ring-indigo-400 sm:text-sm">
                                     @error('valid_to') <p class="mt-1 text-sm text-red-600">{{ $message }}</p> @enderror

@@ -32,11 +32,11 @@
                                 <label for="billing_cycle" class="block text-sm font-medium text-gray-700 dark:text-gray-300">Abrechnungszyklus *</label>
                                 <select name="billing_cycle" id="billing_cycle" required
                                     class="mt-1 block w-full rounded-md border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-gray-300 shadow-sm focus:border-indigo-500 dark:focus:border-indigo-400 focus:ring-indigo-500 dark:focus:ring-indigo-400 sm:text-sm">
-                                    <option value="">-- Zyklus waehlen --</option>
+                                    <option value="">-- Zyklus wählen --</option>
                                     <option value="monthly" {{ old('billing_cycle') === 'monthly' ? 'selected' : '' }}>Monatlich</option>
                                     <option value="quarterly" {{ old('billing_cycle') === 'quarterly' ? 'selected' : '' }}>Quartalsweise</option>
-                                    <option value="halfyearly" {{ old('billing_cycle') === 'halfyearly' ? 'selected' : '' }}>Halbjaehrlich</option>
-                                    <option value="yearly" {{ old('billing_cycle') === 'yearly' ? 'selected' : '' }}>Jaehrlich</option>
+                                    <option value="halfyearly" {{ old('billing_cycle') === 'halfyearly' ? 'selected' : '' }}>Halbjährlich</option>
+                                    <option value="yearly" {{ old('billing_cycle') === 'yearly' ? 'selected' : '' }}>Jährlich</option>
                                 </select>
                                 @error('billing_cycle') <p class="mt-1 text-sm text-red-600">{{ $message }}</p> @enderror
                             </div>
@@ -57,7 +57,7 @@
                                 </div>
 
                                 <div>
-                                    <label for="due_date" class="block text-sm font-medium text-gray-700 dark:text-gray-300">Faelligkeitsdatum *</label>
+                                    <label for="due_date" class="block text-sm font-medium text-gray-700 dark:text-gray-300">Fälligkeitsdatum *</label>
                                     <input type="date" name="due_date" id="due_date" value="{{ old('due_date', date('Y-m-d', strtotime('+' . $defaultDueDays . ' days'))) }}" required
                                         class="mt-1 block w-full rounded-md border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-gray-300 shadow-sm focus:border-indigo-500 dark:focus:border-indigo-400 focus:ring-indigo-500 dark:focus:ring-indigo-400 sm:text-sm">
                                     @error('due_date') <p class="mt-1 text-sm text-red-600">{{ $message }}</p> @enderror
@@ -70,7 +70,7 @@
                                     {{ old('include_one_time_fees', true) ? 'checked' : '' }}
                                     class="rounded border-gray-300 dark:border-gray-600 text-indigo-600 shadow-sm focus:ring-indigo-500">
                                 <label for="include_one_time_fees" class="ml-2 block text-sm text-gray-700 dark:text-gray-300">
-                                    Offene einmalige Gebuehren mit abrechnen
+                                    Offene einmalige Gebühren mit abrechnen
                                 </label>
                             </div>
 

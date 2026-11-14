@@ -65,7 +65,7 @@ class OneTimeFeeController extends Controller
         OneTimeFee::create($validated);
 
         return redirect()->route('one-time-fees.index')
-            ->with('success', 'Einmalige Gebuehr wurde erstellt.');
+            ->with('success', 'Einmalige Gebühr wurde erstellt.');
     }
 
     public function edit(OneTimeFee $oneTimeFee): View
@@ -79,7 +79,7 @@ class OneTimeFeeController extends Controller
     {
         if ($oneTimeFee->status !== 'pending') {
             return redirect()->route('one-time-fees.index')
-                ->with('error', 'Nur offene Gebuehren koennen bearbeitet werden.');
+                ->with('error', 'Nur offene Gebühren können bearbeitet werden.');
         }
 
         $validated = $request->validate([
@@ -94,19 +94,19 @@ class OneTimeFeeController extends Controller
         $oneTimeFee->update($validated);
 
         return redirect()->route('one-time-fees.index')
-            ->with('success', 'Einmalige Gebuehr wurde aktualisiert.');
+            ->with('success', 'Einmalige Gebühr wurde aktualisiert.');
     }
 
     public function destroy(OneTimeFee $oneTimeFee): RedirectResponse
     {
         if ($oneTimeFee->status !== 'pending') {
             return redirect()->route('one-time-fees.index')
-                ->with('error', 'Nur offene Gebuehren koennen geloescht werden.');
+                ->with('error', 'Nur offene Gebühren können gelöscht werden.');
         }
 
         $oneTimeFee->delete();
 
         return redirect()->route('one-time-fees.index')
-            ->with('success', 'Einmalige Gebuehr wurde geloescht.');
+            ->with('success', 'Einmalige Gebühr wurde gelöscht.');
     }
 }

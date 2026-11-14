@@ -5,7 +5,7 @@
                 Abrechnungslauf: {{ $billingRun->name }}
             </h2>
             <a href="{{ route('billing-runs.index') }}" class="inline-flex items-center px-4 py-2 bg-white dark:bg-gray-800 border border-gray-300 dark:border-gray-600 rounded-md font-semibold text-xs text-gray-700 dark:text-gray-300 uppercase tracking-widest shadow-sm hover:bg-gray-50 dark:hover:bg-gray-700 transition ease-in-out duration-150">
-                Zurueck
+                Zurück
             </a>
         </div>
     </x-slot>
@@ -33,9 +33,9 @@
                             </svg>
                         </div>
                         <div class="ml-3">
-                            <h3 class="text-sm font-medium">SEPA-Abrechnung nicht moeglich</h3>
+                            <h3 class="text-sm font-medium">SEPA-Abrechnung nicht möglich</h3>
                             <p class="mt-1 text-sm">
-                                Folgende Pflichtdaten fuer die SEPA-Abrechnung fehlen in den
+                                Folgende Pflichtdaten für die SEPA-Abrechnung fehlen in den
                                 <a href="{{ route('club.edit') }}" class="font-medium underline hover:text-amber-900">Vereinsdaten</a>:
                                 <strong>{{ implode(', ', $missingSepaData) }}</strong>
                             </p>
@@ -50,7 +50,7 @@
                     <h3 class="text-lg font-medium text-gray-900 dark:text-gray-100 mb-4">Workflow</h3>
                     <div class="flex items-center space-x-4">
                         @php
-                            $steps = ['draft' => 'Entwurf', 'preview' => 'Vorschau', 'confirmed' => 'Bestaetigt', 'executed' => 'Ausgefuehrt'];
+                            $steps = ['draft' => 'Entwurf', 'preview' => 'Vorschau', 'confirmed' => 'Bestätigt', 'executed' => 'Ausgeführt'];
                             $stepKeys = array_keys($steps);
                             $currentIndex = array_search($billingRun->status, $stepKeys);
                             if ($currentIndex === false) $currentIndex = -1;
@@ -98,10 +98,10 @@
 
                         @if ($billingRun->status === 'preview')
                             @can('billing.confirm')
-                            <form method="POST" action="{{ route('billing-runs.confirm', $billingRun) }}" onsubmit="return confirm('Abrechnungslauf wirklich bestaetigen?')">
+                            <form method="POST" action="{{ route('billing-runs.confirm', $billingRun) }}" onsubmit="return confirm('Abrechnungslauf wirklich bestätigen?')">
                                 @csrf
                                 <button type="submit" class="inline-flex items-center px-4 py-2 bg-blue-600 border border-transparent rounded-md font-semibold text-xs text-white uppercase tracking-widest hover:bg-blue-700 transition ease-in-out duration-150">
-                                    Bestaetigen
+                                    Bestätigen
                                 </button>
                             </form>
                             @endcan
@@ -109,10 +109,10 @@
 
                         @if ($billingRun->status === 'confirmed')
                             @can('billing.run')
-                            <form method="POST" action="{{ route('billing-runs.execute', $billingRun) }}" onsubmit="return confirm('Abrechnungslauf ausfuehren? Rechnungen werden erstellt und koennen nicht rueckgaengig gemacht werden.')">
+                            <form method="POST" action="{{ route('billing-runs.execute', $billingRun) }}" onsubmit="return confirm('Abrechnungslauf ausführen? Rechnungen werden erstellt und können nicht rückgängig gemacht werden.')">
                                 @csrf
                                 <button type="submit" class="inline-flex items-center px-4 py-2 bg-green-600 border border-transparent rounded-md font-semibold text-xs text-white uppercase tracking-widest hover:bg-green-700 transition ease-in-out duration-150">
-                                    Ausfuehren
+                                    Ausführen
                                 </button>
                             </form>
                             @endcan
@@ -153,7 +153,7 @@
                             <dd class="mt-1 text-sm text-gray-900 dark:text-gray-100">{{ $billingRun->billing_cycle_label }}</dd>
                         </div>
                         <div>
-                            <dt class="text-sm font-medium text-gray-500 dark:text-gray-400">Faelligkeitsdatum</dt>
+                            <dt class="text-sm font-medium text-gray-500 dark:text-gray-400">Fälligkeitsdatum</dt>
                             <dd class="mt-1 text-sm text-gray-900 dark:text-gray-100">{{ $billingRun->due_date->format('d.m.Y') }}</dd>
                         </div>
                         <div>
@@ -161,7 +161,7 @@
                             <dd class="mt-1 text-sm text-gray-900 dark:text-gray-100">{{ $billingRun->period_from->format('d.m.Y') }} - {{ $billingRun->period_to->format('d.m.Y') }}</dd>
                         </div>
                         <div>
-                            <dt class="text-sm font-medium text-gray-500 dark:text-gray-400">Einmalige Gebuehren</dt>
+                            <dt class="text-sm font-medium text-gray-500 dark:text-gray-400">Einmalige Gebühren</dt>
                             <dd class="mt-1 text-sm text-gray-900 dark:text-gray-100">{{ $billingRun->include_one_time_fees ? 'Ja' : 'Nein' }}</dd>
                         </div>
                         <div>
@@ -170,13 +170,13 @@
                         </div>
                         @if ($billingRun->confirmer)
                         <div>
-                            <dt class="text-sm font-medium text-gray-500 dark:text-gray-400">Bestaetigt von</dt>
+                            <dt class="text-sm font-medium text-gray-500 dark:text-gray-400">Bestätigt von</dt>
                             <dd class="mt-1 text-sm text-gray-900 dark:text-gray-100">{{ $billingRun->confirmer->name }}</dd>
                         </div>
                         @endif
                         @if ($billingRun->execution_date)
                         <div>
-                            <dt class="text-sm font-medium text-gray-500 dark:text-gray-400">Ausgefuehrt am</dt>
+                            <dt class="text-sm font-medium text-gray-500 dark:text-gray-400">Ausgeführt am</dt>
                             <dd class="mt-1 text-sm text-gray-900 dark:text-gray-100">{{ $billingRun->execution_date->format('d.m.Y') }}</dd>
                         </div>
                         @endif
@@ -219,7 +219,7 @@
                         </div>
                         <div class="bg-green-50 dark:bg-green-900/30 rounded-lg p-4 text-center">
                             <p class="text-2xl font-bold text-green-900 dark:text-green-200">{{ number_format($totals['total_transfer_amount'], 2, ',', '.') }} EUR</p>
-                            <p class="text-xs text-green-500 dark:text-green-400 mt-1">Ueberweisung</p>
+                            <p class="text-xs text-green-500 dark:text-green-400 mt-1">Überweisung</p>
                         </div>
                         <div class="bg-yellow-50 dark:bg-yellow-900/30 rounded-lg p-4 text-center">
                             <p class="text-2xl font-bold text-yellow-900 dark:text-yellow-200">{{ number_format($totals['total_cash_amount'], 2, ',', '.') }} EUR</p>
@@ -259,7 +259,7 @@
                                     <td class="px-6 py-4 text-sm text-gray-500 dark:text-gray-400">
                                         @switch($memberData['payment_method'])
                                             @case('sepa_debit') SEPA-Lastschrift @break
-                                            @case('bank_transfer') Ueberweisung @break
+                                            @case('bank_transfer') Überweisung @break
                                             @case('cash') Bar @break
                                         @endswitch
                                     </td>
@@ -315,7 +315,7 @@
                                                 <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-green-100 dark:bg-green-900/50 text-green-800 dark:text-green-300">Bezahlt</span>
                                                 @break
                                             @case('overdue')
-                                                <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-red-100 dark:bg-red-900/50 text-red-800 dark:text-red-300">Ueberfaellig</span>
+                                                <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-red-100 dark:bg-red-900/50 text-red-800 dark:text-red-300">Überfällig</span>
                                                 @break
                                             @default
                                                 <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-gray-100 dark:bg-gray-700 text-gray-800 dark:text-gray-300">{{ $invoice->status_label }}</span>

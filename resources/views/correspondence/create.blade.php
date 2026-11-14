@@ -30,7 +30,7 @@
                                 <label for="type" class="block text-sm font-medium text-gray-700 dark:text-gray-300">Typ *</label>
                                 <select name="type" id="type" required x-model="type"
                                     class="mt-1 block w-full rounded-md border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-gray-300 shadow-sm focus:border-indigo-500 dark:focus:border-indigo-400 focus:ring-indigo-500 dark:focus:ring-indigo-400 sm:text-sm">
-                                    <option value="">-- Bitte waehlen --</option>
+                                    <option value="">-- Bitte wählen --</option>
                                     <option value="email" {{ old('type') === 'email' ? 'selected' : '' }}>E-Mail</option>
                                     <option value="letter" {{ old('type') === 'letter' ? 'selected' : '' }}>Brief (Serienbrief/PDF)</option>
                                 </select>
@@ -97,7 +97,7 @@
                             <button type="button" onclick="formatDoc('insertOrderedList')" class="px-2 py-1 text-sm border border-gray-300 dark:border-gray-600 rounded hover:bg-gray-200">1. Liste</button>
                             <span class="border-l border-gray-300 dark:border-gray-600 mx-1"></span>
                             <select onchange="formatBlock(this.value); this.value='';" class="px-2 py-1 text-sm border border-gray-300 dark:border-gray-600 rounded">
-                                <option value="">Ueberschrift</option>
+                                <option value="">Überschrift</option>
                                 <option value="h1">H1</option>
                                 <option value="h2">H2</option>
                                 <option value="h3">H3</option>
@@ -117,7 +117,7 @@
                 <!-- Step 3: Recipients -->
                 <div class="mt-6 bg-white dark:bg-gray-800 overflow-hidden shadow-sm sm:rounded-lg">
                     <div class="p-6">
-                        <h3 class="text-lg font-medium text-gray-900 dark:text-gray-100 mb-4">3. Empfaenger auswaehlen</h3>
+                        <h3 class="text-lg font-medium text-gray-900 dark:text-gray-100 mb-4">3. Empfänger auswählen</h3>
 
                         <!-- Quick filters -->
                         <div class="mb-4 flex flex-wrap gap-4 items-end">
@@ -133,14 +133,14 @@
                             </div>
                             <div class="flex space-x-2">
                                 <button type="button" @click="selectAll()" class="inline-flex items-center px-3 py-2 bg-gray-100 dark:bg-gray-900 border border-gray-300 dark:border-gray-600 rounded-md text-xs font-medium text-gray-700 dark:text-gray-300 hover:bg-gray-200">
-                                    Alle auswaehlen
+                                    Alle auswählen
                                 </button>
                                 <button type="button" @click="deselectAll()" class="inline-flex items-center px-3 py-2 bg-gray-100 dark:bg-gray-900 border border-gray-300 dark:border-gray-600 rounded-md text-xs font-medium text-gray-700 dark:text-gray-300 hover:bg-gray-200">
-                                    Keine auswaehlen
+                                    Keine auswählen
                                 </button>
                             </div>
                             <div class="text-sm text-gray-600 dark:text-gray-400">
-                                <span x-text="selectedCount"></span> von {{ count($members) }} ausgewaehlt
+                                <span x-text="selectedCount"></span> von {{ count($members) }} ausgewählt
                             </div>
                         </div>
 
@@ -178,7 +178,7 @@
                         </div>
 
                         <div x-show="type === 'email'" class="mt-3 p-3 bg-amber-50 border border-amber-200 rounded-md">
-                            <p class="text-sm text-amber-700">Hinweis: Mitglieder ohne E-Mail-Adresse werden beim E-Mail-Versand uebersprungen.</p>
+                            <p class="text-sm text-amber-700">Hinweis: Mitglieder ohne E-Mail-Adresse werden beim E-Mail-Versand übersprungen.</p>
                         </div>
                     </div>
                 </div>

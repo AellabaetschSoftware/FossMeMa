@@ -60,7 +60,7 @@
 
                     @can('one_time_fees.view')
                     <x-nav-link :href="route('one-time-fees.index')" :active="request()->routeIs('one-time-fees.*')">
-                        Einmalgebuehren
+                        Einmalgebühren
                     </x-nav-link>
                     @endcan
 
@@ -190,7 +190,7 @@
 
             @can('one_time_fees.view')
             <x-responsive-nav-link :href="route('one-time-fees.index')" :active="request()->routeIs('one-time-fees.*')">
-                Einmalgebuehren
+                Einmalgebühren
             </x-responsive-nav-link>
             @endcan
 

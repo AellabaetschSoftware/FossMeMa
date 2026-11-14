@@ -71,8 +71,8 @@ class BillingRun extends Model
         return match ($this->billing_cycle) {
             'monthly' => 'Monatlich',
             'quarterly' => 'Quartalsweise',
-            'halfyearly' => 'Halbjaehrlich',
-            'yearly' => 'Jaehrlich',
+            'halfyearly' => 'Halbjährlich',
+            'yearly' => 'Jährlich',
             default => $this->billing_cycle,
         };
     }
@@ -85,8 +85,8 @@ class BillingRun extends Model
         return match ($this->status) {
             'draft' => 'Entwurf',
             'preview' => 'Vorschau',
-            'confirmed' => 'Bestaetigt',
-            'executed' => 'Ausgefuehrt',
+            'confirmed' => 'Bestätigt',
+            'executed' => 'Ausgeführt',
             'cancelled' => 'Storniert',
             default => $this->status,
         };

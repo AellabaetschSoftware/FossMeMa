@@ -59,7 +59,7 @@ class SepaExportTest extends TestCase
     {
         Club::instance()->update(['bic' => null, 'creditor_id' => null]);
 
-        $this->assertSame(['BIC', 'Glaeubiger-ID (Creditor ID)'], SepaXmlService::getMissingClubSepaData());
+        $this->assertSame(['BIC', 'Gläubiger-ID (Creditor ID)'], SepaXmlService::getMissingClubSepaData());
     }
 
     public function test_export_is_refused_when_club_data_is_incomplete(): void
@@ -69,7 +69,7 @@ class SepaExportTest extends TestCase
         Club::instance()->update(['creditor_id' => null]);
 
         $this->expectException(\RuntimeException::class);
-        $this->expectExceptionMessage('Glaeubiger-ID');
+        $this->expectExceptionMessage('Gläubiger-ID');
 
         $this->exportFor($run);
     }
@@ -177,7 +177,7 @@ class SepaExportTest extends TestCase
         $run = $this->executedRun();
 
         $this->expectException(\RuntimeException::class);
-        $this->expectExceptionMessage('Keine SEPA-faehigen Rechnungen');
+        $this->expectExceptionMessage('Keine SEPA-fähigen Rechnungen');
 
         try {
             $this->exportFor($run);

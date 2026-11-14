@@ -155,7 +155,7 @@ class MemberManagementTest extends TestCase
 
     public function test_members_can_be_updated_and_departments_are_synced(): void
     {
-        $soccer = $this->feeStructure($this->department('Fussball'));
+        $soccer = $this->feeStructure($this->department('Fußball'));
         $tennis = $this->feeStructure($this->department('Tennis'));
         $member = $this->member($soccer);
         $this->sepaPayment($member);
@@ -192,7 +192,7 @@ class MemberManagementTest extends TestCase
 
     public function test_member_list_filters_by_search_status_and_department(): void
     {
-        $fee = $this->feeStructure($this->department('Fussball'));
+        $fee = $this->feeStructure($this->department('Fußball'));
         $this->member($fee, ['first_name' => 'Anna', 'last_name' => 'Alpha']);
         $this->member(null, ['first_name' => 'Bernd', 'last_name' => 'Beta', 'status' => 'exited']);
         $user = $this->userWithRole('board');

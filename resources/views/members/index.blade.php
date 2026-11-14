@@ -73,8 +73,8 @@
                                 <option value="">Alle</option>
                                 <option value="monthly" {{ request('billing_cycle') === 'monthly' ? 'selected' : '' }}>Monatlich</option>
                                 <option value="quarterly" {{ request('billing_cycle') === 'quarterly' ? 'selected' : '' }}>Quartalsweise</option>
-                                <option value="halfyearly" {{ request('billing_cycle') === 'halfyearly' ? 'selected' : '' }}>Halbjaehrlich</option>
-                                <option value="yearly" {{ request('billing_cycle') === 'yearly' ? 'selected' : '' }}>Jaehrlich</option>
+                                <option value="halfyearly" {{ request('billing_cycle') === 'halfyearly' ? 'selected' : '' }}>Halbjährlich</option>
+                                <option value="yearly" {{ request('billing_cycle') === 'yearly' ? 'selected' : '' }}>Jährlich</option>
                             </select>
                         </div>
                         <div class="flex space-x-2">
@@ -82,7 +82,7 @@
                                 Filtern
                             </button>
                             <a href="{{ route('members.index') }}" class="inline-flex items-center px-4 py-2 bg-white dark:bg-gray-800 border border-gray-300 dark:border-gray-600 rounded-md font-semibold text-xs text-gray-700 dark:text-gray-300 uppercase tracking-widest shadow-sm hover:bg-gray-50 dark:hover:bg-gray-700 transition ease-in-out duration-150">
-                                Zuruecksetzen
+                                Zurücksetzen
                             </a>
                         </div>
                     </form>
@@ -152,7 +152,7 @@
                                                     <span class="text-xs">SEPA-Lastschrift</span>
                                                     @break
                                                 @case('bank_transfer')
-                                                    <span class="text-xs">Ueberweisung</span>
+                                                    <span class="text-xs">Überweisung</span>
                                                     @break
                                                 @case('cash')
                                                     <span class="text-xs">Bar</span>
@@ -170,10 +170,10 @@
                                         @endcan
 
                                         @can('members.delete')
-                                        <form method="POST" action="{{ route('members.destroy', $member) }}" class="inline" onsubmit="return confirm('Mitglied wirklich loeschen?')">
+                                        <form method="POST" action="{{ route('members.destroy', $member) }}" class="inline" onsubmit="return confirm('Mitglied wirklich löschen?')">
                                             @csrf
                                             @method('DELETE')
-                                            <button type="submit" class="text-red-600 dark:text-red-400 hover:text-red-900 dark:hover:text-red-300">Loeschen</button>
+                                            <button type="submit" class="text-red-600 dark:text-red-400 hover:text-red-900 dark:hover:text-red-300">Löschen</button>
                                         </form>
                                         @endcan
                                     </td>

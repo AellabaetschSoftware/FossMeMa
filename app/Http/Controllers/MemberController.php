@@ -329,6 +329,6 @@ class MemberController extends Controller
         $member->delete();
 
         return redirect()->route('members.index')
-            ->with('success', 'Mitglied wurde geloescht.');
+            ->with('success', 'Mitglied wurde gelöscht.');
     }
 }

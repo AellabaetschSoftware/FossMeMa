@@ -62,7 +62,7 @@
                                 Filtern
                             </button>
                             <a href="{{ route('templates.index') }}" class="inline-flex items-center px-4 py-2 bg-white dark:bg-gray-800 border border-gray-300 dark:border-gray-600 rounded-md font-semibold text-xs text-gray-700 dark:text-gray-300 uppercase tracking-widest shadow-sm hover:bg-gray-50 dark:hover:bg-gray-700 transition ease-in-out duration-150">
-                                Zuruecksetzen
+                                Zurücksetzen
                             </a>
                         </div>
                     </form>
@@ -117,10 +117,10 @@
                                         @endcan
 
                                         @can('templates.delete')
-                                        <form method="POST" action="{{ route('templates.destroy', $template) }}" class="inline" onsubmit="return confirm('Vorlage wirklich loeschen?')">
+                                        <form method="POST" action="{{ route('templates.destroy', $template) }}" class="inline" onsubmit="return confirm('Vorlage wirklich löschen?')">
                                             @csrf
                                             @method('DELETE')
-                                            <button type="submit" class="text-red-600 dark:text-red-400 hover:text-red-900 dark:hover:text-red-300">Loeschen</button>
+                                            <button type="submit" class="text-red-600 dark:text-red-400 hover:text-red-900 dark:hover:text-red-300">Löschen</button>
                                         </form>
                                         @endcan
                                     </td>

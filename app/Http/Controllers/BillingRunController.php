@@ -82,7 +82,7 @@ class BillingRunController extends Controller
     {
         if ($billingRun->status !== 'draft') {
             return redirect()->route('billing-runs.show', $billingRun)
-                ->with('error', 'Nur Entwuerfe koennen in die Vorschau uebergefuehrt werden.');
+                ->with('error', 'Nur Entwürfe können in die Vorschau überführt werden.');
         }
 
         $preview = $this->billingService->generatePreview($billingRun);
@@ -97,7 +97,7 @@ class BillingRunController extends Controller
         ]);
 
         return redirect()->route('billing-runs.show', $billingRun)
-            ->with('success', 'Vorschau wurde generiert. Bitte pruefen und bestaetigen.');
+            ->with('success', 'Vorschau wurde generiert. Bitte prüfen und bestätigen.');
     }
 
     /**
@@ -107,7 +107,7 @@ class BillingRunController extends Controller
     {
         if ($billingRun->status !== 'preview') {
             return redirect()->route('billing-runs.show', $billingRun)
-                ->with('error', 'Nur Vorschauen koennen bestaetigt werden.');
+                ->with('error', 'Nur Vorschauen können bestätigt werden.');
         }
 
         $billingRun->update([
@@ -116,7 +116,7 @@ class BillingRunController extends Controller
         ]);
 
         return redirect()->route('billing-runs.show', $billingRun)
-            ->with('success', 'Abrechnungslauf wurde bestaetigt. Er kann nun ausgefuehrt werden.');
+            ->with('success', 'Abrechnungslauf wurde bestätigt. Er kann nun ausgeführt werden.');
     }
 
     /**
@@ -126,17 +126,17 @@ class BillingRunController extends Controller
     {
         if ($billingRun->status !== 'confirmed') {
             return redirect()->route('billing-runs.show', $billingRun)
-                ->with('error', 'Nur bestaetigte Abrechnungslaeufe koennen ausgefuehrt werden.');
+                ->with('error', 'Nur bestätigte Abrechnungsläufe können ausgeführt werden.');
         }
 
         try {
             $this->billingService->execute($billingRun);
 
             return redirect()->route('billing-runs.show', $billingRun)
-                ->with('success', "Abrechnungslauf wurde ausgefuehrt. {$billingRun->fresh()->total_members} Rechnungen wurden erstellt.");
+                ->with('success', "Abrechnungslauf wurde ausgeführt. {$billingRun->fresh()->total_members} Rechnungen wurden erstellt.");
         } catch (\Exception $e) {
             return redirect()->route('billing-runs.show', $billingRun)
-                ->with('error', 'Fehler bei der Ausfuehrung: '.$e->getMessage());
+                ->with('error', 'Fehler bei der Ausführung: '.$e->getMessage());
         }
     }
 

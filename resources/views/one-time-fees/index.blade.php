@@ -2,11 +2,11 @@
     <x-slot name="header">
         <div class="flex justify-between items-center">
             <h2 class="font-semibold text-xl text-gray-800 dark:text-gray-200 leading-tight">
-                Einmalige Gebuehren
+                Einmalige Gebühren
             </h2>
             @can('one_time_fees.create')
             <a href="{{ route('one-time-fees.create') }}" class="inline-flex items-center px-4 py-2 bg-indigo-600 border border-transparent rounded-md font-semibold text-xs text-white uppercase tracking-widest hover:bg-indigo-700 transition ease-in-out duration-150">
-                Neue Gebuehr
+                Neue Gebühr
             </a>
             @endcan
         </div>
@@ -61,7 +61,7 @@
                                 Filtern
                             </button>
                             <a href="{{ route('one-time-fees.index') }}" class="inline-flex items-center px-4 py-2 bg-white dark:bg-gray-800 border border-gray-300 dark:border-gray-600 rounded-md font-semibold text-xs text-gray-700 dark:text-gray-300 uppercase tracking-widest shadow-sm hover:bg-gray-50 dark:hover:bg-gray-700 transition ease-in-out duration-150">
-                                Zuruecksetzen
+                                Zurücksetzen
                             </a>
                         </div>
                     </form>
@@ -120,10 +120,10 @@
                                             @endcan
 
                                             @can('one_time_fees.delete')
-                                            <form method="POST" action="{{ route('one-time-fees.destroy', $fee) }}" class="inline" onsubmit="return confirm('Gebuehr wirklich loeschen?')">
+                                            <form method="POST" action="{{ route('one-time-fees.destroy', $fee) }}" class="inline" onsubmit="return confirm('Gebühr wirklich löschen?')">
                                                 @csrf
                                                 @method('DELETE')
-                                                <button type="submit" class="text-red-600 dark:text-red-400 hover:text-red-900 dark:hover:text-red-300">Loeschen</button>
+                                                <button type="submit" class="text-red-600 dark:text-red-400 hover:text-red-900 dark:hover:text-red-300">Löschen</button>
                                             </form>
                                             @endcan
                                         @endif
@@ -132,7 +132,7 @@
                             @empty
                                 <tr>
                                     <td colspan="6" class="px-6 py-4 text-center text-sm text-gray-500 dark:text-gray-400">
-                                        Keine einmaligen Gebuehren vorhanden.
+                                        Keine einmaligen Gebühren vorhanden.
                                     </td>
                                 </tr>
                             @endforelse

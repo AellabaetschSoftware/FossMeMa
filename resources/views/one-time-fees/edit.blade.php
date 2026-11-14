@@ -1,7 +1,7 @@
 <x-app-layout>
     <x-slot name="header">
         <h2 class="font-semibold text-xl text-gray-800 dark:text-gray-200 leading-tight">
-            Einmalige Gebuehr bearbeiten
+            Einmalige Gebühr bearbeiten
         </h2>
     </x-slot>
 
@@ -18,7 +18,7 @@
                                 <label for="member_id" class="block text-sm font-medium text-gray-700 dark:text-gray-300">Mitglied *</label>
                                 <select name="member_id" id="member_id" required
                                     class="mt-1 block w-full rounded-md border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-gray-300 shadow-sm focus:border-indigo-500 dark:focus:border-indigo-400 focus:ring-indigo-500 dark:focus:ring-indigo-400 sm:text-sm">
-                                    <option value="">-- Mitglied waehlen --</option>
+                                    <option value="">-- Mitglied wählen --</option>
                                     @foreach ($members as $member)
                                         <option value="{{ $member->id }}" {{ old('member_id', $oneTimeFee->member_id) == $member->id ? 'selected' : '' }}>
                                             {{ $member->member_number }} - {{ $member->last_name }}, {{ $member->first_name }}
@@ -44,14 +44,14 @@
                                 </div>
 
                                 <div>
-                                    <label for="fee_date" class="block text-sm font-medium text-gray-700 dark:text-gray-300">Gebuehrdatum *</label>
+                                    <label for="fee_date" class="block text-sm font-medium text-gray-700 dark:text-gray-300">Gebührdatum *</label>
                                     <input type="date" name="fee_date" id="fee_date" value="{{ old('fee_date', $oneTimeFee->fee_date->format('Y-m-d')) }}" required
                                         class="mt-1 block w-full rounded-md border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-gray-300 shadow-sm focus:border-indigo-500 dark:focus:border-indigo-400 focus:ring-indigo-500 dark:focus:ring-indigo-400 sm:text-sm">
                                     @error('fee_date') <p class="mt-1 text-sm text-red-600">{{ $message }}</p> @enderror
                                 </div>
 
                                 <div>
-                                    <label for="due_date" class="block text-sm font-medium text-gray-700 dark:text-gray-300">Faelligkeitsdatum</label>
+                                    <label for="due_date" class="block text-sm font-medium text-gray-700 dark:text-gray-300">Fälligkeitsdatum</label>
                                     <input type="date" name="due_date" id="due_date" value="{{ old('due_date', $oneTimeFee->due_date?->format('Y-m-d')) }}"
                                         class="mt-1 block w-full rounded-md border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-gray-300 shadow-sm focus:border-indigo-500 dark:focus:border-indigo-400 focus:ring-indigo-500 dark:focus:ring-indigo-400 sm:text-sm">
                                     @error('due_date') <p class="mt-1 text-sm text-red-600">{{ $message }}</p> @enderror

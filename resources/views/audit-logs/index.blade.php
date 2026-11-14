@@ -15,7 +15,7 @@
                             <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Aktion</label>
                             <select name="action" class="w-full border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-gray-300 rounded-md shadow-sm text-sm">
                                 <option value="">Alle</option>
-                                @foreach(['created' => 'Erstellt', 'updated' => 'Bearbeitet', 'deleted' => 'Geloescht', 'exported' => 'Exportiert', 'login' => 'Anmeldung', 'login_failed' => 'Anmeldung fehlgeschlagen', 'logout' => 'Abmeldung', 'pruned' => 'Bereinigt'] as $value => $label)
+                                @foreach(['created' => 'Erstellt', 'updated' => 'Bearbeitet', 'deleted' => 'Gelöscht', 'exported' => 'Exportiert', 'login' => 'Anmeldung', 'login_failed' => 'Anmeldung fehlgeschlagen', 'logout' => 'Abmeldung', 'pruned' => 'Bereinigt'] as $value => $label)
                                     <option value="{{ $value }}" {{ request('action') === $value ? 'selected' : '' }}>{{ $label }}</option>
                                 @endforeach
                             </select>
@@ -55,14 +55,14 @@
                                 Filtern
                             </button>
                             <a href="{{ route('audit-logs.index') }}" class="px-4 py-2 bg-gray-200 dark:bg-gray-600 text-gray-700 dark:text-gray-300 rounded-md hover:bg-gray-300 dark:hover:bg-gray-500 text-sm">
-                                Zuruecksetzen
+                                Zurücksetzen
                             </a>
                         </div>
                     </form>
 
                     {{-- Results --}}
                     <div class="text-sm text-gray-500 dark:text-gray-400 mb-4">
-                        {{ $logs->total() }} Eintraege gefunden
+                        {{ $logs->total() }} Einträge gefunden
                     </div>
 
                     <div class="overflow-x-auto">
@@ -74,7 +74,7 @@
                                     <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase">Aktion</th>
                                     <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase">Objekttyp</th>
                                     <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase">Objekt-ID</th>
-                                    <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase">Aenderungen</th>
+                                    <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase">Änderungen</th>
                                 </tr>
                             </thead>
                             <tbody class="bg-white dark:bg-gray-800 divide-y divide-gray-200 dark:divide-gray-700">
@@ -128,7 +128,7 @@
                                                 </div>
                                             @elseif($log->action === 'pruned' && $log->new_values)
                                                 <div class="max-w-md text-gray-600 dark:text-gray-400">
-                                                    {{ $log->new_values['deleted'] ?? '?' }} Eintraege aelter als {{ \Illuminate\Support\Carbon::parse($log->new_values['older_than'] ?? now())->format('d.m.Y') }} geloescht
+                                                    {{ $log->new_values['deleted'] ?? '?' }} Einträge älter als {{ \Illuminate\Support\Carbon::parse($log->new_values['older_than'] ?? now())->format('d.m.Y') }} gelöscht
                                                 </div>
                                             @elseif($log->action === 'login_failed' && $log->new_values)
                                                 <div class="max-w-md text-orange-600 truncate">
@@ -149,7 +149,7 @@
                                 @empty
                                     <tr>
                                         <td colspan="6" class="px-4 py-8 text-center text-gray-500 dark:text-gray-400">
-                                            Keine Protokolleintraege gefunden.
+                                            Keine Protokolleinträge gefunden.
                                         </td>
                                     </tr>
                                 @endforelse

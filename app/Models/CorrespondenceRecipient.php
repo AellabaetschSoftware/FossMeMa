@@ -49,7 +49,7 @@ class CorrespondenceRecipient extends Model
             'pending' => 'Ausstehend',
             'sent' => 'Versendet',
             'failed' => 'Fehlgeschlagen',
-            'bounced' => 'Zurueckgewiesen',
+            'bounced' => 'Zurückgewiesen',
             default => $this->status,
         };
     }

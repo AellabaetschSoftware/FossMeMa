@@ -6,7 +6,7 @@
             </h2>
             <div class="flex space-x-3">
                 <a href="{{ route('members.index') }}" class="inline-flex items-center px-4 py-2 bg-white dark:bg-gray-800 border border-gray-300 dark:border-gray-600 rounded-md font-semibold text-xs text-gray-700 dark:text-gray-300 uppercase tracking-widest shadow-sm hover:bg-gray-50 dark:hover:bg-gray-700 transition ease-in-out duration-150">
-                    Zurueck
+                    Zurück
                 </a>
                 @can('members.edit')
                 <a href="{{ route('members.edit', $member) }}" class="inline-flex items-center px-4 py-2 bg-indigo-600 border border-transparent rounded-md font-semibold text-xs text-white uppercase tracking-widest hover:bg-indigo-700 transition ease-in-out duration-150">
@@ -28,7 +28,7 @@
             <!-- Personal data -->
             <div class="bg-white dark:bg-gray-800 overflow-hidden shadow-sm sm:rounded-lg mb-6">
                 <div class="p-6">
-                    <h3 class="text-lg font-medium text-gray-900 dark:text-gray-100 mb-4">Persoenliche Daten</h3>
+                    <h3 class="text-lg font-medium text-gray-900 dark:text-gray-100 mb-4">Persönliche Daten</h3>
                     <dl class="grid grid-cols-1 md:grid-cols-2 gap-x-6 gap-y-3">
                         <div>
                             <dt class="text-sm font-medium text-gray-500 dark:text-gray-400">Mitgliedsnummer</dt>
@@ -48,7 +48,7 @@
                             <dt class="text-sm font-medium text-gray-500 dark:text-gray-400">Geschlecht</dt>
                             <dd class="text-sm text-gray-900 dark:text-gray-100">
                                 @switch($member->gender)
-                                    @case('m') Maennlich @break
+                                    @case('m') Männlich @break
                                     @case('f') Weiblich @break
                                     @case('d') Divers @break
                                     @default -
@@ -135,8 +135,8 @@
                                 @switch($member->billing_cycle)
                                     @case('monthly') Monatlich @break
                                     @case('quarterly') Quartalsweise @break
-                                    @case('halfyearly') Halbjaehrlich @break
-                                    @case('yearly') Jaehrlich @break
+                                    @case('halfyearly') Halbjährlich @break
+                                    @case('yearly') Jährlich @break
                                 @endswitch
                             </dd>
                         </div>
@@ -199,7 +199,7 @@
                                 <dd class="text-sm text-gray-900 dark:text-gray-100">
                                     @switch($payment->payment_method)
                                         @case('sepa_debit') SEPA-Lastschrift @break
-                                        @case('bank_transfer') Ueberweisung @break
+                                        @case('bank_transfer') Überweisung @break
                                         @case('cash') Bar @break
                                     @endswitch
                                 </dd>
@@ -252,7 +252,7 @@
                                 <tr>
                                     <th class="px-4 py-2 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase">Dateiname</th>
                                     <th class="px-4 py-2 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase">Beschreibung</th>
-                                    <th class="px-4 py-2 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase">Groesse</th>
+                                    <th class="px-4 py-2 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase">Größe</th>
                                     <th class="px-4 py-2 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase">Hochgeladen</th>
                                     <th class="px-4 py-2 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase">Aktionen</th>
                                 </tr>
@@ -272,10 +272,10 @@
                                         <td class="px-4 py-2 text-sm whitespace-nowrap">
                                             <a href="{{ route('documents.download', $doc) }}" class="text-indigo-600 dark:text-indigo-400 hover:text-indigo-900 dark:hover:text-indigo-300 mr-3">Download</a>
                                             @can('members.edit')
-                                                <form method="POST" action="{{ route('documents.destroy', $doc) }}" class="inline" onsubmit="return confirm('Dokument wirklich loeschen?')">
+                                                <form method="POST" action="{{ route('documents.destroy', $doc) }}" class="inline" onsubmit="return confirm('Dokument wirklich löschen?')">
                                                     @csrf
                                                     @method('DELETE')
-                                                    <button type="submit" class="text-red-600 dark:text-red-400 hover:text-red-900 dark:hover:text-red-300">Loeschen</button>
+                                                    <button type="submit" class="text-red-600 dark:text-red-400 hover:text-red-900 dark:hover:text-red-300">Löschen</button>
                                                 </form>
                                             @endcan
                                         </td>
@@ -298,7 +298,7 @@
                                 </div>
                                 <div>
                                     <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Beschreibung (optional)</label>
-                                    <input type="text" name="description" class="w-full border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-gray-300 rounded-md shadow-sm text-sm" placeholder="z.B. Beitrittserkaerung">
+                                    <input type="text" name="description" class="w-full border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-gray-300 rounded-md shadow-sm text-sm" placeholder="z.B. Beitrittserklärung">
                                 </div>
                                 <div class="flex items-end">
                                     <button type="submit" class="px-4 py-2 bg-indigo-600 dark:bg-indigo-500 text-white rounded-md hover:bg-indigo-700 dark:hover:bg-indigo-600 text-sm">

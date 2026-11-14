@@ -74,7 +74,7 @@ class BillingServiceTest extends TestCase
 
     public function test_one_fee_item_is_created_per_department(): void
     {
-        $soccer = $this->feeStructure($this->department('Fussball'));
+        $soccer = $this->feeStructure($this->department('Fußball'));
         $tennis = $this->feeStructure($this->department('Tennis'), ['amount_yearly' => 80, 'name' => 'Jugend']);
         $member = $this->member($soccer);
         $member->departments()->attach($tennis->department_id, [
@@ -90,7 +90,7 @@ class BillingServiceTest extends TestCase
 
     public function test_departments_the_member_has_left_are_not_billed(): void
     {
-        $soccer = $this->feeStructure($this->department('Fussball'));
+        $soccer = $this->feeStructure($this->department('Fußball'));
         $tennis = $this->feeStructure($this->department('Tennis'), ['amount_yearly' => 80]);
         $member = $this->member($soccer);
         $member->departments()->attach($tennis->department_id, [

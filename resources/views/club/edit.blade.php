@@ -34,7 +34,7 @@
                                     class="mt-1 block w-full rounded-md border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-gray-300 shadow-sm focus:border-indigo-500 dark:focus:border-indigo-400 focus:ring-indigo-500 dark:focus:ring-indigo-400 sm:text-sm">
                             </div>
                             <div>
-                                <label for="founding_date" class="block text-sm font-medium text-gray-700 dark:text-gray-300">Gruendungsdatum</label>
+                                <label for="founding_date" class="block text-sm font-medium text-gray-700 dark:text-gray-300">Gründungsdatum</label>
                                 <input type="date" name="founding_date" id="founding_date" value="{{ old('founding_date', $club->founding_date?->format('Y-m-d')) }}"
                                     class="mt-1 block w-full rounded-md border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-gray-300 shadow-sm focus:border-indigo-500 dark:focus:border-indigo-400 focus:ring-indigo-500 dark:focus:ring-indigo-400 sm:text-sm">
                             </div>
@@ -63,7 +63,7 @@
                         <h3 class="text-lg font-medium text-gray-900 dark:text-gray-100 mb-4">Adresse</h3>
                         <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                             <div class="md:col-span-1">
-                                <label for="street" class="block text-sm font-medium text-gray-700 dark:text-gray-300">Strasse</label>
+                                <label for="street" class="block text-sm font-medium text-gray-700 dark:text-gray-300">Straße</label>
                                 <input type="text" name="street" id="street" value="{{ old('street', $club->street) }}"
                                     class="mt-1 block w-full rounded-md border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-gray-300 shadow-sm focus:border-indigo-500 dark:focus:border-indigo-400 focus:ring-indigo-500 dark:focus:ring-indigo-400 sm:text-sm">
                             </div>
@@ -177,7 +177,7 @@
                                     class="mt-1 block w-full rounded-md border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-gray-300 shadow-sm focus:border-indigo-500 dark:focus:border-indigo-400 focus:ring-indigo-500 dark:focus:ring-indigo-400 sm:text-sm">
                             </div>
                             <div>
-                                <label for="creditor_id" class="block text-sm font-medium text-gray-700 dark:text-gray-300">Glaeubiger-ID (SEPA)</label>
+                                <label for="creditor_id" class="block text-sm font-medium text-gray-700 dark:text-gray-300">Gläubiger-ID (SEPA)</label>
                                 <input type="text" name="creditor_id" id="creditor_id" value="{{ old('creditor_id', $club->creditor_id) }}"
                                     class="mt-1 block w-full rounded-md border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-gray-300 shadow-sm focus:border-indigo-500 dark:focus:border-indigo-400 focus:ring-indigo-500 dark:focus:ring-indigo-400 sm:text-sm">
                             </div>

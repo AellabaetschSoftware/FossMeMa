@@ -60,7 +60,7 @@ trait CreatesBillingData
         return $club->fresh();
     }
 
-    protected function department(string $name = 'Fussball'): Department
+    protected function department(string $name = 'Fußball'): Department
     {
         return Department::forceCreate(['name' => $name]);
     }
@@ -144,7 +144,7 @@ trait CreatesBillingData
     {
         return OneTimeFee::forceCreate(array_merge([
             'member_id' => $member->id,
-            'description' => 'Aufnahmegebuehr',
+            'description' => 'Aufnahmegebühr',
             'amount' => 25,
             'fee_date' => '2026-01-10',
             'status' => 'pending',

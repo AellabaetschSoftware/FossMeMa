@@ -11,9 +11,9 @@ class DepartmentSeeder extends Seeder
     {
         $departments = [
             [
-                'name' => 'Fussball',
+                'name' => 'Fußball',
                 'short_name' => 'FB',
-                'description' => 'Fussballabteilung mit Jugend- und Seniorenmannschaften',
+                'description' => 'Fußballabteilung mit Jugend- und Seniorenmannschaften',
                 'contact_email' => 'fussball@verein.local',
                 'is_active' => true,
                 'sort_order' => 1,

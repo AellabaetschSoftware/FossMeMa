@@ -158,4 +158,16 @@ class SettingControllerTest extends TestCase
         $this->assertSame('smtps', config('mail.mailers.smtp.scheme'));
         $this->assertSame('verein@example.de', config('mail.from.address'));
     }
+
+    public function test_validation_errors_are_german_and_name_the_field_by_its_label(): void
+    {
+        $response = $this->actingAs($this->userWithRole('admin'))
+            ->from(route('settings.edit'))
+            ->put(route('settings.update'), $this->payload(['mail.mail_from_address' => 'not-an-email']));
+
+        $response->assertSessionHasErrors('settings.mail.mail_from_address');
+        $message = session('errors')->first('settings.mail.mail_from_address');
+        $this->assertStringContainsString('Absenderadresse', $message);
+        $this->assertStringContainsString('gültige E-Mail-Adresse', $message);
+    }
 }

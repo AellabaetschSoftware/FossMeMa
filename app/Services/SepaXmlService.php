@@ -37,7 +37,7 @@ class SepaXmlService
             $missing[] = 'BIC';
         }
         if (empty($club->creditor_id)) {
-            $missing[] = 'Glaeubiger-ID (Creditor ID)';
+            $missing[] = 'Gläubiger-ID (Creditor ID)';
         }
         if (empty($club->name) && empty($club->account_holder)) {
             $missing[] = 'Vereinsname oder Kontoinhaber';
@@ -55,8 +55,8 @@ class SepaXmlService
         // Only a rejected export may be replaced.
         if ($billingRun->sepaExports()->where('status', '!=', 'rejected')->exists()) {
             throw new \RuntimeException(
-                'Fuer diesen Abrechnungslauf existiert bereits ein SEPA-Export. '
-                .'Ein neuer Export ist erst moeglich, wenn der bestehende abgelehnt wurde.'
+                'Für diesen Abrechnungslauf existiert bereits ein SEPA-Export. '
+                .'Ein neuer Export ist erst möglich, wenn der bestehende abgelehnt wurde.'
             );
         }
 
@@ -66,8 +66,8 @@ class SepaXmlService
         $missingFields = self::getMissingClubSepaData();
         if (! empty($missingFields)) {
             throw new \RuntimeException(
-                'SEPA-Export nicht moeglich: Folgende Vereinsdaten fehlen: '.implode(', ', $missingFields)
-                .'. Bitte unter Vereinsdaten ergaenzen.'
+                'SEPA-Export nicht möglich: Folgende Vereinsdaten fehlen: '.implode(', ', $missingFields)
+                .'. Bitte unter Vereinsdaten ergänzen.'
             );
         }
 
@@ -84,7 +84,7 @@ class SepaXmlService
         } catch (\Throwable $e) {
             throw new \RuntimeException(
                 'SEPA-Initialisierung fehlgeschlagen: '.$e->getMessage()
-                .'. Bitte Vereinsdaten (Name/Kontoinhaber) pruefen.'
+                .'. Bitte Vereinsdaten (Name/Kontoinhaber) prüfen.'
             );
         }
 
@@ -146,7 +146,7 @@ class SepaXmlService
             } catch (\Throwable $e) {
                 throw new \RuntimeException(
                     'SEPA-Lastschrift-Erstellung fehlgeschlagen: '.$e->getMessage()
-                    .'. Bitte IBAN, BIC und Glaeubiger-ID in den Vereinsdaten pruefen.'
+                    .'. Bitte IBAN, BIC und Gläubiger-ID in den Vereinsdaten prüfen.'
                 );
             }
 
@@ -169,8 +169,8 @@ class SepaXmlService
                     ]);
                 } catch (\Throwable $e) {
                     throw new \RuntimeException(
-                        'SEPA-Zahlung fuer Mitglied '.$invoice->member->full_name.' fehlgeschlagen: '
-                        .$e->getMessage().'. Bitte Zahlungsdaten des Mitglieds pruefen.'
+                        'SEPA-Zahlung für Mitglied '.$invoice->member->full_name.' fehlgeschlagen: '
+                        .$e->getMessage().'. Bitte Zahlungsdaten des Mitglieds prüfen.'
                     );
                 }
 
@@ -191,7 +191,7 @@ class SepaXmlService
         }
 
         if ($transactionCount === 0) {
-            throw new \RuntimeException('Keine SEPA-faehigen Rechnungen fuer den Export gefunden.');
+            throw new \RuntimeException('Keine SEPA-fähigen Rechnungen für den Export gefunden.');
         }
 
         // Generate and store the XML

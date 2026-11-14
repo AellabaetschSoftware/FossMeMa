@@ -27,7 +27,7 @@ class SettingController extends Controller
      */
     private const OPTIONS = [
         'language' => ['de' => 'Deutsch', 'en' => 'English'],
-        'default_billing_cycle' => ['monthly' => 'Monatlich', 'quarterly' => 'Quartalsweise', 'halfyearly' => 'Halbjaehrlich', 'yearly' => 'Jaehrlich'],
+        'default_billing_cycle' => ['monthly' => 'Monatlich', 'quarterly' => 'Quartalsweise', 'halfyearly' => 'Halbjährlich', 'yearly' => 'Jährlich'],
         'sequence_type_default' => ['FRST' => 'FRST', 'RCUR' => 'RCUR', 'OOFF' => 'OOFF', 'FNAL' => 'FNAL'],
         'smtp_encryption' => ['tls' => 'TLS (STARTTLS)', 'ssl' => 'SSL'],
         'letter_paper_format' => ['A4' => 'A4', 'A5' => 'A5', 'letter' => 'Letter'],
@@ -53,7 +53,13 @@ class SettingController extends Controller
             $rules['settings.'.$path] = $this->rulesFor($setting);
         }
 
-        $validated = $request->validate($rules);
+        // Error messages should name the field the way it is labelled on the page
+        $attributes = [];
+        foreach ($existing as $path => $setting) {
+            $attributes['settings.'.$path] = $setting->description ?? $setting->key;
+        }
+
+        $validated = $request->validate($rules, [], $attributes);
         $submitted = $validated['settings'] ?? [];
 
         foreach ($submitted as $group => $values) {
