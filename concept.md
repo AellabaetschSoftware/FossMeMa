@@ -43,7 +43,7 @@ Jede verwendete Komponente muss unter einer anerkannten Open-Source-Lizenz stehe
 ┌────────────────────┬─────────────────────────────────────┬────────┐
 │ Komponente         │ Technologie                         │ Lizenz │
 ├────────────────────┼─────────────────────────────────────┼────────┤
-│ Backend-Framework  │ Laravel 11+ (PHP 8.2+)              │ MIT    │
+│ Backend-Framework  │ Laravel 12 (PHP 8.4+)               │ MIT    │
 │ Datenbank          │ MySQL 8.0+ / MariaDB 10.6+          │ GPL    │
 │ Frontend-Reaktivit.│ Livewire 3 + Alpine.js              │ MIT    │
 │ CSS-Framework      │ Tailwind CSS                        │ MIT    │

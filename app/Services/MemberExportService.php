@@ -92,16 +92,13 @@ class MemberExportService
     {
         if ($format === 'csv') {
             // Semicolon + BOM so that German Excel opens the file correctly
-            $options = new CsvOptions;
-            $options->FIELD_DELIMITER = ';';
-            $options->SHOULD_ADD_BOM = true;
-            $writer = new CsvWriter($options);
+            $writer = new CsvWriter(new CsvOptions(FIELD_DELIMITER: ';', SHOULD_ADD_BOM: true));
         } else {
             $writer = new XlsxWriter;
         }
 
         $writer->openToFile('php://output');
-        $writer->addRow(Row::fromValues($this->headings(), (new Style)->setFontBold()));
+        $writer->addRow(Row::fromValuesWithStyle($this->headings(), new Style(fontBold: true)));
 
         $query->with(['activeDepartments', 'activePaymentDetail'])
             ->chunk(self::CHUNK_SIZE, function ($members) use ($writer) {
