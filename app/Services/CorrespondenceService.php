@@ -78,7 +78,14 @@ class CorrespondenceService
             // System
             '{{datum.heute}}' => Carbon::now()->format('d.m.Y'),
             '{{datum.jahr}}' => Carbon::now()->format('Y'),
+            '{{app.url}}' => Setting::get('app', 'app_url') ?: config('app.url'),
+            '{{app.name}}' => Setting::get('app', 'app_name') ?: config('app.name'),
         ];
+
+        // Invoice placeholders need a query per member, so only resolve them when used
+        if (str_contains($body, '{{rechnung.')) {
+            $replacements += $this->invoiceReplacements($member);
+        }
 
         return str_replace(array_keys($replacements), array_values($replacements), $body);
     }
@@ -234,6 +241,47 @@ class CorrespondenceService
         $member->load(['activeDepartments', 'activePaymentDetail', 'oneTimeFees']);
 
         return $this->replacePlaceholders($body, $member);
+    }
+
+    /**
+     * Placeholders for the member's current invoice.
+     *
+     * The current invoice is the latest unpaid one (open, partial, overdue),
+     * otherwise the latest invoice that is not cancelled or refunded.
+     *
+     * @return array<string, string>
+     */
+    private function invoiceReplacements(Member $member): array
+    {
+        $invoice = $member->invoices()
+            ->with(['billingRun', 'items'])
+            ->whereIn('status', ['open', 'partial', 'overdue'])
+            ->latest('id')
+            ->first()
+            ?? $member->invoices()
+                ->with(['billingRun', 'items'])
+                ->whereNotIn('status', ['cancelled', 'refunded'])
+                ->latest('id')
+                ->first();
+
+        $run = $invoice?->billingRun;
+
+        return [
+            '{{rechnung.nummer}}' => $invoice?->invoice_number ?? '',
+            '{{rechnung.betrag}}' => $invoice ? $this->formatMoney((float) $invoice->total_amount) : '',
+            '{{rechnung.faellig_am}}' => $invoice?->due_date?->format('d.m.Y') ?? '',
+            '{{rechnung.zeitraum}}' => $run?->period_from && $run?->period_to
+                ? $run->period_from->format('d.m.Y').' - '.$run->period_to->format('d.m.Y')
+                : '',
+            '{{rechnung.positionen}}' => $invoice
+                ? $invoice->items->map(fn ($item) => $item->description.': '.$this->formatMoney((float) $item->amount))->implode(', ')
+                : '',
+        ];
+    }
+
+    private function formatMoney(float $amount): string
+    {
+        return number_format($amount, 2, ',', '.').' EUR';
     }
 
     private function formatSalutation(?string $salutation): string

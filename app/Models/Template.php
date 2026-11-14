@@ -161,6 +161,15 @@ class Template extends Model
             'System' => [
                 '{{datum.heute}}' => 'Heutiges Datum',
                 '{{datum.jahr}}' => 'Aktuelles Jahr',
+                '{{app.url}}' => 'Adresse der Anwendung',
+                '{{app.name}}' => 'Name der Anwendung',
+            ],
+            'Rechnung' => [
+                '{{rechnung.nummer}}' => 'Rechnungsnummer (aktuelle Rechnung)',
+                '{{rechnung.betrag}}' => 'Rechnungsbetrag',
+                '{{rechnung.faellig_am}}' => 'Faelligkeitsdatum',
+                '{{rechnung.zeitraum}}' => 'Abrechnungszeitraum',
+                '{{rechnung.positionen}}' => 'Rechnungspositionen (Detail)',
             ],
         ];
     }
