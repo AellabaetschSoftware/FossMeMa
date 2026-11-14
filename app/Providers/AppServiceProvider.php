@@ -2,6 +2,7 @@
 
 namespace App\Providers;
 
+use App\Models\AuditLog;
 use App\Models\BillingRun;
 use App\Models\Club;
 use App\Models\Department;
@@ -14,6 +15,8 @@ use App\Models\SepaExport;
 use App\Models\Setting;
 use App\Models\User;
 use App\Observers\AuditObserver;
+use Illuminate\Auth\Events\Failed;
+use Illuminate\Support\Facades\Event;
 use Illuminate\Support\ServiceProvider;
 use Throwable;
 
@@ -43,6 +46,15 @@ class AppServiceProvider extends ServiceProvider
         OneTimeFee::observe(AuditObserver::class);
         Invoice::observe(AuditObserver::class);
         SepaExport::observe(AuditObserver::class);
+
+        // Audit failed login attempts (entered email only, never the password)
+        Event::listen(Failed::class, function (Failed $event) {
+            $email = $event->credentials['email'] ?? null;
+
+            if (is_string($email) && $email !== '') {
+                AuditLog::recordFailedLogin($email, $event->user instanceof User ? $event->user : null);
+            }
+        });
 
         $this->applyMailSettings();
     }

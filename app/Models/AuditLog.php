@@ -7,6 +7,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\MorphTo;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Request;
+use Illuminate\Support\Str;
 
 class AuditLog extends Model
 {
@@ -66,6 +67,25 @@ class AuditLog extends Model
     }
 
     /**
+     * Record a failed login attempt.
+     *
+     * Only the entered email is stored, never the password. The entry points at the
+     * matching user when the email belongs to an account; otherwise auditable_id stays empty.
+     */
+    public static function recordFailedLogin(string $email, ?User $user = null): self
+    {
+        return self::create([
+            'user_id' => null,
+            'action' => 'login_failed',
+            'auditable_type' => User::class,
+            'auditable_id' => $user?->getKey(),
+            'new_values' => ['email' => Str::limit($email, 255, '')],
+            'ip_address' => Request::ip(),
+            'user_agent' => Request::userAgent(),
+        ]);
+    }
+
+    /**
      * Human-readable action name.
      */
     public function getActionLabelAttribute(): string
@@ -77,6 +97,7 @@ class AuditLog extends Model
             'exported' => 'Exportiert',
             'login' => 'Anmeldung',
             'logout' => 'Abmeldung',
+            'login_failed' => 'Anmeldung fehlgeschlagen',
             default => $this->action,
         };
     }
@@ -113,6 +134,7 @@ class AuditLog extends Model
             'exported' => 'text-purple-700 bg-purple-100',
             'login' => 'text-gray-700 bg-gray-100',
             'logout' => 'text-gray-700 bg-gray-100',
+            'login_failed' => 'text-orange-700 bg-orange-100',
             default => 'text-gray-700 bg-gray-100',
         };
     }

@@ -36,14 +36,48 @@ class AuditLogEventsTest extends TestCase
         $this->assertSame(0, AuditLog::where('action', 'updated')->count());
     }
 
-    public function test_failed_login_is_not_logged(): void
+    public function test_failed_login_for_known_account_is_logged_without_password(): void
     {
         $user = User::factory()->create();
         AuditLog::query()->delete();
 
-        $this->post('/login', ['email' => $user->email, 'password' => 'wrong']);
+        $this->post('/login', ['email' => $user->email, 'password' => 'wrong-password']);
 
-        $this->assertSame(0, AuditLog::count());
+        $log = AuditLog::where('action', 'login_failed')->first();
+        $this->assertNotNull($log);
+        $this->assertNull($log->user_id);
+        $this->assertSame(User::class, $log->auditable_type);
+        $this->assertSame($user->id, $log->auditable_id);
+        $this->assertSame(['email' => $user->email], $log->new_values);
+        $this->assertStringNotContainsString('wrong-password', json_encode($log->getAttributes()));
+        $this->assertSame(0, AuditLog::where('action', 'login')->count());
+    }
+
+    public function test_failed_login_for_unknown_account_is_logged(): void
+    {
+        $this->post('/login', ['email' => 'nobody@example.com', 'password' => 'whatever']);
+
+        $log = AuditLog::where('action', 'login_failed')->first();
+        $this->assertNotNull($log);
+        $this->assertNull($log->auditable_id);
+        $this->assertSame(['email' => 'nobody@example.com'], $log->new_values);
+    }
+
+    public function test_failed_logins_are_shown_in_the_audit_log_page(): void
+    {
+        $this->seed(RolesAndPermissionsSeeder::class);
+        $admin = User::factory()->create();
+        $admin->assignRole('admin');
+
+        $this->post('/login', ['email' => 'nobody@example.com', 'password' => 'whatever']);
+        auth()->logout();
+
+        $this->actingAs($admin)
+            ->get(route('audit-logs.index'))
+            ->assertOk()
+            ->assertSee('Anmeldung fehlgeschlagen')
+            ->assertSee('Nicht angemeldet')
+            ->assertSee('nobody@example.com');
     }
 
     public function test_logout_is_logged(): void
