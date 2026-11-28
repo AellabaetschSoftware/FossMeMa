@@ -77,7 +77,7 @@
 - Test: `tests/Feature/InstallerRequirementsTest.php`
 
 **Interfaces:**
-- Produces: `Requirements::check(): array` of `['label' => string, 'ok' => bool, 'hint' => string, 'blocking' => bool]`; `Requirements::passes(): bool` (all blocking checks ok). Checks: `PHP >= 8.4` (`PHP_VERSION`), each extension above via `extension_loaded`, writable `base_path()` or an existing `.env` that is writable (non-blocking: the wizard has the manual `.env` fallback), writable `storage` and `bootstrap/cache` (blocking), `upload_max_filesize`/`post_max_size` (non-blocking, informational, shown as value).
+- Produces: `Requirements::check(): array` of `['label' => string, 'ok' => bool, 'hint' => string, 'blocking' => bool]`; `Requirements::passes(): bool` (all blocking checks ok). Checks: `PHP >= 8.4` (`PHP_VERSION`), each extension above via `extension_loaded`, writable `storage/app` for the configuration file (non-blocking: the wizard has the manual configuration fallback), writable `storage` and `bootstrap/cache` (blocking), `upload_max_filesize`/`post_max_size` (non-blocking, informational, shown as value).
 - Produces: `InstallController` with `requirements(): View`, `acceptRequirements(): RedirectResponse` (redirects to `install.database` when `passes()`, otherwise back).
 - Produces: `InstallController::currentStep(): string` (`requirements|database|club|admin|finish`) derived from state: no usable DB config → `database`; DB has tables but no club name → `club`; club but no admin → `admin`; admin exists → `finish`. Implemented in Task 4-6 as their conditions appear; here it always returns `requirements`/`database`. Step routes use middleware `EnsureInstallStep:<step>` (created in Task 4) to redirect to the right step.
 
