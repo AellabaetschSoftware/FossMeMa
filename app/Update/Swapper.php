@@ -28,6 +28,11 @@ class Swapper
 
         $done = [];
 
+        // The web server runs the request with public/ as working directory. Windows refuses to rename a
+        // directory that is some process's working directory, so step out of it first.
+        $workingDirectory = getcwd();
+        @chdir($root);
+
         try {
             foreach ([...self::DIRECTORIES, ...self::FILES] as $part) {
                 $new = $staging.'/'.$part;
@@ -38,21 +43,48 @@ class Swapper
 
                 $old = $root.'/'.$part;
 
-                if (file_exists($old) && ! @rename($old, $previous.'/'.$part)) {
-                    throw new UpdateException("„{$part}“ konnte nicht verschoben werden (Schreibrechte im Anwendungsordner?).");
+                if (file_exists($old) && ! $this->move($old, $previous.'/'.$part)) {
+                    throw new UpdateException("„{$part}“ konnte nicht verschoben werden (Schreibrechte im Anwendungsordner? Auf Windows: ist der Ordner in einem anderen Programm geöffnet?).".$this->lastError());
                 }
 
                 $done[] = $part;
 
-                if (! @rename($new, $old)) {
-                    throw new UpdateException("„{$part}“ konnte nicht ersetzt werden.");
+                if (! $this->move($new, $old)) {
+                    throw new UpdateException("„{$part}“ konnte nicht ersetzt werden.".$this->lastError());
                 }
             }
         } catch (UpdateException $e) {
             $this->restore($root, $previous, $done);
 
             throw $e;
+        } finally {
+            if ($workingDirectory !== false) {
+                @chdir($workingDirectory);
+            }
         }
+    }
+
+    /**
+     * Rename with a few retries: on Windows a virus scanner or indexer may hold a file for a moment.
+     */
+    private function move(string $from, string $to): bool
+    {
+        for ($attempt = 0; $attempt < 5; $attempt++) {
+            if (@rename($from, $to)) {
+                return true;
+            }
+
+            usleep(200_000);
+        }
+
+        return false;
+    }
+
+    private function lastError(): string
+    {
+        $message = error_get_last()['message'] ?? '';
+
+        return $message === '' ? '' : ' Technische Meldung: '.$message;
     }
 
     /**
@@ -74,7 +106,7 @@ class Swapper
             }
 
             $this->removeTree($root.'/'.$part);
-            @rename($previous.'/'.$part, $root.'/'.$part);
+            $this->move($previous.'/'.$part, $root.'/'.$part);
         }
     }
 
