@@ -70,7 +70,7 @@
                                         @endcan
 
                                         @can('departments.delete')
-                                        <form method="POST" action="{{ route('departments.destroy', $department) }}" class="inline" data-confirm="Abteilung wirklich löschen?">
+                                        <form method="POST" action="{{ route('departments.destroy', $department) }}" class="inline" data-confirm="Abteilung wirklich löschen?" data-confirm-title="Abteilung löschen" data-confirm-button="Löschen" data-confirm-variant="danger">
                                             @csrf
                                             @method('DELETE')
                                             <button type="submit" class="text-red-600 dark:text-red-400 hover:text-red-900 dark:hover:text-red-300">Löschen</button>

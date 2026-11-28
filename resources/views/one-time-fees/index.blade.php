@@ -107,7 +107,7 @@
                                             @endcan
 
                                             @can('one_time_fees.delete')
-                                            <form method="POST" action="{{ route('one-time-fees.destroy', $fee) }}" class="inline" data-confirm="Gebühr wirklich löschen?">
+                                            <form method="POST" action="{{ route('one-time-fees.destroy', $fee) }}" class="inline" data-confirm="Gebühr wirklich löschen?" data-confirm-title="Gebühr löschen" data-confirm-button="Löschen" data-confirm-variant="danger">
                                                 @csrf
                                                 @method('DELETE')
                                                 <button type="submit" class="text-red-600 dark:text-red-400 hover:text-red-900 dark:hover:text-red-300">Löschen</button>

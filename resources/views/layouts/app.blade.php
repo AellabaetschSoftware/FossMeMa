@@ -18,6 +18,8 @@
         @vite(['resources/css/app.css', 'resources/js/app.js'])
     </head>
     <body class="bg-gray-100 font-sans text-gray-900 antialiased dark:bg-gray-900 dark:text-gray-100">
+        <x-confirm-dialog />
+
         <div x-data="{ sidebar: false }" class="min-h-screen">
             @include('layouts.navigation')
 

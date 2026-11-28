@@ -255,7 +255,7 @@
                                         <td class="px-4 py-2 text-sm whitespace-nowrap">
                                             <a href="{{ route('documents.download', $doc) }}" class="text-brand-600 dark:text-brand-400 hover:text-brand-900 dark:hover:text-brand-300 mr-3">Download</a>
                                             @can('members.edit')
-                                                <form method="POST" action="{{ route('documents.destroy', $doc) }}" class="inline" data-confirm="Dokument wirklich löschen?">
+                                                <form method="POST" action="{{ route('documents.destroy', $doc) }}" class="inline" data-confirm="Dokument wirklich löschen?" data-confirm-title="Dokument löschen" data-confirm-button="Löschen" data-confirm-variant="danger">
                                                     @csrf
                                                     @method('DELETE')
                                                     <button type="submit" class="text-red-600 dark:text-red-400 hover:text-red-900 dark:hover:text-red-300">Löschen</button>
