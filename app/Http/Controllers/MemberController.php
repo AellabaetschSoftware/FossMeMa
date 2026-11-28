@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\AuditLog;
 use App\Models\Department;
 use App\Models\Member;
+use App\Rules\FeeStructureBelongsToDepartment;
 use App\Rules\ValidIban;
 use App\Services\MemberExportService;
 use Illuminate\Database\Eloquent\Builder;
@@ -143,7 +144,7 @@ class MemberController extends Controller
             // Departments
             'departments' => 'nullable|array',
             'departments.*.department_id' => 'required|exists:departments,id',
-            'departments.*.fee_structure_id' => 'required|exists:fee_structures,id',
+            'departments.*.fee_structure_id' => ['required', 'exists:fee_structures,id', new FeeStructureBelongsToDepartment],
             'departments.*.joined_at' => 'required|date',
         ]);
 
@@ -253,7 +254,7 @@ class MemberController extends Controller
             // Departments
             'departments' => 'nullable|array',
             'departments.*.department_id' => 'required|exists:departments,id',
-            'departments.*.fee_structure_id' => 'required|exists:fee_structures,id',
+            'departments.*.fee_structure_id' => ['required', 'exists:fee_structures,id', new FeeStructureBelongsToDepartment],
             'departments.*.joined_at' => 'required|date',
         ]);
 

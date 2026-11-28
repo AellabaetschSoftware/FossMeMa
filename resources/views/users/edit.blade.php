@@ -53,6 +53,15 @@
                             @error('role') <p class="mt-1 text-sm text-red-600">{{ $message }}</p> @enderror
                         </div>
 
+                        <div class="mb-4">
+                            <label class="flex items-center">
+                                <input type="hidden" name="must_change_password" value="0">
+                                <input type="checkbox" name="must_change_password" value="1" {{ old('must_change_password', true) ? 'checked' : '' }}
+                                    class="rounded-sm border-gray-300 dark:border-gray-600 text-brand-600 shadow-xs focus:ring-brand-500">
+                                <span class="ml-2 text-sm text-gray-700 dark:text-gray-300">Ein neues Passwort muss beim nächsten Login geändert werden</span>
+                            </label>
+                        </div>
+
                         <div class="mb-6">
                             <label class="flex items-center">
                                 <input type="checkbox" name="is_active" value="1" {{ old('is_active', $user->is_active) ? 'checked' : '' }}

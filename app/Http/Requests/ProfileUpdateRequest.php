@@ -26,6 +26,13 @@ class ProfileUpdateRequest extends FormRequest
                 'max:255',
                 Rule::unique(User::class)->ignore($this->user()->id),
             ],
+            // Changing the e-mail address (the target of password resets) needs the current password,
+            // so a hijacked session cannot be turned into a permanent takeover
+            'current_password' => [
+                Rule::requiredIf(fn () => $this->input('email') !== $this->user()->email),
+                'nullable',
+                'current_password',
+            ],
         ];
     }
 }

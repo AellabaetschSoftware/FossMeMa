@@ -67,6 +67,7 @@
                                         {{ $user->last_login_at ? $user->last_login_at->format('d.m.Y H:i') : 'Nie' }}
                                     </td>
                                     <td class="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
+                                        @if (\App\Support\RoleHierarchy::mayManage(auth()->user(), $user))
                                         @can('users.edit')
                                         <a href="{{ route('users.edit', $user) }}" class="text-brand-600 dark:text-brand-400 hover:text-brand-900 dark:hover:text-brand-300 mr-3">Bearbeiten</a>
                                         @endcan
@@ -80,6 +81,7 @@
                                         </form>
                                         @endif
                                         @endcan
+                                        @endif
                                     </td>
                                 </tr>
                             @empty

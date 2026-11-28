@@ -20,6 +20,8 @@
                                     <label class="flex items-center">
                                         <input type="checkbox" name="permissions[]" value="{{ $permission->name }}"
                                             {{ in_array($permission->name, $rolePermissions) ? 'checked' : '' }}
+                                            {{-- Rights you do not hold yourself cannot be handed out --}}
+                                            {{ in_array($permission->name, $rolePermissions) || in_array($permission->name, $ownPermissions) ? '' : 'disabled' }}
                                             class="rounded-sm border-gray-300 dark:border-gray-600 text-brand-600 shadow-xs focus:ring-brand-500">
                                         <span class="ml-2 text-sm text-gray-700 dark:text-gray-300">{{ $permission->display_name ?? $permission->name }}</span>
                                     </label>
@@ -28,6 +30,8 @@
                         </div>
                     </div>
                 @endforeach
+
+                @error('permissions') <p class="mb-4 text-sm text-red-600">{{ $message }}</p> @enderror
 
                 <div class="flex justify-end space-x-3">
                     <x-button variant="secondary" href="{{ route('roles.index') }}">

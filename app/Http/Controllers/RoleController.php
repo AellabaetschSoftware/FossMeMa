@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\AuditLog;
 use App\Models\Permission;
 use App\Models\Role;
+use App\Support\RoleHierarchy;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
@@ -18,22 +19,40 @@ class RoleController extends Controller
         return view('roles.index', compact('roles'));
     }
 
-    public function edit(Role $role): View
+    public function edit(Role $role): View|RedirectResponse
     {
+        if ($role->name === 'admin') {
+            return $this->adminRoleLocked();
+        }
+
         $permissions = Permission::orderBy('group_name')->orderBy('id')->get()->groupBy('group_name');
         $rolePermissions = $role->permissions->pluck('name')->toArray();
 
-        return view('roles.edit', compact('role', 'permissions', 'rolePermissions'));
+        $ownPermissions = auth()->user()->getAllPermissions()->pluck('name')->all();
+
+        return view('roles.edit', compact('role', 'permissions', 'rolePermissions', 'ownPermissions'));
     }
 
     public function update(Request $request, Role $role): RedirectResponse
     {
+        if ($role->name === 'admin') {
+            return $this->adminRoleLocked();
+        }
+
         $validated = $request->validate([
             'permissions' => 'array',
             'permissions.*' => 'exists:permissions,name',
         ]);
 
         $before = $role->permissions->pluck('name')->all();
+
+        // Nobody can hand out permissions they do not have themselves (e.g. to their own role)
+        $added = array_diff($validated['permissions'] ?? [], $before);
+        if (! RoleHierarchy::mayGrantPermissions($request->user(), $added)) {
+            return back()->withInput()->withErrors([
+                'permissions' => 'Sie können nur Rechte vergeben, die Sie selbst besitzen.',
+            ]);
+        }
 
         $role->syncPermissions($validated['permissions'] ?? []);
 
@@ -46,6 +65,15 @@ class RoleController extends Controller
 
         return redirect()->route('roles.index')
             ->with('success', 'Rolle "'.$role->name.'" wurde aktualisiert.');
+    }
+
+    /**
+     * The administrator role always has all permissions; changing it could lock everyone out.
+     */
+    private function adminRoleLocked(): RedirectResponse
+    {
+        return redirect()->route('roles.index')
+            ->with('error', 'Die Administrator-Rolle hat immer alle Rechte und kann nicht geändert werden.');
     }
 
     /**
