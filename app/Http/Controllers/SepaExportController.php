@@ -3,6 +3,10 @@
 namespace App\Http\Controllers;
 
 use AbcAeffchen\Sephpa\SephpaInputException;
+use App\Enums\BillingRunStatus;
+use App\Enums\InvoiceStatus;
+use App\Enums\SepaExportStatus;
+use App\Enums\SepaTransactionStatus;
 use App\Models\AuditLog;
 use App\Models\BillingRun;
 use App\Models\SepaExport;
@@ -46,7 +50,7 @@ class SepaExportController extends Controller
      */
     public function generate(BillingRun $billingRun): RedirectResponse
     {
-        if ($billingRun->status !== 'executed') {
+        if ($billingRun->status !== BillingRunStatus::Executed) {
             return redirect()->route('billing-runs.show', $billingRun)
                 ->with('error', 'SEPA-Export kann nur für ausgeführte Abrechnungsläufe erstellt werden.');
         }
@@ -76,9 +80,9 @@ class SepaExportController extends Controller
         }
 
         // Update download status
-        if ($sepaExport->status === 'created') {
+        if ($sepaExport->status === SepaExportStatus::Created) {
             $sepaExport->update([
-                'status' => 'downloaded',
+                'status' => SepaExportStatus::Downloaded,
                 'downloaded_at' => now(),
             ]);
         }
@@ -97,30 +101,24 @@ class SepaExportController extends Controller
      */
     public function updateStatus(SepaExport $sepaExport): RedirectResponse
     {
-        $newStatus = request('status');
-
-        $allowedTransitions = [
-            'created' => ['downloaded', 'submitted'],
-            'downloaded' => ['submitted'],
-            'submitted' => ['processed', 'rejected'],
-        ];
+        $newStatus = SepaExportStatus::tryFrom((string) request('status'));
 
         // Check and change the status under a lock, so a double click cannot mark the invoices as paid twice
-        $changed = DB::transaction(function () use ($sepaExport, $newStatus, $allowedTransitions) {
+        $changed = DB::transaction(function () use ($sepaExport, $newStatus) {
             $export = SepaExport::whereKey($sepaExport->getKey())->lockForUpdate()->firstOrFail();
 
-            if (! isset($allowedTransitions[$export->status]) || ! in_array($newStatus, $allowedTransitions[$export->status], true)) {
+            if ($newStatus === null || ! $export->status->canChangeTo($newStatus)) {
                 return false;
             }
 
             $export->update(['status' => $newStatus]);
 
             // When the export is processed, mark all invoices as paid
-            if ($newStatus === 'processed') {
-                $export->transactions()->update(['status' => 'success']);
+            if ($newStatus === SepaExportStatus::Processed) {
+                $export->transactions()->update(['status' => SepaTransactionStatus::Success->value]);
                 foreach ($export->transactions as $transaction) {
                     $transaction->invoice->update([
-                        'status' => 'paid',
+                        'status' => InvoiceStatus::Paid,
                         'paid_amount' => $transaction->invoice->total_amount,
                         'paid_date' => now()->toDateString(),
                     ]);

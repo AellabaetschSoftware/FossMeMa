@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Enums\BillingCycle;
+use App\Enums\SepaSequenceType;
 use App\Models\Setting;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -33,7 +34,7 @@ class SettingController extends Controller
         return [
             'language' => ['de' => 'Deutsch', 'en' => 'English'],
             'default_billing_cycle' => BillingCycle::options(),
-            'sequence_type_default' => ['FRST' => 'FRST', 'RCUR' => 'RCUR', 'OOFF' => 'OOFF', 'FNAL' => 'FNAL'],
+            'sequence_type_default' => array_column(SepaSequenceType::cases(), 'value', 'value'),
             'smtp_encryption' => ['tls' => 'TLS (STARTTLS)', 'ssl' => 'SSL'],
             'letter_paper_format' => ['A4' => 'A4', 'A5' => 'A5', 'letter' => 'Letter'],
         ];

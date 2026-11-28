@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Enums\InvoiceItemType;
 use App\Models\Concerns\HasPublicUuid;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -28,6 +29,7 @@ class InvoiceItem extends Model
             'amount' => 'decimal:2',
             'period_from' => 'date',
             'period_to' => 'date',
+            'type' => InvoiceItemType::class,
         ];
     }
 

@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Enums\BillingCycle;
+use App\Enums\BillingRunStatus;
 use App\Models\Concerns\HasPublicUuid;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -46,6 +47,7 @@ class BillingRun extends Model
             'total_sepa_amount' => 'decimal:2',
             'total_cash_amount' => 'decimal:2',
             'total_transfer_amount' => 'decimal:2',
+            'status' => BillingRunStatus::class,
         ];
     }
 
@@ -94,14 +96,7 @@ class BillingRun extends Model
      */
     public function getStatusLabelAttribute(): string
     {
-        return match ($this->status) {
-            'draft' => 'Entwurf',
-            'preview' => 'Vorschau',
-            'confirmed' => 'Bestätigt',
-            'executed' => 'Ausgeführt',
-            'cancelled' => 'Storniert',
-            default => $this->status,
-        };
+        return $this->status->label();
     }
 
     /**
@@ -109,14 +104,7 @@ class BillingRun extends Model
      */
     public function getStatusColorAttribute(): string
     {
-        return match ($this->status) {
-            'draft' => 'gray',
-            'preview' => 'yellow',
-            'confirmed' => 'blue',
-            'executed' => 'green',
-            'cancelled' => 'red',
-            default => 'gray',
-        };
+        return $this->status->badgeColor();
     }
 
     /**
@@ -125,10 +113,10 @@ class BillingRun extends Model
      * The state is read again under a row lock, so two concurrent requests (e.g. a double click)
      * cannot both pass the same transition. Returns false if the run was in another state.
      *
-     * @param  array<int, string>  $from
+     * @param  array<int, BillingRunStatus>  $from
      * @param  array<string, mixed>  $attributes  further attributes to save together with the status
      */
-    public function transitionTo(string $to, array $from, array $attributes = []): bool
+    public function transitionTo(BillingRunStatus $to, array $from, array $attributes = []): bool
     {
         $moved = DB::transaction(function () use ($to, $from, $attributes) {
             $current = static::whereKey($this->getKey())->lockForUpdate()->first();

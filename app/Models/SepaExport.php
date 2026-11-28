@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Enums\SepaExportStatus;
 use App\Models\Concerns\HasPublicUuid;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -31,6 +32,7 @@ class SepaExport extends Model
             'collection_date' => 'date',
             'total_amount' => 'decimal:2',
             'downloaded_at' => 'datetime',
+            'status' => SepaExportStatus::class,
         ];
     }
 
@@ -63,13 +65,6 @@ class SepaExport extends Model
      */
     public function getStatusLabelAttribute(): string
     {
-        return match ($this->status) {
-            'created' => 'Erstellt',
-            'downloaded' => 'Heruntergeladen',
-            'submitted' => 'Eingereicht',
-            'processed' => 'Verarbeitet',
-            'rejected' => 'Abgelehnt',
-            default => $this->status,
-        };
+        return $this->status->label();
     }
 }

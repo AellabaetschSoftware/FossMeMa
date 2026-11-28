@@ -4,7 +4,11 @@ namespace App\Services;
 
 use AbcAeffchen\SepaUtilities\SepaUtilities;
 use AbcAeffchen\Sephpa\SephpaDirectDebit;
+use App\Enums\InvoiceStatus;
 use App\Enums\PaymentMethod;
+use App\Enums\SepaExportStatus;
+use App\Enums\SepaSequenceType;
+use App\Enums\SepaTransactionStatus;
 use App\Models\BillingRun;
 use App\Models\Club;
 use App\Models\Invoice;
@@ -57,7 +61,7 @@ class SepaXmlService
     {
         // A second export of the same run would debit every member twice.
         // Only a rejected export may be replaced.
-        if ($billingRun->sepaExports()->where('status', '!=', 'rejected')->exists()) {
+        if ($billingRun->sepaExports()->where('status', '!=', SepaExportStatus::Rejected)->exists()) {
             throw new \RuntimeException(self::ALREADY_EXPORTED_MESSAGE);
         }
 
@@ -94,12 +98,12 @@ class SepaXmlService
         // Load SEPA-eligible invoices
         $sepaInvoices = $billingRun->invoices()
             ->where('payment_method', PaymentMethod::SepaDebit)
-            ->where('status', 'open')
+            ->where('status', InvoiceStatus::Open)
             ->with(['member.activePaymentDetail'])
             ->get();
 
-        // Group invoices by sequence type (FRST vs RCUR)
-        $groupedInvoices = ['FRST' => [], 'RCUR' => []];
+        // Group invoices by sequence type (first vs recurring direct debit)
+        $groupedInvoices = [SepaSequenceType::First->value => [], SepaSequenceType::Recurring->value => []];
 
         foreach ($sepaInvoices as $invoice) {
             $paymentDetail = $invoice->member->activePaymentDetail;
@@ -112,8 +116,8 @@ class SepaXmlService
                 continue;
             }
 
-            $seqType = $paymentDetail->mandate_first_used_at ? 'RCUR' : 'FRST';
-            $groupedInvoices[$seqType][] = $invoice;
+            $seqType = $paymentDetail->mandate_first_used_at ? SepaSequenceType::Recurring : SepaSequenceType::First;
+            $groupedInvoices[$seqType->value][] = $invoice;
         }
 
         $totalAmount = 0;
@@ -122,8 +126,8 @@ class SepaXmlService
 
         // Create a separate collection (PaymentInformation) for each sequence type
         $seqTypeMap = [
-            'FRST' => SepaUtilities::SEQUENCE_TYPE_FIRST,
-            'RCUR' => SepaUtilities::SEQUENCE_TYPE_RECURRING,
+            SepaSequenceType::First->value => SepaUtilities::SEQUENCE_TYPE_FIRST,
+            SepaSequenceType::Recurring->value => SepaUtilities::SEQUENCE_TYPE_RECURRING,
         ];
 
         foreach ($seqTypeMap as $seqLabel => $sepaSeqType) {
@@ -230,7 +234,7 @@ class SepaXmlService
             // Check again under a lock: a concurrent request may have exported this run in the meantime
             BillingRun::whereKey($billingRun->getKey())->lockForUpdate()->first();
 
-            if ($billingRun->sepaExports()->where('status', '!=', 'rejected')->exists()) {
+            if ($billingRun->sepaExports()->where('status', '!=', SepaExportStatus::Rejected)->exists()) {
                 throw new \RuntimeException(self::ALREADY_EXPORTED_MESSAGE);
             }
 
@@ -243,7 +247,7 @@ class SepaXmlService
                 'collection_date' => $collectionDate,
                 'total_amount' => $totalAmount,
                 'transaction_count' => $transactionCount,
-                'status' => 'created',
+                'status' => SepaExportStatus::Created,
                 'created_by' => auth()->id(),
             ]);
 
@@ -259,7 +263,7 @@ class SepaXmlService
                     'sequence_type' => $txData['sequence_type'],
                     'end_to_end_id' => $txData['end_to_end_id'],
                     'remittance_info' => $txData['remittance_info'],
-                    'status' => 'pending',
+                    'status' => SepaTransactionStatus::Pending,
                 ]);
             }
 

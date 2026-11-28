@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Enums\InvoiceStatus;
 use App\Enums\PaymentMethod;
 use App\Models\Concerns\HasPublicUuid;
 use Illuminate\Database\Eloquent\Model;
@@ -33,6 +34,7 @@ class Invoice extends Model
             'due_date' => 'date',
             'paid_date' => 'date',
             'payment_method' => PaymentMethod::class,
+            'status' => InvoiceStatus::class,
         ];
     }
 
@@ -80,15 +82,7 @@ class Invoice extends Model
      */
     public function getStatusLabelAttribute(): string
     {
-        return match ($this->status) {
-            'open' => 'Offen',
-            'paid' => 'Bezahlt',
-            'partial' => 'Teilbezahlt',
-            'overdue' => 'Überfällig',
-            'cancelled' => 'Storniert',
-            'refunded' => 'Erstattet',
-            default => $this->status,
-        };
+        return $this->status->label();
     }
 
     /**

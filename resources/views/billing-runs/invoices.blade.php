@@ -44,16 +44,7 @@
                                         {{ $invoice->due_date->format('d.m.Y') }}
                                     </td>
                                     <td class="px-6 py-4 whitespace-nowrap text-sm">
-                                        @switch($invoice->status)
-                                            @case('open')
-                                                <x-badge color="yellow">Offen</x-badge>
-                                                @break
-                                            @case('paid')
-                                                <x-badge color="green">Bezahlt</x-badge>
-                                                @break
-                                            @default
-                                                <x-badge color="gray">{{ $invoice->status_label }}</x-badge>
-                                        @endswitch
+                                        <x-badge :color="$invoice->status->badgeColor()">{{ $invoice->status->label() }}</x-badge>
                                     </td>
                                     <td class="px-6 py-4 whitespace-nowrap text-sm text-right font-medium text-gray-900 dark:text-gray-100">
                                         {{ number_format((float) $invoice->total_amount, 2, ',', '.') }} EUR

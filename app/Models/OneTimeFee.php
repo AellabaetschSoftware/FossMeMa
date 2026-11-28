@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Enums\OneTimeFeeStatus;
 use App\Models\Concerns\HasPublicUuid;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -28,6 +29,7 @@ class OneTimeFee extends Model
             'amount' => 'decimal:2',
             'fee_date' => 'date',
             'due_date' => 'date',
+            'status' => OneTimeFeeStatus::class,
         ];
     }
 

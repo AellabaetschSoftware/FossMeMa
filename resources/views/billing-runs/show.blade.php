@@ -24,7 +24,7 @@
                 </div>
             @endif
 
-            @if (!empty($missingSepaData) && $billingRun->status !== 'cancelled')
+            @if (!empty($missingSepaData) && $billingRun->status !== \App\Enums\BillingRunStatus::Cancelled)
                 <div class="mb-4 bg-amber-100 dark:bg-amber-900/50 border border-amber-400 dark:border-amber-600 text-amber-800 dark:text-amber-200 px-4 py-3 rounded-sm">
                     <div class="flex">
                         <div class="shrink-0">
@@ -54,15 +54,14 @@
                     <h3 class="text-lg font-medium text-gray-900 dark:text-gray-100 mb-4">Workflow</h3>
                     <div class="flex items-center gap-x-2 sm:gap-x-4">
                         @php
-                            $steps = ['draft' => 'Entwurf', 'preview' => 'Vorschau', 'confirmed' => 'Bestätigt', 'executed' => 'Ausgeführt'];
-                            $stepKeys = array_keys($steps);
-                            $currentIndex = array_search($billingRun->status, $stepKeys);
+                            $steps = \App\Enums\BillingRunStatus::steps();
+                            // A cancelled run is not on the path: no step is active or done
+                            $currentIndex = array_search($billingRun->status, $steps, true);
                             if ($currentIndex === false) $currentIndex = -1;
                         @endphp
-                        @foreach ($steps as $key => $label)
+                        @foreach ($steps as $index => $step)
                             @php
-                                $index = array_search($key, $stepKeys);
-                                $isActive = $key === $billingRun->status;
+                                $isActive = $step === $billingRun->status;
                                 $isDone = $index < $currentIndex;
                             @endphp
                             <div class="flex items-center">
@@ -73,14 +72,14 @@
                                         {{ $index + 1 }}
                                     @endif
                                 </div>
-                                <span class="ml-2 text-sm {{ $isActive ? 'font-bold text-brand-600 dark:text-brand-400' : ($isDone ? 'hidden text-green-600 dark:text-green-400 sm:inline' : 'hidden text-gray-500 dark:text-gray-400 sm:inline') }}">{{ $label }}</span>
+                                <span class="ml-2 text-sm {{ $isActive ? 'font-bold text-brand-600 dark:text-brand-400' : ($isDone ? 'hidden text-green-600 dark:text-green-400 sm:inline' : 'hidden text-gray-500 dark:text-gray-400 sm:inline') }}">{{ $step->label() }}</span>
                             </div>
                             @if (!$loop->last)
                                 <div class="h-0.5 min-w-3 flex-1 {{ $isDone ? 'bg-green-500' : 'bg-gray-200 dark:bg-gray-600' }}"></div>
                             @endif
                         @endforeach
 
-                        @if ($billingRun->status === 'cancelled')
+                        @if ($billingRun->status === \App\Enums\BillingRunStatus::Cancelled)
                             <div class="ml-4">
                                 <span class="inline-flex items-center px-3 py-1 text-sm font-medium bg-red-100 dark:bg-red-900/50 text-red-800 dark:text-red-300">Storniert</span>
                             </div>
@@ -89,7 +88,7 @@
 
                     <!-- Action buttons -->
                     <div class="mt-6 flex space-x-3">
-                        @if ($billingRun->status === 'draft')
+                        @if ($billingRun->status === \App\Enums\BillingRunStatus::Draft)
                             @can('billing.run')
                             <form method="POST" action="{{ route('billing-runs.preview', $billingRun) }}">
                                 @csrf
@@ -100,7 +99,7 @@
                             @endcan
                         @endif
 
-                        @if ($billingRun->status === 'preview')
+                        @if ($billingRun->status === \App\Enums\BillingRunStatus::Preview)
                             @can('billing.confirm')
                             <form method="POST" action="{{ route('billing-runs.confirm', $billingRun) }}" data-confirm="Abrechnungslauf wirklich bestätigen?">
                                 @csrf
@@ -111,7 +110,7 @@
                             @endcan
                         @endif
 
-                        @if ($billingRun->status === 'confirmed')
+                        @if ($billingRun->status === \App\Enums\BillingRunStatus::Confirmed)
                             @can('billing.run')
                             <form method="POST" action="{{ route('billing-runs.execute', $billingRun) }}" data-confirm="Abrechnungslauf ausführen? Rechnungen werden erstellt und können nicht rückgängig gemacht werden.">
                                 @csrf
@@ -122,7 +121,7 @@
                             @endcan
                         @endif
 
-                        @if ($billingRun->status === 'executed')
+                        @if ($billingRun->status === \App\Enums\BillingRunStatus::Executed)
                             @can('billing.export')
                             <form method="POST" action="{{ route('billing-runs.sepa-export', $billingRun) }}">
                                 @csrf
@@ -133,7 +132,7 @@
                             @endcan
                         @endif
 
-                        @if (!in_array($billingRun->status, ['executed', 'cancelled']))
+                        @if (! $billingRun->status->isFinished())
                             @can('billing.run')
                             <form method="POST" action="{{ route('billing-runs.cancel', $billingRun) }}" data-confirm="Abrechnungslauf wirklich stornieren?">
                                 @csrf
@@ -277,7 +276,7 @@
             @endif
 
             <!-- Invoices (after execution) -->
-            @if ($billingRun->status === 'executed' && $billingRun->invoices->count() > 0)
+            @if ($billingRun->status === \App\Enums\BillingRunStatus::Executed && $billingRun->invoices->count() > 0)
             <div class="mb-6 bg-white dark:bg-gray-800 overflow-hidden rounded-md border border-gray-200 dark:border-gray-700">
                 <div class="p-6">
                     <div class="flex justify-between items-center mb-4">
@@ -310,19 +309,7 @@
                                         {{ $invoice->payment_method_label }}
                                     </td>
                                     <td class="px-6 py-4 whitespace-nowrap text-sm">
-                                        @switch($invoice->status)
-                                            @case('open')
-                                                <x-badge color="yellow">Offen</x-badge>
-                                                @break
-                                            @case('paid')
-                                                <x-badge color="green">Bezahlt</x-badge>
-                                                @break
-                                            @case('overdue')
-                                                <x-badge color="red">Überfällig</x-badge>
-                                                @break
-                                            @default
-                                                <x-badge color="gray">{{ $invoice->status_label }}</x-badge>
-                                        @endswitch
+                                        <x-badge :color="$invoice->status->badgeColor()">{{ $invoice->status->label() }}</x-badge>
                                     </td>
                                     <td class="px-6 py-4 whitespace-nowrap text-sm text-right font-medium text-gray-900 dark:text-gray-100">
                                         {{ number_format((float) $invoice->total_amount, 2, ',', '.') }} EUR
@@ -337,7 +324,7 @@
             @endif
 
             <!-- SEPA exports -->
-            @if ($billingRun->status === 'executed' && $billingRun->sepaExports->count() > 0)
+            @if ($billingRun->status === \App\Enums\BillingRunStatus::Executed && $billingRun->sepaExports->count() > 0)
             <div class="bg-white dark:bg-gray-800 overflow-hidden rounded-md border border-gray-200 dark:border-gray-700">
                 <div class="p-6">
                     <h3 class="text-lg font-medium text-gray-900 dark:text-gray-100 mb-4">SEPA-Exporte</h3>

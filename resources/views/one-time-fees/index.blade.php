@@ -40,10 +40,9 @@
                             <select name="status" id="status"
                                 class="mt-1 block w-full rounded-md border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-gray-300 shadow-xs focus:border-brand-500 dark:focus:border-brand-400 focus:ring-brand-500 dark:focus:ring-brand-400 sm:text-sm">
                                 <option value="">Alle</option>
-                                <option value="pending" {{ request('status') === 'pending' ? 'selected' : '' }}>Offen</option>
-                                <option value="invoiced" {{ request('status') === 'invoiced' ? 'selected' : '' }}>Abgerechnet</option>
-                                <option value="paid" {{ request('status') === 'paid' ? 'selected' : '' }}>Bezahlt</option>
-                                <option value="cancelled" {{ request('status') === 'cancelled' ? 'selected' : '' }}>Storniert</option>
+                                @foreach (\App\Enums\OneTimeFeeStatus::cases() as $case)
+                                    <option value="{{ $case->value }}" @selected((request('status')) === $case->value)>{{ $case->label() }}</option>
+                                @endforeach
                             </select>
                         </div>
                         <div>
@@ -99,23 +98,10 @@
                                         {{ $fee->fee_date->format('d.m.Y') }}
                                     </td>
                                     <td class="px-6 py-4 whitespace-nowrap text-sm">
-                                        @switch($fee->status)
-                                            @case('pending')
-                                                <x-badge color="yellow">Offen</x-badge>
-                                                @break
-                                            @case('invoiced')
-                                                <x-badge color="blue">Abgerechnet</x-badge>
-                                                @break
-                                            @case('paid')
-                                                <x-badge color="green">Bezahlt</x-badge>
-                                                @break
-                                            @case('cancelled')
-                                                <x-badge color="red">Storniert</x-badge>
-                                                @break
-                                        @endswitch
+                                        <x-badge :color="$fee->status->badgeColor()">{{ $fee->status->label() }}</x-badge>
                                     </td>
                                     <td class="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
-                                        @if ($fee->status === 'pending')
+                                        @if ($fee->status === \App\Enums\OneTimeFeeStatus::Pending)
                                             @can('one_time_fees.edit')
                                             <a href="{{ route('one-time-fees.edit', $fee) }}" class="text-brand-600 dark:text-brand-400 hover:text-brand-900 dark:hover:text-brand-300 mr-3">Bearbeiten</a>
                                             @endcan

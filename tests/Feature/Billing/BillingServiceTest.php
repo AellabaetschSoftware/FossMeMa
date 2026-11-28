@@ -2,6 +2,10 @@
 
 namespace Tests\Feature\Billing;
 
+use App\Enums\BillingRunStatus;
+use App\Enums\InvoiceItemType;
+use App\Enums\InvoiceStatus;
+use App\Enums\OneTimeFeeStatus;
 use App\Enums\PaymentMethod;
 use App\Models\Invoice;
 use App\Models\InvoiceItem;
@@ -69,7 +73,7 @@ class BillingServiceTest extends TestCase
         ]));
 
         $this->assertEquals(30, $preview['totals']['total_amount']);
-        $this->assertSame('membership_fee', $preview['members'][0]['items'][0]['type']);
+        $this->assertSame(InvoiceItemType::MembershipFee, $preview['members'][0]['items'][0]['type']);
         $this->assertStringContainsString('(01/2026-03/2026)', $preview['members'][0]['items'][0]['description']);
     }
 
@@ -176,7 +180,7 @@ class BillingServiceTest extends TestCase
         $this->service->execute($run);
 
         $run->refresh();
-        $this->assertSame('executed', $run->status);
+        $this->assertSame(BillingRunStatus::Executed, $run->status);
         $this->assertSame(now()->toDateString(), $run->execution_date->toDateString());
         $this->assertSame(1, $run->total_members);
         $this->assertEquals(145, $run->total_amount);
@@ -185,7 +189,7 @@ class BillingServiceTest extends TestCase
         $invoice = Invoice::first();
         $this->assertSame($run->id, $invoice->billing_run_id);
         $this->assertSame($member->id, $invoice->member_id);
-        $this->assertSame('open', $invoice->status);
+        $this->assertSame(InvoiceStatus::Open, $invoice->status);
         $this->assertSame(PaymentMethod::SepaDebit, $invoice->payment_method);
         $this->assertSame('2026-02-01', $invoice->due_date->toDateString());
         $this->assertEquals(145, $invoice->total_amount);
@@ -196,7 +200,7 @@ class BillingServiceTest extends TestCase
         $this->assertSame('2026-01-01', $membershipItem->period_from->toDateString());
 
         $oneTime->refresh();
-        $this->assertSame('invoiced', $oneTime->status);
+        $this->assertSame(OneTimeFeeStatus::Invoiced, $oneTime->status);
         $this->assertSame($invoice->id, $oneTime->invoice_id);
     }
 
@@ -235,8 +239,8 @@ class BillingServiceTest extends TestCase
 
         $this->assertSame(0, Invoice::count());
         $this->assertSame(0, InvoiceItem::count());
-        $this->assertSame('confirmed', $run->fresh()->status);
-        $this->assertSame('pending', OneTimeFee::first()->status);
+        $this->assertSame(BillingRunStatus::Confirmed, $run->fresh()->status);
+        $this->assertSame(OneTimeFeeStatus::Pending, OneTimeFee::first()->status);
     }
 
     public function test_counters_keep_their_integer_type_when_incremented(): void

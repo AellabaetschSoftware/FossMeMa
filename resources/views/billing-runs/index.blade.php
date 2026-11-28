@@ -35,11 +35,9 @@
                             <select name="status" id="status"
                                 class="mt-1 block w-full rounded-md border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-gray-300 shadow-xs focus:border-brand-500 dark:focus:border-brand-400 focus:ring-brand-500 dark:focus:ring-brand-400 sm:text-sm">
                                 <option value="">Alle</option>
-                                <option value="draft" {{ request('status') === 'draft' ? 'selected' : '' }}>Entwurf</option>
-                                <option value="preview" {{ request('status') === 'preview' ? 'selected' : '' }}>Vorschau</option>
-                                <option value="confirmed" {{ request('status') === 'confirmed' ? 'selected' : '' }}>Bestätigt</option>
-                                <option value="executed" {{ request('status') === 'executed' ? 'selected' : '' }}>Ausgeführt</option>
-                                <option value="cancelled" {{ request('status') === 'cancelled' ? 'selected' : '' }}>Storniert</option>
+                                @foreach (\App\Enums\BillingRunStatus::cases() as $case)
+                                    <option value="{{ $case->value }}" @selected((request('status')) === $case->value)>{{ $case->label() }}</option>
+                                @endforeach
                             </select>
                         </div>
                         <div class="flex space-x-2">

@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Enums\BillingRunStatus;
 use App\Enums\MemberStatus;
 use App\Models\AuditLog;
 use App\Models\BillingRun;
@@ -60,10 +61,10 @@ class DashboardController extends Controller
 
         // Financial overview
         $billingRunsThisYear = BillingRun::whereYear('created_at', $currentYear)
-            ->where('status', 'executed')
+            ->where('status', BillingRunStatus::Executed)
             ->count();
         $totalBilled = Invoice::whereHas('billingRun', function ($q) use ($currentYear) {
-            $q->whereYear('created_at', $currentYear)->where('status', 'executed');
+            $q->whereYear('created_at', $currentYear)->where('status', BillingRunStatus::Executed);
         })->sum('total_amount');
         $totalSepa = SepaExport::whereYear('created_at', $currentYear)
             ->sum('total_amount');

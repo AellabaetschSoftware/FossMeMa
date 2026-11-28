@@ -2,6 +2,8 @@
 
 namespace App\Models;
 
+use App\Enums\SepaSequenceType;
+use App\Enums\SepaTransactionStatus;
 use App\Models\Concerns\HasPublicUuid;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -31,6 +33,8 @@ class SepaTransaction extends Model
             'amount' => 'decimal:2',
             'mandate_date' => 'date',
             'return_date' => 'date',
+            'status' => SepaTransactionStatus::class,
+            'sequence_type' => SepaSequenceType::class,
         ];
     }
 
@@ -70,12 +74,6 @@ class SepaTransaction extends Model
      */
     public function getSequenceTypeLabelAttribute(): string
     {
-        return match ($this->sequence_type) {
-            'FRST' => 'Erstlastschrift',
-            'RCUR' => 'Folgelastschrift',
-            'OOFF' => 'Einmallastschrift',
-            'FNAL' => 'Letzte Lastschrift',
-            default => $this->sequence_type,
-        };
+        return $this->sequence_type->label();
     }
 }

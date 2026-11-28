@@ -2,7 +2,11 @@
 
 namespace App\Services;
 
+use App\Enums\BillingRunStatus;
+use App\Enums\InvoiceItemType;
+use App\Enums\InvoiceStatus;
 use App\Enums\MemberStatus;
+use App\Enums\OneTimeFeeStatus;
 use App\Enums\PaymentMethod;
 use App\Models\BillingRun;
 use App\Models\FeeStructure;
@@ -81,7 +85,7 @@ class BillingService
             // when a second request (e.g. a double click) executes the same run at the same time
             $run = BillingRun::whereKey($billingRun->getKey())->lockForUpdate()->firstOrFail();
 
-            if ($run->status !== 'confirmed') {
+            if ($run->status !== BillingRunStatus::Confirmed) {
                 throw new \DomainException('Nur bestätigte Abrechnungsläufe können ausgeführt werden.');
             }
 
@@ -93,7 +97,7 @@ class BillingService
                     'member_id' => $memberData['member']->id,
                     'invoice_number' => Invoice::generateInvoiceNumber(),
                     'total_amount' => $memberData['total_amount'],
-                    'status' => 'open',
+                    'status' => InvoiceStatus::Open,
                     'payment_method' => $memberData['payment_method'],
                     'due_date' => $run->due_date,
                 ]);
@@ -115,7 +119,7 @@ class BillingService
                     if (isset($item['one_time_fee_id'])) {
                         OneTimeFee::where('id', $item['one_time_fee_id'])
                             ->update([
-                                'status' => 'invoiced',
+                                'status' => OneTimeFeeStatus::Invoiced,
                                 'invoice_id' => $invoice->id,
                             ]);
                     }
@@ -124,7 +128,7 @@ class BillingService
 
             // Update totals
             $run->update([
-                'status' => 'executed',
+                'status' => BillingRunStatus::Executed,
                 'execution_date' => now()->toDateString(),
                 'total_amount' => $preview['totals']['total_amount'],
                 'total_members' => $preview['totals']['total_members'],
@@ -154,7 +158,7 @@ class BillingService
     /**
      * Calculate the fees of a member.
      *
-     * @return array<int, array{type: string, description: string, amount: float, department_id: int, fee_structure_id: int, period_from: string, period_to: string}>
+     * @return array<int, array{type: InvoiceItemType, description: string, amount: float, department_id: int, fee_structure_id: int, period_from: string, period_to: string}>
      */
     private function calculateMemberFees(Member $member, BillingRun $billingRun): array
     {
@@ -175,7 +179,7 @@ class BillingService
             }
 
             $items[] = [
-                'type' => 'membership_fee',
+                'type' => InvoiceItemType::MembershipFee,
                 'description' => "Abt. {$department->name} - {$feeStructure->name} ({$billingRun->period_from->format('m/Y')}-{$billingRun->period_to->format('m/Y')})",
                 'amount' => $amount,
                 'department_id' => $department->id,
@@ -191,18 +195,18 @@ class BillingService
     /**
      * Load the open one-time fees of a member.
      *
-     * @return array<int, array{type: string, description: string, amount: float, one_time_fee_id: int}>
+     * @return array<int, array{type: InvoiceItemType, description: string, amount: float, one_time_fee_id: int}>
      */
     private function getPendingOneTimeFees(Member $member): array
     {
         $fees = OneTimeFee::where('member_id', $member->id)
-            ->where('status', 'pending')
+            ->where('status', OneTimeFeeStatus::Pending)
             ->get();
 
         $items = [];
         foreach ($fees as $fee) {
             $items[] = [
-                'type' => 'one_time_fee',
+                'type' => InvoiceItemType::OneTimeFee,
                 'description' => $fee->description,
                 'amount' => (float) $fee->amount,
                 'one_time_fee_id' => $fee->id,

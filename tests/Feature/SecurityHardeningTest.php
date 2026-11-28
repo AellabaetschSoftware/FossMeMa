@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Enums\BillingRunStatus;
 use App\Models\BillingRun;
 use App\Models\Invoice;
 use App\Models\Setting;
@@ -139,7 +140,7 @@ class SecurityHardeningTest extends TestCase
         (new BillingService)->execute($run);
 
         // The second request still holds the status "confirmed" in memory
-        $this->assertSame('confirmed', $secondRequest->status);
+        $this->assertSame(BillingRunStatus::Confirmed, $secondRequest->status);
         try {
             (new BillingService)->execute($secondRequest);
             $this->fail('The run must not be executed twice.');
@@ -155,11 +156,11 @@ class SecurityHardeningTest extends TestCase
         $run = $this->billingRun(['status' => 'preview']);
         $stale = BillingRun::findOrFail($run->id);
 
-        $this->assertTrue($run->transitionTo('confirmed', ['preview'], ['confirmed_by' => User::factory()->create()->id]));
-        $this->assertFalse($stale->transitionTo('confirmed', ['preview']));
-        $this->assertSame('confirmed', $stale->status);
-        $this->assertTrue($stale->transitionTo('cancelled', ['draft', 'preview', 'confirmed']));
-        $this->assertFalse($run->transitionTo('cancelled', ['draft', 'preview', 'confirmed']));
+        $this->assertTrue($run->transitionTo(BillingRunStatus::Confirmed, [BillingRunStatus::Preview], ['confirmed_by' => User::factory()->create()->id]));
+        $this->assertFalse($stale->transitionTo(BillingRunStatus::Confirmed, [BillingRunStatus::Preview]));
+        $this->assertSame(BillingRunStatus::Confirmed, $stale->status);
+        $this->assertTrue($stale->transitionTo(BillingRunStatus::Cancelled, [BillingRunStatus::Draft, BillingRunStatus::Preview, BillingRunStatus::Confirmed]));
+        $this->assertFalse($run->transitionTo(BillingRunStatus::Cancelled, [BillingRunStatus::Draft, BillingRunStatus::Preview, BillingRunStatus::Confirmed]));
     }
 
     public function test_the_execute_error_message_does_not_expose_internals(): void
