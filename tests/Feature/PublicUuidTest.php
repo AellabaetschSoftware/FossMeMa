@@ -2,10 +2,13 @@
 
 namespace Tests\Feature;
 
+use App\Models\AuditLog;
+use App\Models\Concerns\HasPublicUuid;
 use App\Models\Role;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Route;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Str;
 use ReflectionMethod;
 use ReflectionNamedType;
@@ -105,5 +108,45 @@ class PublicUuidTest extends TestCase
         $this->actingAs($admin)
             ->get(route('audit-logs.index', ['user' => $admin->uuid]))
             ->assertOk();
+    }
+
+    public function test_every_model_has_a_uuid_next_to_its_integer_key(): void
+    {
+        $models = [];
+
+        foreach (glob(app_path('Models/*.php')) as $file) {
+            $class = 'App\\Models\\'.basename($file, '.php');
+
+            if (is_subclass_of($class, Model::class)) {
+                $models[] = $class;
+            }
+        }
+
+        $this->assertNotEmpty($models);
+
+        foreach ($models as $class) {
+            $model = new $class;
+
+            $this->assertContains(HasPublicUuid::class, class_uses_recursive($class), $class.' must use HasPublicUuid');
+            $this->assertTrue(Schema::hasColumn($model->getTable(), 'uuid'), $class.' needs a uuid column');
+        }
+    }
+
+    public function test_audit_entries_keep_the_uuid_of_their_object_even_after_it_is_deleted(): void
+    {
+        $admin = $this->userWithRole('admin');
+        $department = $this->department('Schach');
+        $uuid = $department->uuid;
+        AuditLog::query()->delete();
+
+        $this->actingAs($admin)->delete(route('departments.destroy', $department))->assertRedirect();
+
+        $entry = AuditLog::where('action', 'deleted')->latest('id')->firstOrFail();
+        $this->assertSame($uuid, $entry->auditable_uuid);
+        $this->assertTrue(Str::isUuid($entry->uuid));
+
+        $this->actingAs($admin)->get(route('audit-logs.show', $entry))->assertOk()->assertSee($uuid)->assertSee($entry->uuid);
+        $this->actingAs($admin)->get(route('audit-logs.index'))->assertSee($uuid);
+        $this->actingAs($admin)->get('/audit-logs/'.$entry->id)->assertNotFound();
     }
 }

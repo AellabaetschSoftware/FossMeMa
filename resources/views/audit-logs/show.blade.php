@@ -35,7 +35,14 @@
                             <dt class="text-sm text-gray-500 dark:text-gray-400">Objekt</dt>
                             <dd class="mt-1 text-sm text-gray-900 dark:text-gray-100">
                                 {{ $log->auditable_type_label }}{{ $log->auditable_id ? ' #'.$log->auditable_id : '' }}
+                                @if ($log->auditable_uuid)
+                                    <span class="block break-all font-mono text-xs text-gray-500 dark:text-gray-400">{{ $log->auditable_uuid }}</span>
+                                @endif
                             </dd>
+                        </div>
+                        <div>
+                            <dt class="text-sm text-gray-500 dark:text-gray-400">Protokoll-ID</dt>
+                            <dd class="mt-1 break-all font-mono text-xs text-gray-900 dark:text-gray-100">{{ $log->uuid }}</dd>
                         </div>
                         <div class="sm:col-span-2">
                             <dt class="text-sm text-gray-500 dark:text-gray-400">Zusammenfassung</dt>

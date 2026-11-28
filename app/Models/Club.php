@@ -2,11 +2,14 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\HasPublicUuid;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Crypt;
 
 class Club extends Model
 {
+    use HasPublicUuid;
+
     protected $table = 'club';
 
     protected $fillable = [

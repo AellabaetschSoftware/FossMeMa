@@ -19,6 +19,7 @@ use Illuminate\Auth\Events\Failed;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Support\Str;
+use Spatie\Permission\Models\Permission as SpatiePermission;
 use Spatie\Permission\Models\Role as SpatieRole;
 use Throwable;
 
@@ -37,9 +38,12 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
-        // Safety net: roles created through Spatie's own class (seeders, tinker) also get a UUID
+        // Safety net: roles and permissions created through Spatie's own classes (seeders, tinker) also get a UUID
         SpatieRole::creating(function (SpatieRole $role) {
             $role->uuid ??= (string) Str::uuid();
+        });
+        SpatiePermission::creating(function (SpatiePermission $permission) {
+            $permission->uuid ??= (string) Str::uuid();
         });
 
         // Audit observer for automatic logging

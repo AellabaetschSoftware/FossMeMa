@@ -95,6 +95,9 @@
                                         </td>
                                         <td class="px-4 py-3 text-sm text-gray-600 dark:text-gray-400 whitespace-nowrap">
                                             {{ $log->auditable_type_label }}{{ $log->auditable_id ? ' #'.$log->auditable_id : '' }}
+                                            @if ($log->auditable_uuid)
+                                                <span class="block font-mono text-xs text-gray-500 dark:text-gray-500">{{ $log->auditable_uuid }}</span>
+                                            @endif
                                         </td>
                                         <td class="hidden whitespace-nowrap px-4 py-3 font-mono text-xs text-gray-600 dark:text-gray-400 xl:table-cell">
                                             {{ $log->ip_address ?? '-' }}
