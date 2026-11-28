@@ -58,7 +58,7 @@ class CorrespondenceController extends Controller
     {
         $validated = $request->validate([
             'type' => 'required|in:email,letter',
-            'template_id' => 'nullable|exists:templates,id',
+            'template_id' => 'nullable|exists:templates,uuid',
             'subject' => 'required|string|max:255',
             'body' => 'required|string',
             'member_ids' => 'required|array|min:1',
@@ -69,7 +69,7 @@ class CorrespondenceController extends Controller
 
         $log = $this->correspondenceService->createCorrespondence(
             type: $validated['type'],
-            templateId: $validated['template_id'] ?? null,
+            templateId: isset($validated['template_id']) ? Template::where('uuid', $validated['template_id'])->value('id') : null,
             subject: $validated['subject'],
             body: $sanitizedBody,
             memberIds: $validated['member_ids'],

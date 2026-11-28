@@ -6,8 +6,8 @@
             </h1>
             <div class="flex flex-wrap gap-2">
                 @can('members.export')
-                <x-button variant="secondary" href="{{ route('members.export', array_merge(request()->only(['search', 'status', 'department_id', 'billing_cycle']), ['format' => 'xlsx'])) }}">Excel-Export</x-button>
-                <x-button variant="secondary" href="{{ route('members.export', array_merge(request()->only(['search', 'status', 'department_id', 'billing_cycle']), ['format' => 'csv'])) }}">CSV-Export</x-button>
+                <x-button variant="secondary" href="{{ route('members.export', array_merge(request()->only(['search', 'status', 'department', 'billing_cycle']), ['format' => 'xlsx'])) }}">Excel-Export</x-button>
+                <x-button variant="secondary" href="{{ route('members.export', array_merge(request()->only(['search', 'status', 'department', 'billing_cycle']), ['format' => 'csv'])) }}">CSV-Export</x-button>
                 @endcan
                 @can('members.create')
                 <x-button variant="primary" href="{{ route('members.create') }}">
@@ -53,12 +53,12 @@
                             </select>
                         </div>
                         <div>
-                            <label for="department_id" class="block text-sm font-medium text-gray-700 dark:text-gray-300">Abteilung</label>
-                            <select name="department_id" id="department_id"
+                            <label for="department" class="block text-sm font-medium text-gray-700 dark:text-gray-300">Abteilung</label>
+                            <select name="department" id="department"
                                 class="mt-1 block w-full rounded-md border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-gray-300 shadow-xs focus:border-brand-500 dark:focus:border-brand-400 focus:ring-brand-500 dark:focus:ring-brand-400 sm:text-sm">
                                 <option value="">Alle</option>
                                 @foreach ($departments as $dept)
-                                    <option value="{{ $dept->id }}" {{ request('department_id') == $dept->id ? 'selected' : '' }}>{{ $dept->name }}</option>
+                                    <option value="{{ $dept->uuid }}" {{ request('department') === $dept->uuid ? 'selected' : '' }}>{{ $dept->name }}</option>
                                 @endforeach
                             </select>
                         </div>

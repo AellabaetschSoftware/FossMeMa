@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\HasPublicUuid;
 use App\Support\UserAgent;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -9,10 +10,11 @@ use Illuminate\Database\Eloquent\Relations\MorphTo;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Request;
 use Illuminate\Support\Str;
-use Spatie\Permission\Models\Role;
 
 class AuditLog extends Model
 {
+    use HasPublicUuid;
+
     const UPDATED_AT = null;
 
     /**
@@ -29,6 +31,8 @@ class AuditLog extends Model
         BillingRun::class => 'Abrechnungslauf',
         User::class => 'Benutzer',
         Role::class => 'Rolle',
+        // Entries written before roles had their own model
+        \Spatie\Permission\Models\Role::class => 'Rolle',
         OneTimeFee::class => 'Einmalige Gebühr',
         Invoice::class => 'Rechnung',
         SepaExport::class => 'SEPA-Export',

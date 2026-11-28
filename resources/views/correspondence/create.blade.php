@@ -42,7 +42,7 @@
                                     class="mt-1 block w-full rounded-md border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-gray-300 shadow-xs focus:border-brand-500 dark:focus:border-brand-400 focus:ring-brand-500 dark:focus:ring-brand-400 sm:text-sm">
                                     <option value="">-- Keine Vorlage --</option>
                                     @foreach ($templates as $template)
-                                        <option value="{{ $template->id }}" data-type="{{ $template->type }}">
+                                        <option value="{{ $template->uuid }}" data-type="{{ $template->type }}">
                                             {{ $template->name }} ({{ $template->type_label }})
                                         </option>
                                     @endforeach

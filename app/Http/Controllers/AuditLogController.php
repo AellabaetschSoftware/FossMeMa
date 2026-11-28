@@ -21,8 +21,8 @@ class AuditLogController extends Controller
             $query->where('auditable_type', $request->auditable_type);
         }
 
-        if ($request->filled('user_id')) {
-            $query->where('user_id', $request->user_id);
+        if ($request->filled('user')) {
+            $query->whereHas('user', fn ($q) => $q->where('users.uuid', $request->user));
         }
 
         if ($request->filled('date_from')) {

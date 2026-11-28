@@ -33,10 +33,10 @@
 
                         <div>
                             <label for="audit-user" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Benutzer</label>
-                            <select id="audit-user" name="user_id" class="w-full border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-gray-300 rounded-md shadow-xs text-sm">
+                            <select id="audit-user" name="user" class="w-full border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-gray-300 rounded-md shadow-xs text-sm">
                                 <option value="">Alle</option>
                                 @foreach($users as $user)
-                                    <option value="{{ $user->id }}" {{ request('user_id') == $user->id ? 'selected' : '' }}>{{ $user->name }}</option>
+                                    <option value="{{ $user->uuid }}" {{ request('user') === $user->uuid ? 'selected' : '' }}>{{ $user->name }}</option>
                                 @endforeach
                             </select>
                         </div>
