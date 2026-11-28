@@ -274,17 +274,17 @@
                     @can('members.edit')
                         <form method="POST" action="{{ route('members.documents.store', $member) }}" enctype="multipart/form-data" class="border-t dark:border-gray-700 pt-4 mt-4">
                             @csrf
-                            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                            <div class="grid grid-cols-1 gap-4">
                                 <div>
-                                    <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Datei</label>
-                                    <input type="file" name="file" required class="w-full text-sm text-gray-500 dark:text-gray-400 file:mr-4 file:py-2 file:px-4 file:rounded-sm file:border-0 file:text-sm file:font-semibold file:bg-brand-50 file:text-brand-700 hover:file:bg-brand-100">
+                                    <label for="file" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Datei</label>
+                                    <x-file-input name="file" required />
                                     @error('file') <p class="text-red-500 text-xs mt-1">{{ $message }}</p> @enderror
                                 </div>
                                 <div>
-                                    <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Beschreibung (optional)</label>
-                                    <input type="text" name="description" class="w-full border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-gray-300 rounded-md shadow-xs text-sm" placeholder="z.B. Beitrittserklärung">
+                                    <label for="document-description" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Beschreibung (optional)</label>
+                                    <input type="text" id="document-description" name="description" class="w-full border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-gray-300 rounded-md shadow-xs text-sm" placeholder="z.B. Beitrittserklärung">
                                 </div>
-                                <div class="flex items-end">
+                                <div>
                                     <x-button variant="primary" type="submit">
                                         Hochladen
                                     </x-button>

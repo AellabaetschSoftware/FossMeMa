@@ -48,8 +48,7 @@
                     <form method="POST" action="{{ route('system-update.upload') }}" enctype="multipart/form-data" class="mt-6">
                         @csrf
                         <label for="package" class="block text-sm font-medium text-gray-700 dark:text-gray-300">Update-Paket (ZIP)</label>
-                        <input type="file" id="package" name="package" accept=".zip,application/zip" required
-                               class="mt-1 block w-full text-sm text-gray-700 dark:text-gray-300">
+                        <x-file-input name="package" accept=".zip,application/zip" required class="mt-1" />
                         @error('package')
                             <p class="mt-1 text-sm text-red-600 dark:text-red-400">{{ $message }}</p>
                         @enderror
