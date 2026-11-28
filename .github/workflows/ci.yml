@@ -54,7 +54,7 @@ jobs:
           extensions: mbstring, xml, dom, xmlreader, xmlwriter, simplexml, zip, pdo_sqlite, sqlite3, fileinfo, bcmath
           coverage: none
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version: 22
           cache: npm
@@ -112,7 +112,7 @@ jobs:
           extensions: mbstring, xml, dom, xmlreader, xmlwriter, simplexml, zip, pdo_mysql, fileinfo, bcmath
           coverage: none
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version: 22
           cache: npm
