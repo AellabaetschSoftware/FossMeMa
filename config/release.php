@@ -18,4 +18,7 @@ return [
         // 'base64 public key',
     ],
 
+    // Base64 Ed25519 secret key; only set in the release workflow (GitHub secret RELEASE_SIGNING_KEY)
+    'signing_key' => env('RELEASE_SIGNING_KEY'),
+
 ];

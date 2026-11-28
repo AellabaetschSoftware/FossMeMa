@@ -1,0 +1,25 @@
+# Root .htaccess of the FossMeMa release: every request is answered from public/, so the
+# configuration, vendor/ and storage/ can never be requested directly.
+Options -Indexes -MultiViews
+
+# Backup and editor copies would be shown as plain text if they ever ended up in public/
+<FilesMatch "(\.(bak|orig|old|swp|save|dist)|~)$">
+    <IfModule mod_authz_core.c>
+        Require all denied
+    </IfModule>
+    <IfModule !mod_authz_core.c>
+        Order allow,deny
+        Deny from all
+    </IfModule>
+</FilesMatch>
+
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+
+    # Keep the Authorization header
+    RewriteCond %{HTTP:Authorization} .
+    RewriteRule .* - [E=HTTP_AUTHORIZATION:%{HTTP:Authorization}]
+
+    # Everything that is not already below public/ continues there (public/.htaccess does the routing)
+    RewriteRule ^(?!public/)(.*)$ public/$1 [L]
+</IfModule>
