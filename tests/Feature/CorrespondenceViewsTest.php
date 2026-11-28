@@ -233,4 +233,28 @@ class CorrespondenceViewsTest extends TestCase
         $this->assertSame(TemplateType::Email, $template->type);
         $this->assertNull($template->category);
     }
+
+    public function test_the_shared_template_form_works_for_creating_and_editing(): void
+    {
+        $create = $this->actingAs($this->admin())->get(route('templates.create'))->assertOk()->getContent();
+        $this->assertStringContainsString('action="'.route('templates.store').'"', $create);
+        $this->assertStringNotContainsString('name="_method"', $create);
+        $this->assertStringContainsString('-- Bitte wählen --', $create);
+        $this->assertMatchesRegularExpression('/name="is_active"[^>]*checked/', $create, 'new templates are active by default');
+
+        $template = $this->template(['name' => 'Vorhanden', 'subject' => 'Mein Betreff', 'is_active' => false, 'is_default' => true]);
+        $edit = $this->actingAs($this->admin())->get(route('templates.edit', $template))->assertOk()->getContent();
+        $this->assertStringContainsString('action="'.route('templates.update', $template).'"', $edit);
+        $this->assertStringContainsString('name="_method" value="PUT"', $edit);
+        $this->assertStringContainsString('value="Vorhanden"', $edit);
+        $this->assertStringContainsString('value="Mein Betreff"', $edit);
+        $this->assertStringNotContainsString('-- Bitte wählen --', $edit);
+        $this->assertDoesNotMatchRegularExpression('/name="is_active"[^>]*checked/', $edit);
+        $this->assertMatchesRegularExpression('/name="is_default"[^>]*checked/', $edit);
+
+        // Rejected input comes back into the form
+        $this->actingAs($this->admin())->from(route('templates.create'))
+            ->post(route('templates.store'), ['name' => 'Behalten', 'type' => 'sms'])->assertSessionHasErrors('type');
+        $this->actingAs($this->admin())->get(route('templates.create'))->assertSee('value="Behalten"', false);
+    }
 }
