@@ -30,16 +30,13 @@ class PasswordResetLinkController extends Controller
             'email' => ['required', 'email'],
         ]);
 
-        // We will send the password reset link to this user. Once we have attempted
-        // to send the link, we will examine the response then see the message we
-        // need to show to the user. Finally, we'll send out a proper response.
-        $status = Password::sendResetLink(
-            $request->only('email')
-        );
+        // Deactivated accounts get no link. The answer is always the same, so nobody can find out
+        // which e-mail addresses have an account (also not through the "throttled" answer).
+        Password::sendResetLink([
+            'email' => $request->input('email'),
+            'is_active' => true,
+        ]);
 
-        return $status == Password::RESET_LINK_SENT
-                    ? back()->with('status', __($status))
-                    : back()->withInput($request->only('email'))
-                        ->withErrors(['email' => __($status)]);
+        return back()->with('status', __('passwords.sent_generic'));
     }
 }

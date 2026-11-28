@@ -19,6 +19,7 @@ use Illuminate\Auth\Events\Failed;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Support\Str;
+use Illuminate\Validation\Rules\Password;
 use Spatie\Permission\Models\Permission as SpatiePermission;
 use Spatie\Permission\Models\Role as SpatieRole;
 use Throwable;
@@ -38,6 +39,10 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
+        // Passwords: at least 12 characters with upper and lower case and a digit. Not "uncompromised()",
+        // because that would send password hash prefixes to a third party.
+        Password::defaults(fn () => Password::min(12)->mixedCase()->numbers());
+
         // Safety net: roles and permissions created through Spatie's own classes (seeders, tinker) also get a UUID
         SpatieRole::creating(function (SpatieRole $role) {
             $role->uuid ??= (string) Str::uuid();

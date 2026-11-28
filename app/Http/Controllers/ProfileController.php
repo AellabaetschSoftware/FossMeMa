@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Http\Requests\ProfileUpdateRequest;
+use App\Support\RoleHierarchy;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -26,13 +27,7 @@ class ProfileController extends Controller
      */
     public function update(ProfileUpdateRequest $request): RedirectResponse
     {
-        $request->user()->fill($request->validated());
-
-        if ($request->user()->isDirty('email')) {
-            $request->user()->email_verified_at = null;
-        }
-
-        $request->user()->save();
+        $request->user()->fill($request->safe()->only(['name', 'email']))->save();
 
         return Redirect::route('profile.edit')->with('status', 'profile-updated');
     }
@@ -47,6 +42,14 @@ class ProfileController extends Controller
         ]);
 
         $user = $request->user();
+
+        // Without an administrator nobody could manage users and roles anymore
+        if (RoleHierarchy::isLastActiveAdmin($user)) {
+            return back()->withErrors(
+                ['password' => 'Der letzte aktive Administrator kann sein Konto nicht löschen.'],
+                'userDeletion'
+            );
+        }
 
         Auth::logout();
 

@@ -168,10 +168,11 @@ class CorrespondenceController extends Controller
             return redirect()->route('correspondence.show', $correspondence)
                 ->with($results['failed'] > 0 ? 'warning' : 'success', $message);
         } catch (\Throwable $e) {
+            report($e);
             $correspondence->update(['status' => 'failed']);
 
             return redirect()->route('correspondence.show', $correspondence)
-                ->with('error', 'Fehler beim Versenden: '.$e->getMessage());
+                ->with('error', 'Der Versand ist fehlgeschlagen. Details stehen im Anwendungsprotokoll.');
         }
     }
 

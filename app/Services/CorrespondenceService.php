@@ -194,9 +194,11 @@ class CorrespondenceService
                 ]);
                 $results['sent']++;
             } catch (\Throwable $e) {
+                // The mail transport error can name internal hosts; it goes to the log, not to the screen
+                report($e);
                 $recipient->update([
                     'status' => 'failed',
-                    'error_message' => $e->getMessage(),
+                    'error_message' => 'Versand fehlgeschlagen (Details im Anwendungsprotokoll).',
                 ]);
                 $results['failed']++;
             }

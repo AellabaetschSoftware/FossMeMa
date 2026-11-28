@@ -24,7 +24,7 @@ Route::get('/', function () {
 });
 
 Route::get('/dashboard', [DashboardController::class, 'index'])
-    ->middleware(['auth', 'verified'])->name('dashboard');
+    ->middleware('auth')->name('dashboard');
 
 Route::middleware('auth')->group(function () {
     // Profile
@@ -88,13 +88,16 @@ Route::middleware('auth')->group(function () {
     Route::middleware('permission:departments.edit')->group(function () {
         Route::get('/departments/{department}/edit', [DepartmentController::class, 'edit'])->name('departments.edit');
         Route::put('/departments/{department}', [DepartmentController::class, 'update'])->name('departments.update');
-        Route::get('/departments/{department}/fee-structures/{feeStructure}/edit', [FeeStructureController::class, 'edit'])->name('departments.fee-structures.edit');
-        Route::put('/departments/{department}/fee-structures/{feeStructure}', [FeeStructureController::class, 'update'])->name('departments.fee-structures.update');
+        Route::get('/departments/{department}/fee-structures/{feeStructure}/edit', [FeeStructureController::class, 'edit'])->name('departments.fee-structures.edit')
+            ->scopeBindings();
+        Route::put('/departments/{department}/fee-structures/{feeStructure}', [FeeStructureController::class, 'update'])->name('departments.fee-structures.update')
+            ->scopeBindings();
     });
 
     Route::middleware('permission:departments.delete')->group(function () {
         Route::delete('/departments/{department}', [DepartmentController::class, 'destroy'])->name('departments.destroy');
-        Route::delete('/departments/{department}/fee-structures/{feeStructure}', [FeeStructureController::class, 'destroy'])->name('departments.fee-structures.destroy');
+        Route::delete('/departments/{department}/fee-structures/{feeStructure}', [FeeStructureController::class, 'destroy'])->name('departments.fee-structures.destroy')
+            ->scopeBindings();
     });
 
     // Member management
@@ -158,7 +161,8 @@ Route::middleware('auth')->group(function () {
         Route::get('/billing-runs', [BillingRunController::class, 'index'])->name('billing-runs.index');
         Route::get('/billing-runs/{billingRun}', [BillingRunController::class, 'show'])->name('billing-runs.show');
         Route::get('/billing-runs/{billingRun}/invoices', [BillingRunController::class, 'invoices'])->name('billing-runs.invoices');
-        Route::get('/billing-runs/{billingRun}/invoices/{invoice}', [BillingRunController::class, 'showInvoice'])->name('billing-runs.invoice-detail');
+        Route::get('/billing-runs/{billingRun}/invoices/{invoice}', [BillingRunController::class, 'showInvoice'])->name('billing-runs.invoice-detail')
+            ->scopeBindings();
     });
 
     // SEPA exports
