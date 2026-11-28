@@ -27,7 +27,7 @@ class ProfileController extends Controller
      */
     public function update(ProfileUpdateRequest $request): RedirectResponse
     {
-        $request->user()->fill($request->safe()->only(['name', 'email']))->save();
+        $this->actor($request)->fill($request->safe()->only(['name', 'email']))->save();
 
         return Redirect::route('profile.edit')->with('status', 'profile-updated');
     }
@@ -41,7 +41,7 @@ class ProfileController extends Controller
             'password' => ['required', 'current_password'],
         ]);
 
-        $user = $request->user();
+        $user = $this->actor($request);
 
         // Without an administrator nobody could manage users and roles anymore
         if (RoleHierarchy::isLastActiveAdmin($user)) {

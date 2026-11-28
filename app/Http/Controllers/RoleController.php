@@ -40,7 +40,7 @@ class RoleController extends Controller
         $permissions = Permission::orderBy('group_name')->orderBy('id')->get()->groupBy('group_name');
         $rolePermissions = $role->permissions->pluck('name')->toArray();
 
-        $ownPermissions = auth()->user()->getAllPermissions()->pluck('name')->all();
+        $ownPermissions = $this->actor()->getAllPermissions()->pluck('name')->all();
 
         return view('roles.edit', compact('role', 'permissions', 'rolePermissions', 'ownPermissions'));
     }
@@ -60,7 +60,7 @@ class RoleController extends Controller
 
         // Nobody can hand out permissions they do not have themselves (e.g. to their own role)
         $added = array_diff($validated['permissions'] ?? [], $before);
-        if (! RoleHierarchy::mayGrantPermissions($request->user(), $added)) {
+        if (! RoleHierarchy::mayGrantPermissions($this->actor($request), $added)) {
             return back()->withInput()->withErrors([
                 'permissions' => 'Sie können nur Rechte vergeben, die Sie selbst besitzen.',
             ]);

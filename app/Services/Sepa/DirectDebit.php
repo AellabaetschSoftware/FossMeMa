@@ -4,6 +4,7 @@ namespace App\Services\Sepa;
 
 use App\Enums\SepaSequenceType;
 use App\Models\Invoice;
+use App\Models\PaymentDetail;
 use Carbon\CarbonInterface;
 
 /**
@@ -13,6 +14,7 @@ final readonly class DirectDebit
 {
     public function __construct(
         public Invoice $invoice,
+        public PaymentDetail $paymentDetail,
         public SepaSequenceType $sequenceType,
         public string $mandateReference,
         public CarbonInterface $mandateDate,

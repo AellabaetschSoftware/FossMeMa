@@ -88,7 +88,7 @@ Only in the `local` and `testing` environments `php artisan migrate --seed` also
 
 ## Tech stack
 
-- **Backend:** Laravel 12 (PHP 8.4+)
+- **Backend:** Laravel 13 (PHP 8.4+)
 - **Frontend:** Blade + Tailwind CSS + Alpine.js
 - **Auth & roles:** Laravel auth (Breeze-derived) + Spatie Permission
 - **Database:** MySQL 8.0+ / MariaDB 10.6+

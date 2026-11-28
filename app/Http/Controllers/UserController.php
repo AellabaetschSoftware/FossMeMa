@@ -148,7 +148,7 @@ class UserController extends Controller
     private function assignableRoles(): Collection
     {
         return Role::orderBy('name')->get()
-            ->filter(fn (Role $role) => RoleHierarchy::mayAssignRole(auth()->user(), $role->name))
+            ->filter(fn (Role $role) => RoleHierarchy::mayAssignRole($this->actor(), $role->name))
             ->values();
     }
 
@@ -157,7 +157,7 @@ class UserController extends Controller
      */
     private function roleWithinReach(string $attribute, mixed $value, \Closure $fail): void
     {
-        if (! RoleHierarchy::mayAssignRole(auth()->user(), (string) $value)) {
+        if (! RoleHierarchy::mayAssignRole($this->actor(), (string) $value)) {
             $fail('Sie können keine Rolle vergeben, die mehr Rechte hat als Ihre eigene.');
         }
     }
@@ -167,7 +167,7 @@ class UserController extends Controller
      */
     private function authorizeManage(User $user): void
     {
-        abort_unless(RoleHierarchy::mayManage(auth()->user(), $user), 403);
+        abort_unless(RoleHierarchy::mayManage($this->actor(), $user), 403);
     }
 
     /**

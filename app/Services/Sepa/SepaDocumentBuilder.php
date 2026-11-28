@@ -21,7 +21,7 @@ use Illuminate\Support\Str;
 class SepaDocumentBuilder
 {
     /**
-     * @param  array<string, array<int, Invoice>>  $invoicesBySequenceType  see DebitSelector::select()
+     * @param  array<string, array<int, SelectedInvoice>>  $invoicesBySequenceType  see DebitSelector::select()
      *
      * @throws \RuntimeException when the library refuses the data or there is nothing to collect
      */
@@ -53,13 +53,13 @@ class SepaDocumentBuilder
                 'reqdColltnDt' => $collectionDate,
             ]);
 
-            foreach ($invoicesBySequenceType[$typeValue] as $invoice) {
-                $debit = $this->debitFor($invoice, SepaSequenceType::from($typeValue), $club, $billingRun);
+            foreach ($invoicesBySequenceType[$typeValue] as $selected) {
+                $debit = $this->debitFor($selected, SepaSequenceType::from($typeValue), $club, $billingRun);
 
-                $this->addPayment($collection, $invoice, $debit);
+                $this->addPayment($collection, $selected, $debit);
 
                 $debits[] = $debit;
-                $totalAmount += (float) $invoice->total_amount;
+                $totalAmount += (float) $selected->invoice->total_amount;
             }
         }
 
@@ -110,9 +110,10 @@ class SepaDocumentBuilder
         }
     }
 
-    private function addPayment(SepaPaymentCollection $collection, Invoice $invoice, DirectDebit $debit): void
+    private function addPayment(SepaPaymentCollection $collection, SelectedInvoice $selected, DirectDebit $debit): void
     {
-        $paymentDetail = $invoice->member->activePaymentDetail;
+        $invoice = $selected->invoice;
+        $paymentDetail = $selected->paymentDetail;
 
         try {
             $collection->addPayment([
@@ -120,27 +121,29 @@ class SepaDocumentBuilder
                 'instdAmt' => number_format((float) $invoice->total_amount, 2, '.', ''),
                 'mndtId' => $debit->mandateReference,
                 'dtOfSgntr' => $paymentDetail->mandate_date?->format('Y-m-d') ?? now()->format('Y-m-d'),
-                'dbtr' => $paymentDetail->account_holder ?? $invoice->member->full_name,
+                'dbtr' => $paymentDetail->account_holder ?? $selected->member->full_name,
                 'iban' => $paymentDetail->iban,
                 'bic' => $paymentDetail->bic,
                 'rmtInf' => $debit->remittanceInfo,
             ]);
         } catch (\Throwable $e) {
             throw new \RuntimeException(
-                'SEPA-Zahlung für Mitglied '.$invoice->member->full_name.' fehlgeschlagen: '
+                'SEPA-Zahlung für Mitglied '.$selected->member->full_name.' fehlgeschlagen: '
                 .$e->getMessage().'. Bitte Zahlungsdaten des Mitglieds prüfen.'
             );
         }
     }
 
-    private function debitFor(Invoice $invoice, SepaSequenceType $type, Club $club, BillingRun $billingRun): DirectDebit
+    private function debitFor(SelectedInvoice $selected, SepaSequenceType $type, Club $club, BillingRun $billingRun): DirectDebit
     {
-        $paymentDetail = $invoice->member->activePaymentDetail;
+        $invoice = $selected->invoice;
+        $paymentDetail = $selected->paymentDetail;
 
         return new DirectDebit(
             invoice: $invoice,
+            paymentDetail: $paymentDetail,
             sequenceType: $type,
-            mandateReference: $paymentDetail->mandate_reference,
+            mandateReference: (string) $paymentDetail->mandate_reference,
             mandateDate: $paymentDetail->mandate_date ?? now(),
             endToEndId: 'E2E-'.$invoice->invoice_number,
             remittanceInfo: $this->remittanceInfo($invoice, $club, $billingRun),

@@ -118,9 +118,11 @@ class SepaExportController extends Controller
             if ($newStatus === SepaExportStatus::Processed) {
                 $export->transactions()->update(['status' => SepaTransactionStatus::Success->value]);
                 foreach ($export->transactions as $transaction) {
-                    $transaction->invoice->update([
+                    $invoice = $transaction->invoice;
+
+                    $invoice?->update([
                         'status' => InvoiceStatus::Paid,
-                        'paid_amount' => $transaction->invoice->total_amount,
+                        'paid_amount' => $invoice->total_amount,
                         'paid_date' => now()->toDateString(),
                     ]);
                 }

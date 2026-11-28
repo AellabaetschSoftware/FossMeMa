@@ -116,7 +116,7 @@ class MemberController extends Controller
 
     public function store(StoreMemberRequest $request): RedirectResponse
     {
-        $this->members->create($request->validated(), $request->user());
+        $this->members->create($request->validated(), $this->actor($request));
 
         return redirect()->route('members.index')
             ->with('success', 'Mitglied wurde erstellt.');
@@ -157,7 +157,7 @@ class MemberController extends Controller
 
     public function update(UpdateMemberRequest $request, Member $member): RedirectResponse
     {
-        $this->members->update($member, $request->validated(), $request->user());
+        $this->members->update($member, $request->validated(), $this->actor($request));
 
         return redirect()->route('members.show', $member)
             ->with('success', 'Mitglied wurde aktualisiert.');

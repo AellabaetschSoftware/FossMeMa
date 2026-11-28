@@ -86,6 +86,6 @@ class SecurityHeaders
 
         $origin = trim((string) file_get_contents(public_path('hot')));
 
-        return ['http' => [$origin], 'ws' => [preg_replace('#^http#', 'ws', $origin)]];
+        return ['http' => [$origin], 'ws' => [(string) preg_replace('#^http#', 'ws', $origin)]];
     }
 }

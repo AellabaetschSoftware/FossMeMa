@@ -9,7 +9,7 @@ class DarkModeController extends Controller
 {
     public function toggle(Request $request): RedirectResponse
     {
-        $user = $request->user();
+        $user = $this->actor($request);
         $user->dark_mode = ! $user->dark_mode;
         $user->save();
 

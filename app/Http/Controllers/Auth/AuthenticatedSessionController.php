@@ -30,7 +30,7 @@ class AuthenticatedSessionController extends Controller
 
         $request->session()->regenerate();
 
-        $user = $request->user();
+        $user = $this->actor($request);
         $user->forceFill([
             'last_login_at' => now(),
             'last_login_ip' => $request->ip(),
