@@ -7,9 +7,6 @@ namespace App\Update;
  */
 class UpdateRequirements
 {
-    /** A release is about 14 MB; below this limit the upload cannot work */
-    public const MIN_UPLOAD_BYTES = 20 * 1024 * 1024;
-
     public function __construct(private readonly UpdateService $service) {}
 
     /**
@@ -19,6 +16,7 @@ class UpdateRequirements
     {
         $root = (string) config('release.update_root');
         $limit = $this->uploadLimit();
+        $minimum = (int) config('release.min_upload_bytes');
 
         return [
             [
@@ -37,8 +35,8 @@ class UpdateRequirements
                 'hint' => 'Der Webserver muss die Ordner der Anwendung umbenennen dürfen. Andernfalls aktualisieren Sie manuell per FTP.',
             ],
             [
-                'label' => 'Upload-Limit mindestens 20 MB (aktuell '.$this->formatBytes($limit).')',
-                'ok' => $limit >= self::MIN_UPLOAD_BYTES,
+                'label' => 'Upload-Limit mindestens '.$this->formatBytes($minimum).' (aktuell '.$this->formatBytes($limit).')',
+                'ok' => $limit >= $minimum,
                 'hint' => 'Erhöhen Sie upload_max_filesize und post_max_size beim Hoster oder aktualisieren Sie manuell per FTP.',
             ],
         ];

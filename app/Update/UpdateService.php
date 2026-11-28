@@ -6,6 +6,7 @@ use App\Enums\AuditAction;
 use App\Models\AuditLog;
 use App\Release\Manifest;
 use App\Support\Installation;
+use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Request;
 use Throwable;
@@ -151,6 +152,146 @@ class UpdateService
         }
 
         return Manifest::read($directory) ?? throw new UpdateException('Die Datei manifest.json im Paket ist nicht lesbar.');
+    }
+
+    /**
+     * Swap the verified package in. The request ends with a raw redirect: after the swap the files on
+     * disk are the new ones, so no further class of this request may be loaded.
+     *
+     * @throws UpdateException
+     */
+    public function apply(string $id, ExitHandler $exit): void
+    {
+        $candidate = $this->candidate($id) ?? throw new UpdateException('Das Update-Paket wurde nicht gefunden. Bitte laden Sie es erneut hoch.');
+        $dir = $this->directory().'/'.$id;
+
+        // Classes that might be needed after the swap are loaded now
+        class_exists(UpdateException::class);
+
+        try {
+            $this->verify($dir.'/staging');
+        } catch (UpdateException $e) {
+            $this->discard($id);
+            $this->audit(AuditAction::SystemUpdateFailed, ['to' => $candidate->to, 'reason' => $e->getMessage()]);
+
+            throw $e;
+        }
+
+        $secret = bin2hex(random_bytes(8));
+        $url = url('/'.$secret);
+        $previous = $this->directory().'/previous';
+
+        file_put_contents($this->directory().'/state.json', json_encode([
+            'from' => $candidate->from,
+            'to' => $candidate->to,
+            'previous' => $previous,
+        ], JSON_THROW_ON_ERROR));
+
+        Artisan::call('down', ['--secret' => $secret]);
+
+        try {
+            $this->swapper->apply($this->root(), $dir.'/staging', $previous);
+        } catch (UpdateException $e) {
+            Artisan::call('up');
+            @unlink($this->directory().'/state.json');
+            $this->audit(AuditAction::SystemUpdateFailed, ['to' => $candidate->to, 'reason' => $e->getMessage()]);
+
+            throw $e;
+        }
+
+        if (function_exists('opcache_reset')) {
+            @opcache_reset();
+        }
+
+        $exit->redirectAndExit($url);
+    }
+
+    /**
+     * Whether the code on disk is newer than what the database and marker know: an update was swapped in
+     * (or uploaded by FTP) and its finishing step has not run yet.
+     */
+    public function pending(): bool
+    {
+        $installed = Installation::version();
+
+        return $installed !== null && $this->isVersion($this->codeVersion()) && $installed !== $this->codeVersion();
+    }
+
+    /**
+     * Run on the new code: migrations, permissions, caches, new version. A failed migration puts the previous
+     * code back when this update was swapped in by the application (state file); after an FTP update the
+     * administrator can try again.
+     *
+     * @throws UpdateException
+     */
+    public function finish(ExitHandler $exit, string $failureUrl): void
+    {
+        $to = $this->codeVersion();
+        $from = $this->installedVersion();
+        $state = $this->state();
+
+        class_exists(UpdateException::class);
+
+        try {
+            Artisan::call('migrate', ['--force' => true]);
+            PermissionSync::run();
+            Artisan::call('optimize:clear');
+
+            if (function_exists('opcache_reset')) {
+                @opcache_reset();
+            }
+        } catch (Throwable $e) {
+            report($e);
+            $reason = 'Die Datenbankmigration ist fehlgeschlagen. Details stehen in storage/logs.';
+            $this->audit(AuditAction::SystemUpdateFailed, ['from' => $from, 'to' => $to, 'reason' => $reason]);
+
+            $rollback = $state !== null && ($state['to'] ?? null) === $to;
+            Artisan::call('up');
+
+            if ($rollback) {
+                $this->swapper->rollback($this->root(), (string) $state['previous']);
+                @unlink($this->directory().'/state.json');
+                file_put_contents($this->directory().'/result.json', json_encode(['message' => "Das Update auf {$to} wurde zurückgenommen: {$reason}"]));
+                $exit->redirectAndExit($failureUrl);
+
+                return;
+            }
+
+            throw new UpdateException($reason, 0, $e);
+        }
+
+        Installation::setVersion($to);
+        Artisan::call('up');
+        @unlink($this->directory().'/state.json');
+        $this->audit(AuditAction::SystemUpdated, ['from' => $from, 'to' => $to]);
+    }
+
+    /**
+     * Message of an update that was rolled back (shown once on the update page).
+     */
+    public function takeResult(): ?string
+    {
+        $file = $this->directory().'/result.json';
+        $data = is_file($file) ? json_decode((string) file_get_contents($file), true) : null;
+
+        if (! is_array($data)) {
+            return null;
+        }
+
+        @unlink($file);
+
+        return isset($data['message']) ? (string) $data['message'] : null;
+    }
+
+    /**
+     * @return array<string, mixed>|null
+     */
+    private function state(): ?array
+    {
+        $file = $this->directory().'/state.json';
+        $data = is_file($file) ? json_decode((string) file_get_contents($file), true) : null;
+
+        return is_array($data) ? $data : null;
     }
 
     /**

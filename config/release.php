@@ -25,4 +25,7 @@ return [
     'update_root' => base_path(),
     'update_dir' => storage_path('app/update'),
 
+    // A release is about 14 MB; below this upload limit the upload on the update page cannot work
+    'min_upload_bytes' => 20 * 1024 * 1024,
+
 ];

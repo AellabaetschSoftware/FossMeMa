@@ -2,6 +2,7 @@
 
 use App\Http\Middleware\EnsureInstallStep;
 use App\Http\Middleware\EnsurePasswordIsChanged;
+use App\Http\Middleware\EnsureUpdateFinished;
 use App\Http\Middleware\EnsureUserIsActive;
 use App\Http\Middleware\RedirectToInstaller;
 use App\Http\Middleware\SecurityHeaders;
@@ -32,6 +33,7 @@ return Application::configure(basePath: dirname(__DIR__))
 
         $middleware->web(prepend: [
             RedirectToInstaller::class,
+            EnsureUpdateFinished::class,
         ], append: [
             EnsureUserIsActive::class,
             EnsurePasswordIsChanged::class,

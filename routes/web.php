@@ -16,6 +16,7 @@ use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\RoleController;
 use App\Http\Controllers\SepaExportController;
 use App\Http\Controllers\SettingController;
+use App\Http\Controllers\SystemUpdateController;
 use App\Http\Controllers\TemplateController;
 use App\Http\Controllers\UserController;
 use Illuminate\Support\Facades\Route;
@@ -241,6 +242,19 @@ Route::middleware('auth')->group(function () {
     Route::middleware('permission:audit.view')->group(function () {
         Route::get('/audit-logs', [AuditLogController::class, 'index'])->name('audit-logs.index');
         Route::get('/audit-logs/{auditLog}', [AuditLogController::class, 'show'])->name('audit-logs.show');
+    });
+
+    // System update (administrators only; the finish routes work while the update is half done)
+    Route::middleware('role:admin')->group(function () {
+        Route::get('/system/update/finish', [SystemUpdateController::class, 'finishForm'])->name('update.finish');
+        Route::post('/system/update/finish', [SystemUpdateController::class, 'finish'])->name('update.finish.run');
+    });
+    Route::middleware('permission:system.update')->prefix('system/update')->name('system-update.')->group(function () {
+        Route::get('/', [SystemUpdateController::class, 'index'])->name('index');
+        Route::post('/', [SystemUpdateController::class, 'upload'])->name('upload');
+        Route::get('/{id}', [SystemUpdateController::class, 'preview'])->where('id', '[a-f0-9]{32}')->name('preview');
+        Route::post('/{id}', [SystemUpdateController::class, 'apply'])->where('id', '[a-f0-9]{32}')->name('apply');
+        Route::delete('/{id}', [SystemUpdateController::class, 'discard'])->where('id', '[a-f0-9]{32}')->name('discard');
     });
 
     // Documents

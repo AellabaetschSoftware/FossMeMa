@@ -54,7 +54,8 @@ class AccessControlTest extends TestCase
                 'methods' => array_diff($route->methods(), ['HEAD']),
                 'name' => $route->getName(),
                 'auth' => in_array('auth', $middleware, true),
-                'permission' => collect($middleware)->first(fn ($m) => is_string($m) && str_starts_with($m, 'permission:')),
+                // The update's finishing step is bound to the admin role: it must work before the new permission exists
+                'permission' => collect($middleware)->first(fn ($m) => is_string($m) && (str_starts_with($m, 'permission:') || $m === 'role:admin')),
             ];
         }
 
