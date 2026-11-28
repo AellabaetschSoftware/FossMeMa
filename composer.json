@@ -1,9 +1,9 @@
 {
     "$schema": "https://getcomposer.org/schema.json",
-    "name": "laravel/laravel",
+    "name": "aellabaetschsoftware/fossmema",
     "type": "project",
-    "description": "The skeleton application for the Laravel framework.",
-    "keywords": ["laravel", "framework"],
+    "description": "Free and open-source membership management for clubs, with SEPA direct debit and a German-language UI.",
+    "keywords": ["laravel", "membership", "club", "association", "sepa"],
     "license": "MIT",
     "require": {
         "php": "^8.4",

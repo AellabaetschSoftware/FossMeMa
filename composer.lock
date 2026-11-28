@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "ac2289e0b448c04232ef1f93d791a937",
+    "content-hash": "6cf7cfa6112f0f8775c2c97d8cd303c6",
     "packages": [
         {
             "name": "abcaeffchen/sepa-utilities",
