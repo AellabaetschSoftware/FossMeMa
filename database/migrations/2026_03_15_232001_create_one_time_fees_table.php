@@ -2,6 +2,7 @@
 
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration
@@ -16,7 +17,13 @@ return new class extends Migration
             $table->date('fee_date');
             $table->date('due_date')->nullable();
             $table->enum('status', ['pending', 'invoiced', 'paid', 'cancelled'])->default('pending');
-            $table->foreignId('invoice_id')->nullable()->constrained()->nullOnDelete();
+            // The invoices table is created later. MySQL/MariaDB refuse a foreign key to a table that does not
+            // exist yet, so there it is added by 2026_03_15_232004_add_invoice_foreign_key_to_one_time_fees.
+            // SQLite allows the reference, so it stays inline there.
+            $invoice = $table->foreignId('invoice_id')->nullable();
+            if (DB::getDriverName() === 'sqlite') {
+                $invoice->constrained()->nullOnDelete();
+            }
             $table->string('notes', 500)->nullable();
             $table->foreignId('created_by')->nullable()->constrained('users')->nullOnDelete();
             $table->timestamps();
