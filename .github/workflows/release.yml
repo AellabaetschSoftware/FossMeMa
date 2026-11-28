@@ -1,0 +1,50 @@
+name: Release
+
+# Builds the signed installation package when a version tag is pushed (git tag v1.0.0 && git push origin v1.0.0).
+# This is the only workflow with write access and a secret (the signing key); ci.yml and audit.yml stay read-only.
+on:
+  push:
+    tags: ['v*.*.*']
+
+permissions:
+  contents: write
+
+jobs:
+  package:
+    name: Build and publish the release package
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.4'
+          extensions: mbstring, xml, dom, xmlreader, xmlwriter, simplexml, zip, sodium, pdo_mysql, fileinfo
+          coverage: none
+
+      # Production dependencies only: the package must not contain development tools
+      - name: Install PHP dependencies
+        run: composer install --no-dev --optimize-autoloader --no-interaction --no-progress --prefer-dist
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '22'
+          cache: npm
+
+      - name: Build assets
+        run: npm ci && npm run build
+
+      - name: Build, sign and zip the package
+        env:
+          RELEASE_SIGNING_KEY: ${{ secrets.RELEASE_SIGNING_KEY }}
+        run: php artisan release:build "${GITHUB_REF_NAME#v}" --output=build
+
+      - name: Publish the GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" \
+            "build/fossmema-${GITHUB_REF_NAME#v}.zip" \
+            "build/fossmema-${GITHUB_REF_NAME#v}.zip.sha256" \
+            --title "$GITHUB_REF_NAME" --generate-notes

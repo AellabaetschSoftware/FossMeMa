@@ -25,3 +25,4 @@ Thumbs.db
 /storage/app/config.php
 /storage/app/install.json
 /storage/app/installer.key
+/build
