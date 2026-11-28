@@ -1027,7 +1027,7 @@ KONZEPT                         UMSETZUNG
 Livewire 3 + Alpine.js          Blade + Alpine.js (Livewire wird nicht verwendet)
 Tiptap (WYSIWYG)                eigener contenteditable-Editor, Inhalt wird mit
                                 HtmlSanitizer bereinigt
-Laravel 11 (PHP 8.2+)           Laravel 12, PHP 8.4 oder neuer
+Laravel 11 (PHP 8.2+)           Laravel 13, PHP 8.4 oder neuer
 PhpSpreadsheet                  openspout ^5 (PhpSpreadsheet braucht ext-gd)
 Laravel Dusk                    nicht installiert, nur PHPUnit
 jschaedl/iban-validation        SepaUtilities::checkIBAN() (bereits über Sephpa
