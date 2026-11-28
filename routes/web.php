@@ -18,7 +18,6 @@ use App\Http\Controllers\SepaExportController;
 use App\Http\Controllers\SettingController;
 use App\Http\Controllers\TemplateController;
 use App\Http\Controllers\UserController;
-use App\Installer\Steps;
 use Illuminate\Support\Facades\Route;
 
 // Setup wizard (only reachable until the installation is finished, see RedirectToInstaller)
@@ -34,8 +33,10 @@ Route::prefix('install')->name('install.')->group(function () {
         Route::get('/club', [InstallController::class, 'club'])->name('club');
         Route::post('/club', [InstallController::class, 'storeClub'])->name('club.store');
     });
-    // The administrator step follows with its controller; until then it leads back to the current step
-    Route::get('/admin', fn () => redirect()->route('install.'.Steps::current()))->name('admin');
+    Route::middleware('install.step:admin')->group(function () {
+        Route::get('/admin', [InstallController::class, 'admin'])->name('admin');
+        Route::post('/admin', [InstallController::class, 'storeAdmin'])->name('admin.store');
+    });
 });
 
 Route::get('/', function () {

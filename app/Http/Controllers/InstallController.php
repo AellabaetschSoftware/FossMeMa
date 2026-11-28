@@ -2,11 +2,14 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\Install\AdminRequest;
 use App\Http\Requests\Install\ClubStepRequest;
 use App\Http\Requests\Install\DatabaseRequest;
+use App\Installer\AdminCreator;
 use App\Installer\DatabaseInstaller;
 use App\Installer\LocalConfigWriter;
 use App\Installer\Requirements;
+use App\Installer\SelfCheck;
 use App\Models\Club;
 use App\Support\Installation;
 use Illuminate\Contracts\View\View;
@@ -105,6 +108,29 @@ class InstallController extends Controller
         Club::instance()->update($request->clubData());
 
         return redirect()->route('install.admin');
+    }
+
+    public function admin(): View
+    {
+        return view('install.admin');
+    }
+
+    /**
+     * Creates the administrator and finishes the setup. The result page is the response of this request: the wizard
+     * is gone afterwards (404), and a session could not be carried over because the application then switches
+     * from file to database sessions.
+     */
+    public function storeAdmin(AdminRequest $request, AdminCreator $creator, SelfCheck $selfCheck): View
+    {
+        $creator->create($request->validated('name'), $request->validated('email'), $request->validated('password'));
+
+        Installation::markInstalled();
+        @unlink((string) config('installer.key_path'));
+
+        return view('install.finish', [
+            'checks' => $selfCheck->run($request),
+            'cron' => '* * * * * php '.base_path('artisan').' schedule:run >> /dev/null 2>&1',
+        ]);
     }
 
     private function setUpDatabase(DatabaseInstaller $installer): RedirectResponse
