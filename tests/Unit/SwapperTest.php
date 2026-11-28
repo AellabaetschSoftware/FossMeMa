@@ -102,6 +102,21 @@ class SwapperTest extends TestCase
         }
     }
 
+    public function test_the_working_directory_is_left_alone_and_restored(): void
+    {
+        $before = getcwd();
+        chdir($this->root.'/app');
+
+        try {
+            (new Swapper)->apply($this->root, $this->staging, $this->previous);
+
+            // The directory the request ran in was swapped; the process is back at that path afterwards
+            $this->assertSame(realpath($this->root.'/app'), realpath(getcwd()));
+        } finally {
+            chdir($before);
+        }
+    }
+
     public function test_rollback_restores_the_previous_code(): void
     {
         $swapper = new Swapper;
