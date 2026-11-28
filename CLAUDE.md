@@ -17,7 +17,7 @@ npm run build                      # production assets (npm run dev for vite)
 php artisan test                   # PHPUnit (in-memory SQLite, see phpunit.xml)
 php artisan test --filter=Name     # single test
 ./vendor/bin/pint --test           # lint check; ./vendor/bin/pint to fix
-composer analyse                   # PHPStan/Larastan, level 5 (phpstan.neon)
+composer analyse                   # PHPStan/Larastan, level 7 (phpstan.neon)
 composer check                     # pint --test + analyse + tests + composer audit (what the CI runs)
 ```
 
@@ -69,11 +69,11 @@ GitHub Actions (`.github/workflows`): `ci.yml` (Pint, PHPStan, tests on PHP 8.4 
 
 ## Static analysis
 
-`composer analyse` runs PHPStan with Larastan at level 5 over `app`, `database` and `routes` (`phpstan.neon`) and is part of `composer check` and the CI. It finds what tests miss, above all an enum compared with a string (`$payment->payment_method === 'cash'` is always false). To keep it accurate:
+`composer analyse` runs PHPStan with Larastan at level 7 over `app`, `database` and `routes` (`phpstan.neon`) and is part of `composer check` and the CI. It finds what tests miss, above all an enum compared with a string (`$payment->payment_method === 'cash'` is always false). To keep it accurate:
 - Relations need generics: `@return HasMany<Invoice, $this>` (many-to-many with the pivot: `BelongsToMany<Department, $this, MemberDepartment, 'pivot'>`); without them the related model is unknown and property access is reported.
 - Enum casts are read from the `casts()` method (`parseModelCastsMethod: true`), so keep `casts()` a plain array literal.
 - Fix findings; there is no baseline (it was removed once the last status fields became enums). Do not add one for new findings.
-- Raise the level step by step (level 6 asks for complete array/generic types).
+- Array and generic types are complete (level 6): document `array<string, mixed>`, `Builder<Model>` for scopes and so on; level 7 checks union types, so cast ids from requests (`(int) $validated['member_id']`). Raise the level step by step.
 
 ## Git Workflow
 

@@ -77,7 +77,7 @@ class CorrespondenceController extends Controller
             subject: $validated['subject'],
             body: $sanitizedBody,
             memberIds: $validated['member_ids'],
-            userId: auth()->id()
+            userId: (int) auth()->id()
         );
 
         return redirect()->route('correspondence.show', $log)
@@ -102,7 +102,7 @@ class CorrespondenceController extends Controller
             'member_id' => 'required|exists:members,id',
         ]);
 
-        $member = Member::with(['activeDepartments', 'activePaymentDetail'])->findOrFail($validated['member_id']);
+        $member = Member::with(['activeDepartments', 'activePaymentDetail'])->findOrFail((int) $validated['member_id']);
         // The preview shows exactly what would be sent, so the text is sanitized like on save
         $previewBody = $this->correspondenceService->preview(HtmlSanitizer::sanitize($validated['body']), $member);
         $previewSubject = $validated['subject']

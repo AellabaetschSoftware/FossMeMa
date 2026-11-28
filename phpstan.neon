@@ -6,7 +6,7 @@ parameters:
         - app
         - database
         - routes
-    level: 5
+    level: 7
     # Sephpa defines SephpaInputException inside Sephpa.php, so the autoloader cannot find it on its own
     scanFiles:
         - vendor/abcaeffchen/sephpa/src/Sephpa.php

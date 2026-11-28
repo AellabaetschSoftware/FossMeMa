@@ -166,7 +166,7 @@ return new class extends Migration
 
     private function fix(string $text): string
     {
-        $parts = preg_split('/(\{\{[a-z_]+(?:\.[a-z_]+)+\}\})/', $text, -1, PREG_SPLIT_DELIM_CAPTURE);
+        $parts = preg_split('/(\{\{[a-z_]+(?:\.[a-z_]+)+\}\})/', $text, -1, PREG_SPLIT_DELIM_CAPTURE) ?: [$text];
 
         foreach ($parts as $i => $part) {
             // Odd indexes hold the captured placeholders

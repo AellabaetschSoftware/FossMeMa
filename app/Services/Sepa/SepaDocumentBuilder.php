@@ -3,6 +3,7 @@
 namespace App\Services\Sepa;
 
 use AbcAeffchen\SepaUtilities\SepaUtilities;
+use AbcAeffchen\Sephpa\PaymentCollections\SepaPaymentCollection;
 use AbcAeffchen\Sephpa\SephpaDirectDebit;
 use App\Enums\SepaSequenceType;
 use App\Models\BillingRun;
@@ -97,7 +98,7 @@ class SepaDocumentBuilder
     /**
      * @param  array<string, mixed>  $data
      */
-    private function addCollection(SephpaDirectDebit $file, array $data): object
+    private function addCollection(SephpaDirectDebit $file, array $data): SepaPaymentCollection
     {
         try {
             return $file->addCollection($data);
@@ -109,7 +110,7 @@ class SepaDocumentBuilder
         }
     }
 
-    private function addPayment(object $collection, Invoice $invoice, DirectDebit $debit): void
+    private function addPayment(SepaPaymentCollection $collection, Invoice $invoice, DirectDebit $debit): void
     {
         $paymentDetail = $invoice->member->activePaymentDetail;
 

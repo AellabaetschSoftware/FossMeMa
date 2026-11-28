@@ -10,6 +10,8 @@ class AuditObserver
 {
     /**
      * Fields that should not be logged.
+     *
+     * @var array<int, string>
      */
     private array $excludedFields = [
         'password',
@@ -61,11 +63,19 @@ class AuditObserver
         $this->log($model, AuditAction::Deleted, $this->filterValues($model->getAttributes()), []);
     }
 
+    /**
+     * @param  array<string, mixed>  $oldValues
+     * @param  array<string, mixed>  $newValues
+     */
     private function log(Model $model, AuditAction $action, array $oldValues, array $newValues): void
     {
         AuditLog::record($action, $model, $oldValues, $newValues);
     }
 
+    /**
+     * @param  array<string, mixed>  $values
+     * @return array<string, mixed>
+     */
     private function filterValues(array $values): array
     {
         return collect($values)
