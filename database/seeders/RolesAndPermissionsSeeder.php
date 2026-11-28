@@ -78,6 +78,7 @@ class RolesAndPermissionsSeeder extends Seeder
 
             // Audit
             ['name' => 'audit.view', 'display_name' => 'Audit-Log ansehen', 'group_name' => 'System'],
+            ['name' => 'system.update', 'display_name' => 'Anwendung aktualisieren', 'group_name' => 'System'],
         ];
     }
 

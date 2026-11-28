@@ -19,6 +19,11 @@
 - The wizard writes its settings to `storage/app/config.php`. It is a PHP file and shows nothing when requested, but **never keep copies of it** (`config.php.bak`, `config.php~`, ...) and never put it into a backup that is publicly reachable.
 - Every request is answered from the `public/` folder (see the `.htaccess` in the root), so `vendor/`, `storage/` and the configuration cannot be requested directly. If you use another web server, point its document root to `public/` instead.
 - The wizard disappears once the installation is finished (`/install` then answers 404).
-- Updating: replace all files with those of the new release, keep the `storage/` folder, then open the application as administrator to finish the update.
+
+## Updating
+
+- **In the application (recommended):** sign in as administrator, open *Verwaltung → System-Update*, upload the new `fossmema-<version>.zip` and follow the steps. The application checks the signature and every file before it changes anything, shows the new version for confirmation, swaps the code, migrates the database and rolls back if the migration fails. Create a database backup first. This needs a PHP upload limit of 20 MB or more and a writable application folder (the page checks both).
+- **By FTP:** unpack the new release over the old one, but keep the `storage/` folder and your `.htaccess` (it is never replaced by the in-app update either; if a release changes it, the release notes say so). Then sign in as administrator: you are led to *Update abschließen*, which migrates the database. Other users see a maintenance notice until then.
+- The previous version stays in `storage/app/update/previous` until the next update.
 
 The project is licensed under the MIT license (`LICENSE`).

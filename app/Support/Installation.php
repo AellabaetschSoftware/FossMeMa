@@ -35,6 +35,19 @@ class Installation
     }
 
     /**
+     * Records a new installed version (after an update), keeping the installation date.
+     */
+    public static function setVersion(string $version): void
+    {
+        $data = is_file(self::markerPath()) ? json_decode((string) file_get_contents(self::markerPath()), true) : [];
+        $data = is_array($data) ? $data : [];
+        $data['version'] = $version;
+        $data += ['installed_at' => now()->toIso8601String()];
+
+        file_put_contents(self::markerPath(), json_encode($data, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES));
+    }
+
+    /**
      * The installed version according to the marker (null while not installed).
      */
     public static function version(): ?string

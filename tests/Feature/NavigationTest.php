@@ -41,7 +41,7 @@ class NavigationTest extends TestCase
             'Mitglieder' => ['Mitglieder', 'Abteilungen', 'Einmalige Gebühren'],
             'Abrechnung' => ['Abrechnungsläufe', 'SEPA-Exporte'],
             'Kommunikation' => ['Korrespondenz', 'Vorlagen'],
-            'Verwaltung' => ['Vereinsdaten', 'Einstellungen', 'Benutzer', 'Rollen', 'Protokoll'],
+            'Verwaltung' => ['Vereinsdaten', 'Einstellungen', 'Benutzer', 'Rollen', 'Protokoll', 'System-Update'],
         ], $this->outline($this->userWithRole('admin')));
     }
 

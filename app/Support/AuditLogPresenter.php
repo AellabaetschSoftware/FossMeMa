@@ -75,6 +75,8 @@ class AuditLogPresenter
             AuditAction::Logout => 'hat sich abgemeldet',
             AuditAction::LoginFailed => 'Anmeldeversuch fehlgeschlagen'.(isset($log->new_values['email']) ? " ({$log->new_values['email']})" : ''),
             AuditAction::Pruned => 'Protokoll bereinigt ('.($log->new_values['deleted'] ?? 0).' Einträge)',
+            AuditAction::SystemUpdated => 'hat die Anwendung von '.($log->new_values['from'] ?? '?').' auf '.($log->new_values['to'] ?? '?').' aktualisiert',
+            AuditAction::SystemUpdateFailed => 'Update'.(isset($log->new_values['to']) ? ' auf '.$log->new_values['to'] : '').' fehlgeschlagen: '.($log->new_values['reason'] ?? 'unbekannter Grund'),
         };
     }
 

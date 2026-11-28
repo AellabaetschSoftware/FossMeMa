@@ -43,6 +43,7 @@ class Navigation
                 ['label' => 'Benutzer', 'route' => 'users.index', 'active' => 'users.*', 'can' => 'users.view'],
                 ['label' => 'Rollen', 'route' => 'roles.index', 'active' => 'roles.*', 'can' => 'users.view'],
                 ['label' => 'Protokoll', 'route' => 'audit-logs.index', 'active' => 'audit-logs.*', 'can' => 'audit.view'],
+                ['label' => 'System-Update', 'route' => 'system-update.index', 'active' => 'system-update.*', 'can' => 'system.update'],
             ]],
         ];
     }

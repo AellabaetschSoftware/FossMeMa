@@ -15,6 +15,8 @@ use App\Models\SepaExport;
 use App\Models\Setting;
 use App\Models\User;
 use App\Observers\AuditObserver;
+use App\Update\ExitHandler;
+use App\Update\PhpExitHandler;
 use Illuminate\Auth\Events\Failed;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\ServiceProvider;
@@ -31,7 +33,7 @@ class AppServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
-        //
+        $this->app->bind(ExitHandler::class, PhpExitHandler::class);
     }
 
     /**
