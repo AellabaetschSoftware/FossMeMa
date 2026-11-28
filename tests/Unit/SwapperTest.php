@@ -47,6 +47,8 @@ class SwapperTest extends TestCase
             file_put_contents($dir.'/'.$directory.'/file.txt', $content.' '.$directory);
         }
 
+        file_put_contents($dir.'/public/index.php', $content.' index');
+
         foreach (Swapper::FILES as $file) {
             file_put_contents($dir.'/'.$file, $content.' '.$file);
         }
@@ -115,6 +117,72 @@ class SwapperTest extends TestCase
         } finally {
             chdir($before);
         }
+    }
+
+    public function test_public_is_never_renamed_as_a_whole(): void
+    {
+        mkdir($this->root.'/public/build', 0777, true);
+        file_put_contents($this->root.'/public/build/old.js', 'old build');
+        file_put_contents($this->root.'/public/index.php', 'old index');
+        file_put_contents($this->root.'/public/.user.ini', 'host setting');
+        mkdir($this->staging.'/public/build', 0777, true);
+        file_put_contents($this->staging.'/public/build/new.js', 'new build');
+        file_put_contents($this->staging.'/public/index.php', 'new index');
+        $inode = fileinode($this->root.'/public');
+
+        (new Swapper)->apply($this->root, $this->staging, $this->previous);
+
+        $this->assertSame($inode, fileinode($this->root.'/public'));
+        $this->assertSame('new index', file_get_contents($this->root.'/public/index.php'));
+        $this->assertFileExists($this->root.'/public/build/new.js');
+        $this->assertFileDoesNotExist($this->root.'/public/build/old.js');
+        $this->assertSame('host setting', file_get_contents($this->root.'/public/.user.ini'));
+        $this->assertSame('old index', file_get_contents($this->previous.'/public/index.php'));
+        $this->assertSame('old build', file_get_contents($this->previous.'/public/build/old.js'));
+    }
+
+    public function test_an_identical_index_php_is_left_untouched(): void
+    {
+        file_put_contents($this->root.'/public/index.php', 'same');
+        file_put_contents($this->staging.'/public/index.php', 'same');
+        $time = filemtime($this->root.'/public/index.php');
+        touch($this->root.'/public/index.php', $time - 1000);
+
+        (new Swapper)->apply($this->root, $this->staging, $this->previous);
+
+        $this->assertSame($time - 1000, filemtime($this->root.'/public/index.php'));
+    }
+
+    public function test_rollback_brings_the_old_public_entries_and_index_back(): void
+    {
+        mkdir($this->root.'/public/build', 0777, true);
+        file_put_contents($this->root.'/public/build/old.js', 'old build');
+        file_put_contents($this->root.'/public/index.php', 'old index');
+        mkdir($this->staging.'/public/build', 0777, true);
+        file_put_contents($this->staging.'/public/build/new.js', 'new build');
+        file_put_contents($this->staging.'/public/index.php', 'new index');
+
+        $swapper = new Swapper;
+        $swapper->apply($this->root, $this->staging, $this->previous);
+        $swapper->rollback($this->root, $this->previous);
+
+        $this->assertSame('old index', file_get_contents($this->root.'/public/index.php'));
+        $this->assertSame('old build', file_get_contents($this->root.'/public/build/old.js'));
+        $this->assertFileDoesNotExist($this->root.'/public/build/new.js');
+    }
+
+    public function test_a_package_without_an_index_php_is_refused_before_anything_moves(): void
+    {
+        unlink($this->staging.'/public/index.php');
+
+        try {
+            (new Swapper)->apply($this->root, $this->staging, $this->previous);
+            $this->fail('The swap should have been refused.');
+        } catch (UpdateException $e) {
+            $this->assertStringContainsString('index.php', $e->getMessage());
+        }
+
+        $this->assertSame('old app', file_get_contents($this->root.'/app/file.txt'));
     }
 
     public function test_rollback_restores_the_previous_code(): void
