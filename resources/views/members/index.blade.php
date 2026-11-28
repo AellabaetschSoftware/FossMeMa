@@ -167,7 +167,7 @@
                                         @endcan
 
                                         @can('members.delete')
-                                        <form method="POST" action="{{ route('members.destroy', $member) }}" class="inline" onsubmit="return confirm('Mitglied wirklich löschen?')">
+                                        <form method="POST" action="{{ route('members.destroy', $member) }}" class="inline" data-confirm="Mitglied wirklich löschen?">
                                             @csrf
                                             @method('DELETE')
                                             <button type="submit" class="text-red-600 dark:text-red-400 hover:text-red-900 dark:hover:text-red-300">Löschen</button>

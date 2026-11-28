@@ -39,6 +39,9 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
+        // dompdf may only read local files from this folder (default: the whole project, including .env)
+        config(['dompdf.options.chroot' => storage_path('app/pdf-assets')]);
+
         // Passwords: at least 12 characters with upper and lower case and a digit. Not "uncompromised()",
         // because that would send password hash prefixes to a third party.
         Password::defaults(fn () => Password::min(12)->mixedCase()->numbers());

@@ -109,14 +109,14 @@
 
                         <!-- Toolbar -->
                         <div id="toolbar" class="border border-b-0 border-gray-300 dark:border-gray-600 rounded-t-md bg-gray-50 dark:bg-gray-700 p-2 flex flex-wrap gap-1">
-                            <x-button variant="secondary" size="sm" class="font-bold" type="button" onclick="formatDoc('bold')" title="Fett">B</x-button>
-                            <x-button variant="secondary" size="sm" class="italic" type="button" onclick="formatDoc('italic')" title="Kursiv">I</x-button>
-                            <x-button variant="secondary" size="sm" class="underline" type="button" onclick="formatDoc('underline')" title="Unterstrichen">U</x-button>
+                            <x-button variant="secondary" size="sm" class="font-bold" type="button" data-editor-command="bold" title="Fett">B</x-button>
+                            <x-button variant="secondary" size="sm" class="italic" type="button" data-editor-command="italic" title="Kursiv">I</x-button>
+                            <x-button variant="secondary" size="sm" class="underline" type="button" data-editor-command="underline" title="Unterstrichen">U</x-button>
                             <span class="border-l border-gray-300 dark:border-gray-600 mx-1"></span>
-                            <x-button variant="secondary" size="sm" type="button" onclick="formatDoc('insertUnorderedList')" title="Aufzählung">&#8226; Liste</x-button>
-                            <x-button variant="secondary" size="sm" type="button" onclick="formatDoc('insertOrderedList')" title="Nummerierung">1. Liste</x-button>
+                            <x-button variant="secondary" size="sm" type="button" data-editor-command="insertUnorderedList" title="Aufzählung">&#8226; Liste</x-button>
+                            <x-button variant="secondary" size="sm" type="button" data-editor-command="insertOrderedList" title="Nummerierung">1. Liste</x-button>
                             <span class="border-l border-gray-300 dark:border-gray-600 mx-1"></span>
-                            <select onchange="formatBlock(this.value); this.value='';" aria-label="Überschrift einfügen" class="rounded-md border border-gray-300 bg-white px-2 py-1 text-sm text-gray-700 shadow-xs dark:border-gray-600 dark:bg-gray-800 dark:text-gray-200">
+                            <select data-editor-block aria-label="Überschrift einfügen" class="rounded-md border border-gray-300 bg-white px-2 py-1 text-sm text-gray-700 shadow-xs dark:border-gray-600 dark:bg-gray-800 dark:text-gray-200">
                                 <option value="">Überschrift</option>
                                 <option value="h1">H1</option>
                                 <option value="h2">H2</option>
@@ -124,9 +124,9 @@
                                 <option value="p">Normal</option>
                             </select>
                             <span class="border-l border-gray-300 dark:border-gray-600 mx-1"></span>
-                            <x-button variant="secondary" size="sm" type="button" onclick="formatDoc('justifyLeft')" title="Linksbündig">&#8676;</x-button>
-                            <x-button variant="secondary" size="sm" type="button" onclick="formatDoc('justifyCenter')" title="Zentriert">&#8596;</x-button>
-                            <x-button variant="secondary" size="sm" type="button" onclick="formatDoc('justifyRight')" title="Rechtsbündig">&#8677;</x-button>
+                            <x-button variant="secondary" size="sm" type="button" data-editor-command="justifyLeft" title="Linksbündig">&#8676;</x-button>
+                            <x-button variant="secondary" size="sm" type="button" data-editor-command="justifyCenter" title="Zentriert">&#8596;</x-button>
+                            <x-button variant="secondary" size="sm" type="button" data-editor-command="justifyRight" title="Rechtsbündig">&#8677;</x-button>
                         </div>
 
                         <!-- Contenteditable editor -->
@@ -150,72 +150,4 @@
             </form>
         </div>
     </div>
-
-    <style>
-        #editor ul { list-style-type: disc; padding-left: 1.5em; margin: 0.5em 0; }
-        #editor ol { list-style-type: decimal; padding-left: 1.5em; margin: 0.5em 0; }
-        #editor li { display: list-item; }
-    </style>
-
-    <script>
-        function formatDoc(cmd) {
-            document.execCommand(cmd, false, null);
-            document.getElementById('editor').focus();
-        }
-
-        function formatBlock(tag) {
-            if (tag) {
-                document.execCommand('formatBlock', false, '<' + tag + '>');
-                document.getElementById('editor').focus();
-            }
-        }
-
-        // Sync editor content to hidden textarea before submit
-        document.getElementById('template-form').addEventListener('submit', function() {
-            document.getElementById('body-hidden').value = document.getElementById('editor').innerHTML;
-        });
-
-        // Insert placeholders on click
-        var savedSelection = null;
-        var editorEl = document.getElementById('editor');
-
-        // Track selection changes continuously while editor is focused
-        document.addEventListener('selectionchange', function() {
-            var sel = window.getSelection();
-            if (sel.rangeCount > 0 && editorEl.contains(sel.anchorNode)) {
-                savedSelection = sel.getRangeAt(0).cloneRange();
-            }
-        });
-
-        document.querySelectorAll('.placeholder-insert').forEach(function(el) {
-            el.addEventListener('mousedown', function(e) {
-                e.preventDefault(); // Prevent editor blur
-            });
-            el.addEventListener('click', function(e) {
-                e.preventDefault();
-                var placeholder = this.dataset.placeholder;
-
-                // Restore saved selection or place at end
-                if (savedSelection && editorEl.contains(savedSelection.startContainer)) {
-                    var sel = window.getSelection();
-                    sel.removeAllRanges();
-                    sel.addRange(savedSelection);
-                } else {
-                    editorEl.focus();
-                    // Place cursor at end
-                    var sel = window.getSelection();
-                    sel.selectAllChildren(editorEl);
-                    sel.collapseToEnd();
-                }
-
-                document.execCommand('insertText', false, placeholder);
-
-                // Update saved selection after insertion
-                var sel = window.getSelection();
-                if (sel.rangeCount > 0) {
-                    savedSelection = sel.getRangeAt(0).cloneRange();
-                }
-            });
-        });
-    </script>
 </x-app-layout>

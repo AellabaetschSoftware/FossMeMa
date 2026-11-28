@@ -52,6 +52,27 @@ php artisan migrate --seed --force
 php artisan app:create-admin
 ```
 
+## Production checklist
+
+Start from `.env.production.example`, then:
+
+```bash
+composer install --no-dev --optimize-autoloader
+npm ci && npm run build
+php artisan migrate --seed --force
+php artisan app:create-admin
+php artisan config:cache && php artisan route:cache && php artisan view:cache
+php artisan app:security-check
+```
+
+`app:security-check` verifies debug mode, `APP_KEY`, https, secure session cookies, mail and the absence of the development admin; run it after every deployment. Further points that the application cannot check itself:
+
+- **Serve only over HTTPS** and redirect http to https. The application sends HSTS for https requests; behind a reverse proxy configure the trusted proxies so it recognizes https.
+- **Back up `APP_KEY` together with the database.** It encrypts IBANs, BICs and the SMTP password; without it these values cannot be restored.
+- **Point the web server at `public/`** only, and keep `.env`, `storage/` and `database/` unreachable from the web.
+- **Updates:** run `composer audit` and `npm audit` regularly and update promptly when advisories appear.
+- The application sets security headers and a strict Content-Security-Policy itself; do not weaken them in the web server.
+
 ## Development credentials
 
 Only in the `local` and `testing` environments `php artisan migrate --seed` also loads demo data and this admin. **Never use these credentials outside development.**

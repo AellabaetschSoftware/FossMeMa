@@ -95,7 +95,7 @@
                                 @csrf
                                 @method('PATCH')
                                 <input type="hidden" name="status" value="submitted">
-                                <x-button variant="primary" type="submit" onclick="return confirm('Status auf eingereicht setzen?')">
+                                <x-button variant="primary" type="submit" data-confirm="Status auf eingereicht setzen?">
                                     Als eingereicht markieren
                                 </x-button>
                             </form>
@@ -106,7 +106,7 @@
                                 @csrf
                                 @method('PATCH')
                                 <input type="hidden" name="status" value="processed">
-                                <x-button variant="success" type="submit" onclick="return confirm('Alle Transaktionen als erfolgreich verarbeitet markieren?')">
+                                <x-button variant="success" type="submit" data-confirm="Alle Transaktionen als erfolgreich verarbeitet markieren?">
                                     Als verarbeitet markieren
                                 </x-button>
                             </form>
@@ -114,7 +114,7 @@
                                 @csrf
                                 @method('PATCH')
                                 <input type="hidden" name="status" value="rejected">
-                                <x-button variant="danger" type="submit" onclick="return confirm('Export als abgelehnt markieren?')">
+                                <x-button variant="danger" type="submit" data-confirm="Export als abgelehnt markieren?">
                                     Als abgelehnt markieren
                                 </x-button>
                             </form>

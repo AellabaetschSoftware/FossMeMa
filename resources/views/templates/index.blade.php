@@ -118,7 +118,7 @@
                                         @endcan
 
                                         @can('templates.delete')
-                                        <form method="POST" action="{{ route('templates.destroy', $template) }}" class="inline" onsubmit="return confirm('Vorlage wirklich löschen?')">
+                                        <form method="POST" action="{{ route('templates.destroy', $template) }}" class="inline" data-confirm="Vorlage wirklich löschen?">
                                             @csrf
                                             @method('DELETE')
                                             <button type="submit" class="text-red-600 dark:text-red-400 hover:text-red-900 dark:hover:text-red-300">Löschen</button>

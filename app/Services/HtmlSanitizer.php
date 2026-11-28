@@ -2,170 +2,75 @@
 
 namespace App\Services;
 
+use App\Support\StyleAttributeSanitizer;
+use Symfony\Component\HtmlSanitizer\HtmlSanitizer as SymfonyHtmlSanitizer;
+use Symfony\Component\HtmlSanitizer\HtmlSanitizerConfig;
+
+/**
+ * Cleans HTML from the rich text editor (templates, letters) with an allow list.
+ *
+ * Built on symfony/html-sanitizer: only the listed elements and attributes survive, links may only
+ * use http, https, mailto and tel, images only https and data URIs, `style` is reduced to formatting
+ * properties and every link gets rel="noopener noreferrer". Everything else is removed; the text of
+ * harmless wrapper elements is kept; unknown elements and script, style, iframe, ... are dropped with their content.
+ */
 class HtmlSanitizer
 {
-    /**
-     * Allowed HTML tags for the WYSIWYG editor.
-     */
-    private const ALLOWED_TAGS = [
-        'p', 'br', 'b', 'strong', 'i', 'em', 'u', 'ul', 'ol', 'li',
-        'h1', 'h2', 'h3', 'h4', 'h5', 'h6',
-        'a', 'span', 'div', 'blockquote', 'hr',
-        'table', 'tr', 'td', 'th', 'thead', 'tbody', 'tfoot',
-        'sub', 'sup', 'img',
+    /** Elements that are removed together with their content. */
+    private const DROPPED_ELEMENTS = [
+        'script', 'style', 'iframe', 'object', 'embed', 'applet', 'form', 'input', 'textarea', 'select',
+        'button', 'link', 'meta', 'base', 'svg', 'math', 'template', 'noscript', 'title', 'head',
     ];
 
-    /**
-     * Allowed attributes per tag (or '*' for all tags).
-     */
-    private const ALLOWED_ATTRIBUTES = [
-        '*' => ['class', 'style', 'id', 'title', 'dir', 'lang'],
-        'a' => ['href', 'target', 'rel'],
-        'img' => ['src', 'alt', 'width', 'height'],
-        'td' => ['colspan', 'rowspan', 'align', 'valign'],
-        'th' => ['colspan', 'rowspan', 'align', 'valign'],
-        'table' => ['border', 'cellpadding', 'cellspacing', 'width'],
+    /** Harmless wrappers (e.g. from pasted Word/Docs text): the tag goes, its content stays. */
+    private const UNWRAPPED_ELEMENTS = [
+        'font', 'center', 'strike', 's', 'del', 'ins', 'mark', 'small', 'big', 'code', 'pre', 'tt', 'kbd', 'samp',
+        'section', 'article', 'header', 'footer', 'nav', 'main', 'aside', 'figure', 'figcaption', 'label',
+        'abbr', 'cite', 'q', 'address', 'caption', 'colgroup', 'col', 'dl', 'dt', 'dd', 'time', 'details', 'summary',
     ];
 
-    /**
-     * Dangerous URI schemes that are blocked in href/src.
-     */
-    private const DANGEROUS_SCHEMES = [
-        'javascript:', 'vbscript:', 'data:text/html',
-    ];
+    private static ?SymfonyHtmlSanitizer $sanitizer = null;
 
-    /**
-     * Sanitize HTML content and keep only safe tags/attributes.
-     */
     public static function sanitize(?string $html): string
     {
         if ($html === null || $html === '') {
             return '';
         }
 
-        // Remove completely: script, iframe, object, embed, form, input, textarea, select, button, link, meta, base, applet, svg, math
-        $html = preg_replace('/<\s*(script|iframe|object|embed|form|input|textarea|select|button|link|meta|base|applet|svg|math)\b[^>]*>.*?<\s*\/\s*\1\s*>/is', '', $html);
-        // Also remove self-closing variants
-        $html = preg_replace('/<\s*(script|iframe|object|embed|form|input|textarea|select|button|link|meta|base|applet|svg|math)\b[^>]*\/?>/is', '', $html);
-
-        // Use DOMDocument for clean attribute filtering
-        $dom = new \DOMDocument('1.0', 'UTF-8');
-        libxml_use_internal_errors(true);
-
-        // Load HTML into DOMDocument (with UTF-8 encoding)
-        $wrappedHtml = '<!DOCTYPE html><html><head><meta charset="UTF-8"></head><body>'.$html.'</body></html>';
-        $dom->loadHTML($wrappedHtml, LIBXML_HTML_NOIMPLIED | LIBXML_HTML_NODEFDTD | LIBXML_NOERROR);
-        libxml_clear_errors();
-
-        $body = $dom->getElementsByTagName('body')->item(0);
-        if (! $body) {
-            return '';
-        }
-
-        self::sanitizeNode($body);
-
-        // Return the body content as HTML
-        $result = '';
-        foreach ($body->childNodes as $child) {
-            $result .= $dom->saveHTML($child);
-        }
-
-        return trim($result);
+        return trim((self::$sanitizer ??= new SymfonyHtmlSanitizer(self::config()))->sanitize($html));
     }
 
-    /**
-     * Sanitize DOM nodes recursively.
-     */
-    private static function sanitizeNode(\DOMNode $node): void
+    private static function config(): HtmlSanitizerConfig
     {
-        $toRemove = [];
+        $config = (new HtmlSanitizerConfig)
+            ->allowLinkSchemes(['http', 'https', 'mailto', 'tel'])
+            ->allowMediaSchemes(['https', 'data'])
+            ->allowRelativeLinks(false)
+            ->allowRelativeMedias(false)
+            ->withMaxInputLength(1_000_000)
+            ->withAttributeSanitizer(new StyleAttributeSanitizer)
+            ->forceAttribute('a', 'rel', 'noopener noreferrer');
 
-        foreach ($node->childNodes as $child) {
-            if ($child instanceof \DOMElement) {
-                $tagName = strtolower($child->tagName);
+        $global = ['class', 'style', 'title', 'dir', 'lang'];
 
-                if (! in_array($tagName, self::ALLOWED_TAGS, true)) {
-                    // Remove the tag but keep its children (preserve text content)
-                    $toRemove[] = $child;
-
-                    continue;
-                }
-
-                // Filter attributes
-                self::sanitizeAttributes($child, $tagName);
-
-                // Sanitize children recursively
-                self::sanitizeNode($child);
-            } elseif ($child instanceof \DOMComment) {
-                // Remove HTML comments
-                $toRemove[] = $child;
-            }
+        foreach (['p', 'br', 'b', 'strong', 'i', 'em', 'u', 'ul', 'ol', 'li', 'h1', 'h2', 'h3', 'h4', 'h5', 'h6',
+            'span', 'div', 'blockquote', 'hr', 'sub', 'sup', 'tr', 'thead', 'tbody', 'tfoot'] as $element) {
+            $config = $config->allowElement($element, $global);
         }
 
-        // Process removed elements (move children to the parent)
-        foreach ($toRemove as $element) {
-            if ($element instanceof \DOMElement) {
-                // Insert the removed element's children before the element
-                while ($element->firstChild) {
-                    $node->insertBefore($element->firstChild, $element);
-                }
-            }
-            $node->removeChild($element);
-        }
-    }
-
-    /**
-     * Keep only allowed attributes and block dangerous URIs.
-     */
-    private static function sanitizeAttributes(\DOMElement $element, string $tagName): void
-    {
-        $allowedGlobal = self::ALLOWED_ATTRIBUTES['*'] ?? [];
-        $allowedForTag = self::ALLOWED_ATTRIBUTES[$tagName] ?? [];
-        $allowedAttrs = array_merge($allowedGlobal, $allowedForTag);
-
-        $toRemove = [];
-
-        /** @var \DOMAttr $attr */
-        foreach ($element->attributes as $attr) {
-            $attrName = strtolower($attr->name);
-
-            // Remove all on* event handlers
-            if (str_starts_with($attrName, 'on')) {
-                $toRemove[] = $attr->name;
-
-                continue;
-            }
-
-            // Remove disallowed attributes
-            if (! in_array($attrName, $allowedAttrs, true)) {
-                $toRemove[] = $attr->name;
-
-                continue;
-            }
-
-            // Check URI attributes for dangerous schemes
-            if (in_array($attrName, ['href', 'src', 'action'], true)) {
-                $value = strtolower(trim($attr->value));
-                foreach (self::DANGEROUS_SCHEMES as $scheme) {
-                    if (str_starts_with($value, $scheme)) {
-                        $toRemove[] = $attr->name;
-
-                        break;
-                    }
-                }
-            }
-
-            // Check the style attribute for expression() and url(javascript:)
-            if ($attrName === 'style') {
-                $styleValue = strtolower($attr->value);
-                if (preg_match('/expression\s*\(|javascript\s*:|vbscript\s*:/i', $styleValue)) {
-                    $toRemove[] = $attr->name;
-                }
-            }
+        foreach (self::UNWRAPPED_ELEMENTS as $element) {
+            $config = $config->blockElement($element);
         }
 
-        foreach ($toRemove as $attrName) {
-            $element->removeAttribute($attrName);
+        foreach (self::DROPPED_ELEMENTS as $element) {
+            $config = $config->dropElement($element);
         }
+
+        return $config
+            ->allowElement('a', [...$global, 'href'])
+            ->allowElement('img', [...$global, 'src', 'alt', 'width', 'height'])
+            ->allowElement('td', [...$global, 'colspan', 'rowspan', 'align', 'valign'])
+            ->allowElement('th', [...$global, 'colspan', 'rowspan', 'align', 'valign'])
+            ->allowElement('table', [...$global, 'border', 'cellpadding', 'cellspacing', 'width']);
     }
 }

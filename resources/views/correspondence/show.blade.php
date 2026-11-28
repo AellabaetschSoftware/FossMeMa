@@ -100,7 +100,7 @@
                             @if ($correspondence->status === 'draft')
                                 @can('correspondence.send')
                                 <form method="POST" action="{{ route('correspondence.send', $correspondence) }}"
-                                    onsubmit="return confirm('{{ $correspondence->type === 'email' ? 'E-Mails jetzt versenden?' : 'Serienbrief-PDF jetzt erstellen?' }}')">
+                                    data-confirm="{{ $correspondence->type === 'email' ? 'E-Mails jetzt versenden?' : 'Serienbrief-PDF jetzt erstellen?' }}">
                                     @csrf
                                     <x-button variant="success" type="submit">
                                         {{ $correspondence->type === 'email' ? 'E-Mails versenden' : 'PDF erstellen' }}

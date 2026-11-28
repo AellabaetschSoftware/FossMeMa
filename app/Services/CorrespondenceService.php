@@ -10,6 +10,7 @@ use App\Models\Member;
 use App\Models\Setting;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Storage;
 
@@ -133,6 +134,8 @@ class CorrespondenceService
         }
 
         $club = Club::instance();
+
+        File::ensureDirectoryExists((string) config('dompdf.options.chroot'));
 
         $pdf = Pdf::loadView('correspondence.pdf-letter', [
             'pages' => $pages,
