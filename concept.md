@@ -1030,6 +1030,10 @@ Tiptap (WYSIWYG)                eigener contenteditable-Editor, Inhalt wird mit
 Laravel 11 (PHP 8.2+)           Laravel 12, PHP 8.4 oder neuer
 PhpSpreadsheet                  openspout ^5 (PhpSpreadsheet braucht ext-gd)
 Laravel Dusk                    nicht installiert, nur PHPUnit
+jschaedl/iban-validation        SepaUtilities::checkIBAN() (bereits über Sephpa
+                                installiert), Regel App\Rules\ValidIban
+Laravel Breeze                  nur als Vorlage genutzt, nicht mehr als
+                                Abhängigkeit installiert (ebenso Sail, axios)
 settings.group                  Spalte heißt setting_group
 Chart.js und Schrift            lokal über Vite eingebunden (keine Anfragen an
                                 Drittserver)

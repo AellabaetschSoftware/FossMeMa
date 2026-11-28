@@ -2,9 +2,8 @@
 
 namespace App\Rules;
 
+use AbcAeffchen\SepaUtilities\SepaUtilities;
 use Closure;
-use Iban\Validation\Iban;
-use Iban\Validation\Validator;
 use Illuminate\Contracts\Validation\ValidationRule;
 
 class ValidIban implements ValidationRule
@@ -15,13 +14,8 @@ class ValidIban implements ValidationRule
             return;
         }
 
-        // Strip whitespace for validation
-        $cleaned = str_replace(' ', '', $value);
-
-        $validator = new Validator;
-        $iban = new Iban($cleaned);
-
-        if (! $validator->validate($iban)) {
+        // SepaUtilities strips whitespace itself and checks format and checksum
+        if (SepaUtilities::checkIBAN((string) $value) === false) {
             $fail('Die eingegebene IBAN ist ungültig.');
         }
     }

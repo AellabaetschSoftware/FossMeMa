@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project
 
-FossMeMa: free/open-source membership management for clubs (German-language UI, code and docs). Laravel 12 (PHP 8.4+), Blade + Tailwind + Alpine.js, Laravel Breeze auth, Spatie Permission for roles. `concept.md` holds the original concept/ER diagram and FOSS license vetting for dependencies (new dependencies must be FOSS-licensed).
+FossMeMa: free/open-source membership management for clubs (German-language UI, code and docs). Laravel 12 (PHP 8.4+), Blade + Tailwind + Alpine.js, Breeze-derived auth (Breeze itself is no longer a dependency), Spatie Permission for roles. `concept.md` holds the original concept/ER diagram and FOSS license vetting for dependencies (new dependencies must be FOSS-licensed).
 
 ## Commands
 
