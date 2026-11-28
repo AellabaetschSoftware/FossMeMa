@@ -29,6 +29,8 @@ class CorrespondenceRecipient extends Model
 
     /**
      * Correspondence entry.
+     *
+     * @return BelongsTo<CorrespondenceLog, $this>
      */
     public function correspondenceLog(): BelongsTo
     {
@@ -37,6 +39,8 @@ class CorrespondenceRecipient extends Model
 
     /**
      * Member.
+     *
+     * @return BelongsTo<Member, $this>
      */
     public function member(): BelongsTo
     {

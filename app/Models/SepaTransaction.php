@@ -34,11 +34,17 @@ class SepaTransaction extends Model
         ];
     }
 
+    /**
+     * @return BelongsTo<SepaExport, $this>
+     */
     public function sepaExport(): BelongsTo
     {
         return $this->belongsTo(SepaExport::class);
     }
 
+    /**
+     * @return BelongsTo<Invoice, $this>
+     */
     public function invoice(): BelongsTo
     {
         return $this->belongsTo(Invoice::class);
@@ -47,6 +53,8 @@ class SepaTransaction extends Model
     /**
      * The member, including soft-deleted ones. If the member no longer exists at all,
      * a placeholder is returned so that pages showing historic records do not fail.
+     *
+     * @return BelongsTo<Member, $this>
      */
     public function member(): BelongsTo
     {

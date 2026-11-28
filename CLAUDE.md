@@ -17,7 +17,8 @@ npm run build                      # production assets (npm run dev for vite)
 php artisan test                   # PHPUnit (in-memory SQLite, see phpunit.xml)
 php artisan test --filter=Name     # single test
 ./vendor/bin/pint --test           # lint check; ./vendor/bin/pint to fix
-composer check                     # pint --test + tests + composer audit (what the CI runs)
+composer analyse                   # PHPStan/Larastan, level 5 (phpstan.neon)
+composer check                     # pint --test + analyse + tests + composer audit (what the CI runs)
 ```
 
 `.agents/skills/*/SKILL.md` contain manual testing notes (dev setup, app testing, SEPA billing testing).
@@ -64,7 +65,15 @@ Outcome of the dependency review (PRs #27, #28). Keep the dependency footprint s
 
 ## CI
 
-GitHub Actions (`.github/workflows`): `ci.yml` (Pint, tests on PHP 8.4 and 8.5 with SQLite, and on MariaDB 11; write tests so they pass on both: no SQLite-only statements, data within the column lengths) on every push to `main` and every pull request, `audit.yml` (composer/npm audit, also weekly), `dependabot.yml` for update PRs. Run `composer check` before pushing; a red check must be fixed before the PR is merged. Never pin the workflow to secrets or give it write permissions.
+GitHub Actions (`.github/workflows`): `ci.yml` (Pint, PHPStan, tests on PHP 8.4 and 8.5 with SQLite, and on MariaDB 11; write tests so they pass on both: no SQLite-only statements, data within the column lengths) on every push to `main` and every pull request, `audit.yml` (composer/npm audit, also weekly), `dependabot.yml` for update PRs. Run `composer check` before pushing; a red check must be fixed before the PR is merged. Never pin the workflow to secrets or give it write permissions.
+
+## Static analysis
+
+`composer analyse` runs PHPStan with Larastan at level 5 over `app`, `database` and `routes` (`phpstan.neon`) and is part of `composer check` and the CI. It finds what tests miss, above all an enum compared with a string (`$payment->payment_method === 'cash'` is always false). To keep it accurate:
+- Relations need generics: `@return HasMany<Invoice, $this>` (many-to-many with the pivot: `BelongsToMany<Department, $this, MemberDepartment, 'pivot'>`); without them the related model is unknown and property access is reported.
+- Enum casts are read from the `casts()` method (`parseModelCastsMethod: true`), so keep `casts()` a plain array literal.
+- Fix findings instead of adding them to `phpstan-baseline.neon`. The baseline only holds ten `match.alwaysTrue` findings on status fields that are still strings; they vanish when those become enums, then delete the file and its entry in `phpstan.neon`.
+- Raise the level step by step (level 6 asks for complete array/generic types).
 
 ## Git Workflow
 

@@ -36,6 +36,9 @@ class Invoice extends Model
         ];
     }
 
+    /**
+     * @return BelongsTo<BillingRun, $this>
+     */
     public function billingRun(): BelongsTo
     {
         return $this->belongsTo(BillingRun::class);
@@ -44,6 +47,8 @@ class Invoice extends Model
     /**
      * The member, including soft-deleted ones. If the member no longer exists at all,
      * a placeholder is returned so that pages showing historic records do not fail.
+     *
+     * @return BelongsTo<Member, $this>
      */
     public function member(): BelongsTo
     {
@@ -54,11 +59,17 @@ class Invoice extends Model
         ]);
     }
 
+    /**
+     * @return HasMany<InvoiceItem, $this>
+     */
     public function items(): HasMany
     {
         return $this->hasMany(InvoiceItem::class);
     }
 
+    /**
+     * @return HasMany<SepaTransaction, $this>
+     */
     public function sepaTransactions(): HasMany
     {
         return $this->hasMany(SepaTransaction::class);

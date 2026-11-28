@@ -34,6 +34,8 @@ class CorrespondenceLog extends Model
 
     /**
      * Template.
+     *
+     * @return BelongsTo<Template, $this>
      */
     public function template(): BelongsTo
     {
@@ -42,6 +44,8 @@ class CorrespondenceLog extends Model
 
     /**
      * Sent by (user).
+     *
+     * @return BelongsTo<User, $this>
      */
     public function sender(): BelongsTo
     {
@@ -50,6 +54,8 @@ class CorrespondenceLog extends Model
 
     /**
      * Recipients.
+     *
+     * @return HasMany<CorrespondenceRecipient, $this>
      */
     public function recipients(): HasMany
     {

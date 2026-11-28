@@ -10,6 +10,8 @@ use Illuminate\Database\Eloquent\Concerns\HasVersion4Uuids;
  *
  * The integer id stays the primary key for relations and internal use.
  * This is defense in depth only; access control is still enforced by permissions.
+ *
+ * @property string $uuid
  */
 trait HasPublicUuid
 {

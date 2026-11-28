@@ -116,6 +116,8 @@ class PaymentDetail extends Model
     /**
      * The member, including soft-deleted ones. If the member no longer exists at all,
      * a placeholder is returned so that pages showing historic records do not fail.
+     *
+     * @return BelongsTo<Member, $this>
      */
     public function member(): BelongsTo
     {

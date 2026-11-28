@@ -24,6 +24,8 @@ class Document extends Model
 
     /**
      * Polymorphic relation to the owning object.
+     *
+     * @return MorphTo<Model, $this>
      */
     public function documentable(): MorphTo
     {
@@ -32,6 +34,8 @@ class Document extends Model
 
     /**
      * User who uploaded the document.
+     *
+     * @return BelongsTo<User, $this>
      */
     public function uploader(): BelongsTo
     {

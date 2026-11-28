@@ -34,6 +34,8 @@ class Template extends Model
 
     /**
      * Created by (user).
+     *
+     * @return BelongsTo<User, $this>
      */
     public function creator(): BelongsTo
     {
@@ -42,6 +44,8 @@ class Template extends Model
 
     /**
      * Last edited by (user).
+     *
+     * @return BelongsTo<User, $this>
      */
     public function updater(): BelongsTo
     {
@@ -50,6 +54,8 @@ class Template extends Model
 
     /**
      * Correspondence entries that use this template.
+     *
+     * @return HasMany<CorrespondenceLog, $this>
      */
     public function correspondenceLogs(): HasMany
     {

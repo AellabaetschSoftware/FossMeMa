@@ -31,21 +31,33 @@ class InvoiceItem extends Model
         ];
     }
 
+    /**
+     * @return BelongsTo<Invoice, $this>
+     */
     public function invoice(): BelongsTo
     {
         return $this->belongsTo(Invoice::class);
     }
 
+    /**
+     * @return BelongsTo<Department, $this>
+     */
     public function department(): BelongsTo
     {
         return $this->belongsTo(Department::class);
     }
 
+    /**
+     * @return BelongsTo<FeeStructure, $this>
+     */
     public function feeStructure(): BelongsTo
     {
         return $this->belongsTo(FeeStructure::class);
     }
 
+    /**
+     * @return BelongsTo<OneTimeFee, $this>
+     */
     public function oneTimeFee(): BelongsTo
     {
         return $this->belongsTo(OneTimeFee::class);

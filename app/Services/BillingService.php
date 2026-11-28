@@ -46,7 +46,7 @@ class BillingService
             }
 
             $totalAmount = array_sum(array_column($items, 'amount'));
-            $paymentMethod = $member->activePaymentDetail?->payment_method ?? PaymentMethod::BankTransfer;
+            $paymentMethod = $member->activePaymentDetail->payment_method ?? PaymentMethod::BankTransfer;
 
             $preview[] = [
                 'member' => $member,

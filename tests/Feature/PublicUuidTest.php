@@ -6,6 +6,7 @@ use App\Models\AuditLog;
 use App\Models\Concerns\HasPublicUuid;
 use App\Models\Role;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\Pivot;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Schema;
@@ -117,7 +118,8 @@ class PublicUuidTest extends TestCase
         foreach (glob(app_path('Models/*.php')) as $file) {
             $class = 'App\\Models\\'.basename($file, '.php');
 
-            if (is_subclass_of($class, Model::class)) {
+            // Pivot models only describe the columns of a join table, which has no uuid of its own
+            if (is_subclass_of($class, Model::class) && ! is_subclass_of($class, Pivot::class)) {
                 $models[] = $class;
             }
         }

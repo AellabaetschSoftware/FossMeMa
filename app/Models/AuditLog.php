@@ -59,6 +59,8 @@ class AuditLog extends Model
 
     /**
      * User who made the change.
+     *
+     * @return BelongsTo<User, $this>
      */
     public function user(): BelongsTo
     {
@@ -67,6 +69,8 @@ class AuditLog extends Model
 
     /**
      * Polymorphic relation to the changed object.
+     *
+     * @return MorphTo<Model, $this>
      */
     public function auditable(): MorphTo
     {
@@ -180,7 +184,7 @@ class AuditLog extends Model
      */
     public function getActorLabelAttribute(): string
     {
-        return $this->user?->name ?? ($this->action === 'login_failed' ? 'Nicht angemeldet' : 'System');
+        return $this->user->name ?? ($this->action === 'login_failed' ? 'Nicht angemeldet' : 'System');
     }
 
     /**

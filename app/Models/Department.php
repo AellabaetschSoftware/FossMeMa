@@ -8,6 +8,9 @@ use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
+/**
+ * @property-read MemberDepartment $pivot  the membership, present when the department was loaded through a member's relation
+ */
 class Department extends Model
 {
     use HasPublicUuid, SoftDeletes;
@@ -30,6 +33,8 @@ class Department extends Model
 
     /**
      * Users who manage this department.
+     *
+     * @return BelongsToMany<User, $this>
      */
     public function users(): BelongsToMany
     {
@@ -39,6 +44,8 @@ class Department extends Model
 
     /**
      * Fee structures of this department.
+     *
+     * @return HasMany<FeeStructure, $this>
      */
     public function feeStructures(): HasMany
     {
@@ -47,6 +54,8 @@ class Department extends Model
 
     /**
      * Active fee structures.
+     *
+     * @return HasMany<FeeStructure, $this>
      */
     public function activeFeeStructures(): HasMany
     {
@@ -61,16 +70,21 @@ class Department extends Model
 
     /**
      * Members of this department.
+     *
+     * @return BelongsToMany<Member, $this, MemberDepartment, 'pivot'>
      */
     public function members(): BelongsToMany
     {
         return $this->belongsToMany(Member::class, 'member_department')
+            ->using(MemberDepartment::class)
             ->withPivot(['fee_structure_id', 'joined_at', 'left_at', 'notes'])
             ->withTimestamps();
     }
 
     /**
      * Active members (not left the department).
+     *
+     * @return BelongsToMany<Member, $this, MemberDepartment, 'pivot'>
      */
     public function activeMembers(): BelongsToMany
     {
