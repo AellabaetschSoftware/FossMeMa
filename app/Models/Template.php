@@ -5,6 +5,7 @@ namespace App\Models;
 use App\Enums\TemplateCategory;
 use App\Enums\TemplateType;
 use App\Models\Concerns\HasPublicUuid;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -67,17 +68,23 @@ class Template extends Model
     }
 
     /**
-     * Active templates of a given type.
+     * Active templates.
+     *
+     * @param  Builder<Template>  $query
+     * @return Builder<Template>
      */
-    public function scopeActive($query)
+    public function scopeActive(Builder $query): Builder
     {
         return $query->where('is_active', true);
     }
 
     /**
      * Filter by type.
+     *
+     * @param  Builder<Template>  $query
+     * @return Builder<Template>
      */
-    public function scopeOfType($query, string $type)
+    public function scopeOfType(Builder $query, string $type): Builder
     {
         return $query->where('type', $type);
     }
@@ -99,7 +106,9 @@ class Template extends Model
     }
 
     /**
-     * Available placeholders depending on type.
+     * Available placeholders, grouped: group label => placeholder => description.
+     *
+     * @return array<string, array<string, string>>
      */
     public static function availablePlaceholders(): array
     {

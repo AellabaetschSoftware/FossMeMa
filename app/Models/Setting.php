@@ -79,6 +79,8 @@ class Setting extends Model
 
     /**
      * Load all settings of a group.
+     *
+     * @return array<string, mixed>
      */
     public static function getGroup(string $group): array
     {

@@ -23,7 +23,7 @@ class BillingService
      * Generate a preview for a billing run.
      * Calculates the fees for all affected members.
      *
-     * @return array{members: array, totals: array}
+     * @return array{members: array<int, array{member: Member, items: array<int, array<string, mixed>>, total_amount: float|int, payment_method: PaymentMethod}>, totals: array<string, float|int>}
      */
     public function generatePreview(BillingRun $billingRun): array
     {
