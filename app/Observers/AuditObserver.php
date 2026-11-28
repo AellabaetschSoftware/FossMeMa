@@ -2,6 +2,7 @@
 
 namespace App\Observers;
 
+use App\Enums\AuditAction;
 use App\Models\AuditLog;
 use Illuminate\Database\Eloquent\Model;
 
@@ -27,7 +28,7 @@ class AuditObserver
 
     public function created(Model $model): void
     {
-        $this->log($model, 'created', [], $this->filterValues($model->getAttributes()));
+        $this->log($model, AuditAction::Created, [], $this->filterValues($model->getAttributes()));
     }
 
     public function updated(Model $model): void
@@ -52,15 +53,15 @@ class AuditObserver
             return;
         }
 
-        $this->log($model, 'updated', $oldValues, $newValues);
+        $this->log($model, AuditAction::Updated, $oldValues, $newValues);
     }
 
     public function deleted(Model $model): void
     {
-        $this->log($model, 'deleted', $this->filterValues($model->getAttributes()), []);
+        $this->log($model, AuditAction::Deleted, $this->filterValues($model->getAttributes()), []);
     }
 
-    private function log(Model $model, string $action, array $oldValues, array $newValues): void
+    private function log(Model $model, AuditAction $action, array $oldValues, array $newValues): void
     {
         AuditLog::record($action, $model, $oldValues, $newValues);
     }

@@ -20,12 +20,12 @@
                         </div>
                         <div>
                             <dt class="text-sm text-gray-500 dark:text-gray-400">Aktion</dt>
-                            <dd class="mt-1"><x-badge :color="$log->action_color">{{ $log->action_label }}</x-badge></dd>
+                            <dd class="mt-1"><x-badge :color="$log->action->badgeColor()">{{ $log->action->label() }}</x-badge></dd>
                         </div>
                         <div>
                             <dt class="text-sm text-gray-500 dark:text-gray-400">Benutzer</dt>
                             <dd class="mt-1 text-sm text-gray-900 dark:text-gray-100">
-                                {{ $log->actor_label }}
+                                {{ $log->present()->actor() }}
                                 @if ($log->user)
                                     <span class="block text-xs text-gray-500 dark:text-gray-400">{{ $log->user->email }}</span>
                                 @endif
@@ -34,7 +34,7 @@
                         <div>
                             <dt class="text-sm text-gray-500 dark:text-gray-400">Objekt</dt>
                             <dd class="mt-1 text-sm text-gray-900 dark:text-gray-100">
-                                {{ $log->auditable_type_label }}{{ $log->auditable_id ? ' #'.$log->auditable_id : '' }}
+                                {{ $log->present()->typeLabel() }}{{ $log->auditable_id ? ' #'.$log->auditable_id : '' }}
                                 @if ($log->auditable_uuid)
                                     <span class="block break-all font-mono text-xs text-gray-500 dark:text-gray-400">{{ $log->auditable_uuid }}</span>
                                 @endif
@@ -46,7 +46,7 @@
                         </div>
                         <div class="sm:col-span-2">
                             <dt class="text-sm text-gray-500 dark:text-gray-400">Zusammenfassung</dt>
-                            <dd class="mt-1 text-sm text-gray-900 dark:text-gray-100">{{ $log->actor_label }} {{ $log->summary }}</dd>
+                            <dd class="mt-1 text-sm text-gray-900 dark:text-gray-100">{{ $log->present()->actor() }} {{ $log->present()->summary() }}</dd>
                         </div>
                     </dl>
                 </div>
@@ -62,7 +62,7 @@
                         </div>
                         <div>
                             <dt class="text-sm text-gray-500 dark:text-gray-400">Browser und System</dt>
-                            <dd class="mt-1 text-sm text-gray-900 dark:text-gray-100">{{ $log->client_description }}</dd>
+                            <dd class="mt-1 text-sm text-gray-900 dark:text-gray-100">{{ $log->present()->client() }}</dd>
                         </div>
                         <div class="sm:col-span-2">
                             <dt class="text-sm text-gray-500 dark:text-gray-400">User-Agent</dt>
@@ -72,19 +72,19 @@
                 </div>
             </div>
 
-            @php($changes = $log->changes)
+            @php($changes = $log->present()->changes())
             @if ($changes)
                 <div class="bg-white dark:bg-gray-800 overflow-hidden rounded-md border border-gray-200 dark:border-gray-700">
                     <div class="p-6">
                         <h2 class="text-lg font-medium text-gray-900 dark:text-gray-100 mb-4">
-                            {{ $log->action === 'updated' ? 'Änderungen' : 'Daten' }}
+                            {{ $log->action === \App\Enums\AuditAction::Updated ? 'Änderungen' : 'Daten' }}
                         </h2>
                         <div class="overflow-x-auto">
                             <table class="table-stack min-w-full divide-y divide-gray-200 dark:divide-gray-700">
                                 <thead>
                                     <tr>
                                         <th scope="col" class="px-3 py-2 text-left text-xs font-medium text-gray-500 dark:text-gray-400">Feld</th>
-                                        @if ($log->action === 'updated')
+                                        @if ($log->action === \App\Enums\AuditAction::Updated)
                                             <th scope="col" class="px-3 py-2 text-left text-xs font-medium text-gray-500 dark:text-gray-400">Vorher</th>
                                             <th scope="col" class="px-3 py-2 text-left text-xs font-medium text-gray-500 dark:text-gray-400">Nachher</th>
                                         @else
@@ -96,7 +96,7 @@
                                     @foreach ($changes as $change)
                                         <tr>
                                             <th scope="row" class="px-3 py-2 text-left text-sm font-medium text-gray-900 dark:text-gray-100 align-top">{{ $change['label'] }}</th>
-                                            @if ($log->action === 'updated' && ($change['added'] || $change['removed']))
+                                            @if ($log->action === \App\Enums\AuditAction::Updated && ($change['added'] || $change['removed']))
                                                 <td colspan="2" class="px-3 py-2 text-sm">
                                                     @foreach ($change['added'] as $item)
                                                         <div class="text-green-700 dark:text-green-400">+ {{ $item }}</div>
@@ -105,7 +105,7 @@
                                                         <div class="text-red-700 dark:text-red-400">- {{ $item }}</div>
                                                     @endforeach
                                                 </td>
-                                            @elseif ($log->action === 'updated')
+                                            @elseif ($log->action === \App\Enums\AuditAction::Updated)
                                                 <td class="px-3 py-2 text-sm text-red-700 dark:text-red-400 wrap-break-word">{{ $change['old'] ?? '–' }}</td>
                                                 <td class="px-3 py-2 text-sm text-green-700 dark:text-green-400 wrap-break-word">{{ $change['new'] ?? '–' }}</td>
                                             @else

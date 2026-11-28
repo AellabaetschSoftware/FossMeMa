@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use AbcAeffchen\Sephpa\SephpaInputException;
+use App\Enums\AuditAction;
 use App\Enums\BillingRunStatus;
 use App\Enums\InvoiceStatus;
 use App\Enums\SepaExportStatus;
@@ -87,7 +88,7 @@ class SepaExportController extends Controller
             ]);
         }
 
-        AuditLog::record('exported', $sepaExport);
+        AuditLog::record(AuditAction::Exported, $sepaExport);
 
         return Storage::disk('local')->download(
             $sepaExport->file_path,

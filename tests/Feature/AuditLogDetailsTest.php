@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Enums\AuditAction;
 use App\Models\AuditLog;
 use App\Models\Member;
 use App\Models\User;
@@ -142,12 +143,32 @@ class AuditLogDetailsTest extends TestCase
             'new_values' => ['last_name' => 'Neu', 'notes' => 'Text', 'flags' => ['a' => 1, 'b' => 2]],
         ]);
 
-        $changes = collect($log->changes)->keyBy('label');
+        $changes = collect($log->present()->changes())->keyBy('label');
 
         $this->assertSame('Alt', $changes['Nachname']['old']);
         $this->assertSame('Neu', $changes['Nachname']['new']);
         $this->assertNull($changes['Notizen']['old']);
         $this->assertSame('Text', $changes['Notizen']['new']);
         $this->assertSame('a: 1, b: 2', $changes['flags']['new'], 'unknown fields keep their raw name');
+    }
+
+    public function test_the_list_filters_by_action_and_shows_label_and_badge(): void
+    {
+        $admin = $this->userWithRole('admin');
+        $this->login($admin);
+        AuditLog::query()->where('action', '!=', 'login')->delete();
+        AuditLog::create(['user_id' => $admin->id, 'action' => 'deleted', 'auditable_type' => Member::class, 'auditable_id' => 5]);
+
+        $html = $this->actingAs($admin)->get(route('audit-logs.index', ['action' => 'deleted']))->assertOk()->getContent();
+
+        foreach (AuditAction::cases() as $action) {
+            $this->assertStringContainsString('value="'.$action->value.'"', $html);
+        }
+        $this->assertStringContainsString('<option value="deleted" selected', $html);
+        $this->assertStringContainsString('Gelöscht', $html);
+        $this->assertStringContainsString('bg-red-100', $html);
+        $this->assertStringNotContainsString('Anmeldung</span>', $html, 'the filter is applied');
+
+        $this->actingAs($admin)->get(route('dashboard'))->assertOk()->assertSee('hat sich angemeldet');
     }
 }

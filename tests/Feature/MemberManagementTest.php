@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Enums\AuditAction;
 use App\Enums\PaymentMethod;
 use App\Models\AuditLog;
 use App\Models\Department;
@@ -269,7 +270,7 @@ class MemberManagementTest extends TestCase
         $member->update(['first_name' => 'Neu']);
 
         $log = AuditLog::first();
-        $this->assertSame('updated', $log->action);
+        $this->assertSame(AuditAction::Updated, $log->action);
         $this->assertSame($user->id, $log->user_id);
         $this->assertSame(['first_name' => 'Alt'], $log->old_values);
         $this->assertSame(['first_name' => 'Neu'], $log->new_values);

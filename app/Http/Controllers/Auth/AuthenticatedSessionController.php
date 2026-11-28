@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Auth;
 
+use App\Enums\AuditAction;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Auth\LoginRequest;
 use App\Models\AuditLog;
@@ -35,7 +36,7 @@ class AuthenticatedSessionController extends Controller
             'last_login_ip' => $request->ip(),
         ])->saveQuietly();
 
-        AuditLog::record('login', $user);
+        AuditLog::record(AuditAction::Login, $user);
 
         return redirect()->intended(route('dashboard', absolute: false));
     }
@@ -46,7 +47,7 @@ class AuthenticatedSessionController extends Controller
     public function destroy(Request $request): RedirectResponse
     {
         if ($user = $request->user()) {
-            AuditLog::record('logout', $user);
+            AuditLog::record(AuditAction::Logout, $user);
         }
 
         Auth::guard('web')->logout();
