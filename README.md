@@ -1,5 +1,7 @@
 # FossMeMa
 
+[![CI](https://github.com/Aellabaetsch85/FossMeMa/actions/workflows/ci.yml/badge.svg)](https://github.com/Aellabaetsch85/FossMeMa/actions/workflows/ci.yml)
+
 The free and open source membership management web tool for clubs.
 
 ## Requirements
@@ -30,6 +32,10 @@ npm run build
 # Start the development server
 php artisan serve
 ```
+
+## Quality checks
+
+`composer check` runs what the CI runs: code style (Pint), the test suite and `composer audit`. The GitHub workflows (`.github/workflows`) run on every push to `main` and on every pull request: code style, tests on PHP 8.4 and 8.5 (SQLite) and an experimental run against MariaDB. A separate workflow audits the PHP and JavaScript dependencies on changes to the lock files and every Monday. Dependabot proposes updates weekly; nothing is merged automatically.
 
 ## Scheduled tasks
 
