@@ -28,7 +28,7 @@ class LetterPdfTest extends TestCase
     {
         Storage::fake('local');
         $member = $this->member(null, ['first_name' => 'Erika', 'last_name' => 'Müller & Söhne']);
-        $service = new CorrespondenceService;
+        $service = app(CorrespondenceService::class);
         $log = $service->createCorrespondence('letter', null, 'Betreff', '<p>Hallo {{mitglied.vorname}} <b>fett</b></p>', [$member->id], User::factory()->create()->id);
 
         $results = $service->generateLetterPdf($log);
@@ -43,7 +43,7 @@ class LetterPdfTest extends TestCase
         Storage::fake('local');
         // The sanitizer already removes such images; this only checks that dompdf (restricted to its asset folder) does not fail on it
         $member = $this->member();
-        $service = new CorrespondenceService;
+        $service = app(CorrespondenceService::class);
         $log = $service->createCorrespondence('letter', null, 'Betreff', '<p>Text</p>', [$member->id], User::factory()->create()->id);
         $log->update(['body_snapshot' => '<p>Text</p><img src="file://'.base_path('public/favicon.ico').'">']);
 

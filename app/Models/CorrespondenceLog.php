@@ -97,4 +97,12 @@ class CorrespondenceLog extends Model
             default => 'gray',
         };
     }
+
+    /**
+     * Load everything the placeholders of the recipients need (avoids a query per recipient).
+     */
+    public function loadRecipientData(): static
+    {
+        return $this->load(['recipients.member.activeDepartments', 'recipients.member.activePaymentDetail', 'recipients.member.oneTimeFees']);
+    }
 }

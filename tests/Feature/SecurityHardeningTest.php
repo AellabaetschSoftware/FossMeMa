@@ -7,7 +7,7 @@ use App\Models\Invoice;
 use App\Models\Setting;
 use App\Models\User;
 use App\Services\BillingService;
-use App\Services\CorrespondenceService;
+use App\Services\Correspondence\PlaceholderResolver;
 use App\Services\SepaXmlService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Cache;
@@ -41,7 +41,7 @@ class SecurityHardeningTest extends TestCase
     {
         $member = $this->member(null, ['first_name' => self::XSS, 'last_name' => 'Müller & Söhne']);
 
-        $html = (new CorrespondenceService)->replacePlaceholders('<p>{{mitglied.vorname}} {{mitglied.nachname}}</p>', $member->fresh());
+        $html = app(PlaceholderResolver::class)->replace('<p>{{mitglied.vorname}} {{mitglied.nachname}}</p>', $member->fresh());
 
         $this->assertStringNotContainsString('<img', $html);
         $this->assertStringContainsString('&lt;img src=x onerror=alert(1)&gt;', $html);
@@ -53,7 +53,7 @@ class SecurityHardeningTest extends TestCase
         $this->completeClub()->update(['website' => '"><script>alert(1)</script>']);
         $member = $this->member();
 
-        $html = (new CorrespondenceService)->replacePlaceholders('<a>{{verein.homepage}}</a>', $member->fresh());
+        $html = app(PlaceholderResolver::class)->replace('<a>{{verein.homepage}}</a>', $member->fresh());
 
         $this->assertStringNotContainsString('<script>', $html);
     }
@@ -62,7 +62,7 @@ class SecurityHardeningTest extends TestCase
     {
         $member = $this->member(null, ['last_name' => "Meier & Co\r\nBcc: evil@example.org"]);
 
-        $subject = (new CorrespondenceService)->replacePlaceholders('Brief an {{mitglied.nachname}}', $member->fresh(), html: false);
+        $subject = app(PlaceholderResolver::class)->replace('Brief an {{mitglied.nachname}}', $member->fresh(), html: false);
 
         $this->assertStringContainsString('Meier & Co', $subject);
         $this->assertStringNotContainsString("\n", $subject);
@@ -88,12 +88,12 @@ class SecurityHardeningTest extends TestCase
 
     public function test_every_member_status_has_a_readable_label_in_letters(): void
     {
-        $service = new CorrespondenceService;
+        $resolver = app(PlaceholderResolver::class);
 
         foreach (['active' => 'Aktiv', 'passive' => 'Passiv', 'exited' => 'Ausgetreten', 'deceased' => 'Verstorben'] as $status => $label) {
             $member = $this->member(null, ['status' => $status]);
 
-            $this->assertSame($label, $service->replacePlaceholders('{{mitglied.status}}', $member->fresh()));
+            $this->assertSame($label, $resolver->replace('{{mitglied.status}}', $member->fresh()));
         }
     }
 
