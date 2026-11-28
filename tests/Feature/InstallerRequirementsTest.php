@@ -3,29 +3,23 @@
 namespace Tests\Feature;
 
 use App\Installer\Requirements;
-use App\Providers\InstallerServiceProvider;
+use Tests\Concerns\EnablesInstaller;
 use Tests\TestCase;
 
 class InstallerRequirementsTest extends TestCase
 {
-    private string $marker;
-
-    private string $keyFile;
+    use EnablesInstaller;
 
     protected function setUp(): void
     {
         parent::setUp();
 
-        $this->marker = sys_get_temp_dir().'/fmm-marker-'.uniqid().'.json';
-        $this->keyFile = sys_get_temp_dir().'/fmm-key-'.uniqid();
-        config(['installer.enabled' => true, 'installer.marker' => $this->marker, 'installer.key_path' => $this->keyFile, 'app.key' => '']);
-        (new InstallerServiceProvider($this->app))->register();
+        $this->enableInstaller();
     }
 
     protected function tearDown(): void
     {
-        @unlink($this->marker);
-        @unlink($this->keyFile);
+        $this->cleanUpInstaller();
 
         parent::tearDown();
     }

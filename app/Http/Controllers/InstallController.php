@@ -2,10 +2,12 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\Install\ClubStepRequest;
 use App\Http\Requests\Install\DatabaseRequest;
 use App\Installer\DatabaseInstaller;
 use App\Installer\LocalConfigWriter;
 use App\Installer\Requirements;
+use App\Models\Club;
 use App\Support\Installation;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
@@ -91,6 +93,18 @@ class InstallController extends Controller
         }
 
         return $this->setUpDatabase($installer);
+    }
+
+    public function club(): View
+    {
+        return view('install.club', ['club' => Club::instance()]);
+    }
+
+    public function storeClub(ClubStepRequest $request): RedirectResponse
+    {
+        Club::instance()->update($request->clubData());
+
+        return redirect()->route('install.admin');
     }
 
     private function setUpDatabase(DatabaseInstaller $installer): RedirectResponse

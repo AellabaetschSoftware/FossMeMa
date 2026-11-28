@@ -30,8 +30,12 @@ Route::prefix('install')->name('install.')->group(function () {
         Route::post('/database', [InstallController::class, 'storeDatabase'])->name('database.store');
         Route::post('/database/manual', [InstallController::class, 'confirmManualConfig'])->name('database.manual');
     });
-    // Steps that follow are added together with their controllers; until then they lead back to the current step
-    Route::get('/club', fn () => redirect()->route('install.'.Steps::current()))->name('club');
+    Route::middleware('install.step:club')->group(function () {
+        Route::get('/club', [InstallController::class, 'club'])->name('club');
+        Route::post('/club', [InstallController::class, 'storeClub'])->name('club.store');
+    });
+    // The administrator step follows with its controller; until then it leads back to the current step
+    Route::get('/admin', fn () => redirect()->route('install.'.Steps::current()))->name('admin');
 });
 
 Route::get('/', function () {
