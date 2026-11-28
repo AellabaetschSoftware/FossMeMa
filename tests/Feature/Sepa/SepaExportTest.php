@@ -189,8 +189,9 @@ class SepaExportTest extends TestCase
 
     public function test_remittance_info_is_limited_to_140_characters(): void
     {
+        // 240 characters: longer than 140, but within the 255 characters of the name column (MySQL enforces the length)
         $this->sepaMember();
-        $run = $this->executedRun(['name' => str_repeat('Beitrag ', 40)]);
+        $run = $this->executedRun(['name' => str_repeat('Beitrag ', 30)]);
 
         $this->exportFor($run);
 

@@ -79,12 +79,10 @@ jobs:
 
   tests-mariadb:
     # Production runs on MySQL/MariaDB, the tests above on SQLite. This job runs the same tests against
-    # MariaDB so differences (SQL dialect, row locks) show up. It does not fail the workflow yet:
-    # promote it to a required check after it has been green for a while.
-    name: Tests (MariaDB, experimental)
+    # MariaDB so differences (SQL dialect, strict column lengths, foreign keys, row locks) show up.
+    name: Tests (MariaDB)
     runs-on: ubuntu-latest
     timeout-minutes: 20
-    continue-on-error: true
     services:
       mariadb:
         image: mariadb:11

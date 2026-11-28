@@ -62,7 +62,7 @@ Outcome of the dependency review (PRs #27, #28). Keep the dependency footprint s
 
 ## CI
 
-GitHub Actions (`.github/workflows`): `ci.yml` (Pint, tests on PHP 8.4 and 8.5 with SQLite, experimental MariaDB job) on every push to `main` and every pull request, `audit.yml` (composer/npm audit, also weekly), `dependabot.yml` for update PRs. Run `composer check` before pushing; a red check must be fixed before the PR is merged. Never pin the workflow to secrets or give it write permissions.
+GitHub Actions (`.github/workflows`): `ci.yml` (Pint, tests on PHP 8.4 and 8.5 with SQLite, and on MariaDB 11; write tests so they pass on both: no SQLite-only statements, data within the column lengths) on every push to `main` and every pull request, `audit.yml` (composer/npm audit, also weekly), `dependabot.yml` for update PRs. Run `composer check` before pushing; a red check must be fixed before the PR is merged. Never pin the workflow to secrets or give it write permissions.
 
 ## Git Workflow
 

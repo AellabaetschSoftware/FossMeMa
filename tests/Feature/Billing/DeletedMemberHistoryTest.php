@@ -48,13 +48,22 @@ class DeletedMemberHistoryTest extends TestCase
         [, $run, $invoice] = $this->executedRunWithOneInvoice();
 
         // Simulates data that lost its member, e.g. after a manual delete in the database.
-        // The check is deferred, so the broken reference is never committed (the test transaction is rolled back).
-        DB::statement('PRAGMA defer_foreign_keys = ON');
-        DB::table('invoices')->update(['member_id' => 999999]);
-        $user = $this->userWithRole('board');
+        // SQLite: the check is deferred, so the broken reference is never committed (the test transaction is rolled back).
+        // MySQL/MariaDB: foreign key checks are switched off for this test and on again afterwards.
+        $mysql = DB::getDriverName() !== 'sqlite';
+        DB::statement($mysql ? 'SET FOREIGN_KEY_CHECKS = 0' : 'PRAGMA defer_foreign_keys = ON');
 
-        $this->actingAs($user)->get(route('billing-runs.show', $run))->assertOk()->assertSee('Gelöschtes Mitglied');
-        $this->actingAs($user)->get(route('billing-runs.invoices', $run))->assertOk()->assertSee('Gelöschtes Mitglied');
-        $this->actingAs($user)->get(route('billing-runs.invoice-detail', [$run, $invoice]))->assertOk();
+        try {
+            DB::table('invoices')->update(['member_id' => 999999]);
+            $user = $this->userWithRole('board');
+
+            $this->actingAs($user)->get(route('billing-runs.show', $run))->assertOk()->assertSee('Gelöschtes Mitglied');
+            $this->actingAs($user)->get(route('billing-runs.invoices', $run))->assertOk()->assertSee('Gelöschtes Mitglied');
+            $this->actingAs($user)->get(route('billing-runs.invoice-detail', [$run, $invoice]))->assertOk();
+        } finally {
+            if ($mysql) {
+                DB::statement('SET FOREIGN_KEY_CHECKS = 1');
+            }
+        }
     }
 }
