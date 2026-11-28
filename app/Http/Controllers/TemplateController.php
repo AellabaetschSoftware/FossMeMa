@@ -2,10 +2,13 @@
 
 namespace App\Http\Controllers;
 
+use App\Enums\TemplateCategory;
+use App\Enums\TemplateType;
 use App\Models\Template;
 use App\Services\HtmlSanitizer;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 
 class TemplateController extends Controller
@@ -46,8 +49,8 @@ class TemplateController extends Controller
     {
         $validated = $request->validate([
             'name' => 'required|string|max:255',
-            'type' => 'required|in:email,letter,sepa_mandate',
-            'category' => 'nullable|string|max:50',
+            'type' => ['required', Rule::enum(TemplateType::class)],
+            'category' => ['nullable', Rule::enum(TemplateCategory::class)],
             'subject' => 'nullable|string|max:255',
             'body' => 'required|string',
             'is_default' => 'boolean',
@@ -92,8 +95,8 @@ class TemplateController extends Controller
     {
         $validated = $request->validate([
             'name' => 'required|string|max:255',
-            'type' => 'required|in:email,letter,sepa_mandate',
-            'category' => 'nullable|string|max:50',
+            'type' => ['required', Rule::enum(TemplateType::class)],
+            'category' => ['nullable', Rule::enum(TemplateCategory::class)],
             'subject' => 'nullable|string|max:255',
             'body' => 'required|string',
             'is_default' => 'boolean',

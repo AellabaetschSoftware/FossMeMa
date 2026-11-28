@@ -31,8 +31,9 @@
                                 <select name="type" id="type" required x-model="type"
                                     class="mt-1 block w-full rounded-md border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-gray-300 shadow-xs focus:border-brand-500 dark:focus:border-brand-400 focus:ring-brand-500 dark:focus:ring-brand-400 sm:text-sm">
                                     <option value="">-- Bitte wählen --</option>
-                                    <option value="email" {{ old('type') === 'email' ? 'selected' : '' }}>E-Mail</option>
-                                    <option value="letter" {{ old('type') === 'letter' ? 'selected' : '' }}>Brief (Serienbrief/PDF)</option>
+                                    @foreach (\App\Enums\CorrespondenceType::cases() as $case)
+                                        <option value="{{ $case->value }}" @selected((old('type')) === $case->value)>{{ $case->label() }}</option>
+                                    @endforeach
                                 </select>
                             </div>
 
@@ -42,7 +43,7 @@
                                     class="mt-1 block w-full rounded-md border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-gray-300 shadow-xs focus:border-brand-500 dark:focus:border-brand-400 focus:ring-brand-500 dark:focus:ring-brand-400 sm:text-sm">
                                     <option value="">-- Keine Vorlage --</option>
                                     @foreach ($templates as $template)
-                                        <option value="{{ $template->uuid }}" data-type="{{ $template->type }}">
+                                        <option value="{{ $template->uuid }}" data-type="{{ $template->type->value }}">
                                             {{ $template->name }} ({{ $template->type_label }})
                                         </option>
                                     @endforeach

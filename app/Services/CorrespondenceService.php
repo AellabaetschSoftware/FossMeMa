@@ -2,6 +2,8 @@
 
 namespace App\Services;
 
+use App\Enums\CorrespondenceStatus;
+use App\Enums\CorrespondenceType;
 use App\Models\CorrespondenceLog;
 use App\Models\CorrespondenceRecipient;
 use App\Models\Member;
@@ -27,7 +29,7 @@ class CorrespondenceService
      * @param  array<int>  $memberIds
      */
     public function createCorrespondence(
-        string $type,
+        CorrespondenceType $type,
         ?int $templateId,
         string $subject,
         string $body,
@@ -42,7 +44,7 @@ class CorrespondenceService
             'subject' => $subject,
             'body_snapshot' => $body,
             'recipient_count' => $members->count(),
-            'status' => 'draft',
+            'status' => CorrespondenceStatus::Draft,
             'sent_by' => $userId,
         ]);
 

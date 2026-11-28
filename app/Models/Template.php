@@ -2,6 +2,8 @@
 
 namespace App\Models;
 
+use App\Enums\TemplateCategory;
+use App\Enums\TemplateType;
 use App\Models\Concerns\HasPublicUuid;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -29,6 +31,8 @@ class Template extends Model
         return [
             'is_default' => 'boolean',
             'is_active' => 'boolean',
+            'type' => TemplateType::class,
+            'category' => TemplateCategory::class,
         ];
     }
 
@@ -83,12 +87,7 @@ class Template extends Model
      */
     public function getTypeLabelAttribute(): string
     {
-        return match ($this->type) {
-            'email' => 'E-Mail',
-            'letter' => 'Brief',
-            'sepa_mandate' => 'SEPA-Mandat',
-            default => $this->type,
-        };
+        return $this->type->label();
     }
 
     /**
@@ -96,14 +95,7 @@ class Template extends Model
      */
     public function getCategoryLabelAttribute(): string
     {
-        return match ($this->category) {
-            'welcome' => 'Willkommen',
-            'exit' => 'Austritt',
-            'reminder' => 'Mahnung',
-            'general' => 'Allgemein',
-            'billing' => 'Abrechnung',
-            default => $this->category ?? '-',
-        };
+        return $this->category?->label() ?? '-';
     }
 
     /**

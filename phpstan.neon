@@ -1,7 +1,5 @@
 includes:
     - vendor/larastan/larastan/extension.neon
-    # Known findings that disappear when the remaining status fields become enums (see CLAUDE.md)
-    - phpstan-baseline.neon
 
 parameters:
     paths:

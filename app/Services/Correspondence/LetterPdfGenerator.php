@@ -2,6 +2,7 @@
 
 namespace App\Services\Correspondence;
 
+use App\Enums\RecipientStatus;
 use App\Models\Club;
 use App\Models\CorrespondenceLog;
 use App\Models\Setting;
@@ -37,13 +38,13 @@ class LetterPdfGenerator
                     'subject' => $log->subject ? $this->placeholders->replace($log->subject, $recipient->member, html: false) : null,
                 ];
                 $recipient->update([
-                    'status' => 'sent',
+                    'status' => RecipientStatus::Sent,
                     'sent_at' => now(),
                 ]);
                 $results['sent']++;
             } else {
                 $recipient->update([
-                    'status' => 'failed',
+                    'status' => RecipientStatus::Failed,
                     'error_message' => 'Mitglied nicht gefunden.',
                 ]);
                 $results['failed']++;

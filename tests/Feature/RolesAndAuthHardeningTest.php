@@ -2,6 +2,8 @@
 
 namespace Tests\Feature;
 
+use App\Enums\CorrespondenceType;
+use App\Enums\RecipientStatus;
 use App\Models\Invoice;
 use App\Models\Role;
 use App\Models\User;
@@ -339,14 +341,14 @@ class RolesAndAuthHardeningTest extends TestCase
     public function test_a_failed_mail_does_not_show_the_transport_error(): void
     {
         $member = $this->member(null, ['email' => 'empfaenger@example.org']);
-        $log = app(CorrespondenceService::class)->createCorrespondence('email', null, 'Betreff', '<p>Text</p>', [$member->id], User::factory()->create()->id);
+        $log = app(CorrespondenceService::class)->createCorrespondence(CorrespondenceType::Email, null, 'Betreff', '<p>Text</p>', [$member->id], User::factory()->create()->id);
         Mail::shouldReceive('html')->andThrow(new \RuntimeException('Connection to smtp.intern.example:587 refused'));
 
         $response = $this->actingAs($this->userWithRole('board'))->post(route('correspondence.send', $log));
 
         $response->assertSessionMissing('error');
         $recipient = $log->recipients()->firstOrFail();
-        $this->assertSame('failed', $recipient->status);
+        $this->assertSame(RecipientStatus::Failed, $recipient->status);
         $this->assertStringNotContainsString('smtp.intern', (string) $recipient->error_message);
         $this->assertStringNotContainsString('smtp.intern', (string) json_encode(session()->all()));
     }

@@ -2,6 +2,7 @@
 
 namespace App\Services\Correspondence;
 
+use App\Enums\RecipientStatus;
 use App\Models\CorrespondenceLog;
 use Illuminate\Support\Facades\Mail;
 
@@ -26,7 +27,7 @@ class CorrespondenceMailer
         foreach ($log->recipients as $recipient) {
             if (! $recipient->member || empty($recipient->recipient_email)) {
                 $recipient->update([
-                    'status' => 'failed',
+                    'status' => RecipientStatus::Failed,
                     'error_message' => 'Keine E-Mail-Adresse vorhanden.',
                 ]);
                 $results['failed']++;
@@ -44,7 +45,7 @@ class CorrespondenceMailer
                 });
 
                 $recipient->update([
-                    'status' => 'sent',
+                    'status' => RecipientStatus::Sent,
                     'sent_at' => now(),
                 ]);
                 $results['sent']++;
@@ -52,7 +53,7 @@ class CorrespondenceMailer
                 // The mail transport error can name internal hosts; it goes to the log, not to the screen
                 report($e);
                 $recipient->update([
-                    'status' => 'failed',
+                    'status' => RecipientStatus::Failed,
                     'error_message' => 'Versand fehlgeschlagen (Details im Anwendungsprotokoll).',
                 ]);
                 $results['failed']++;
