@@ -18,6 +18,9 @@ updates:
       interval: weekly
     open-pull-requests-limit: 5
     groups:
+      # Vite and its Laravel plugin require each other's major version, so they are updated in one pull request
+      vite:
+        patterns: ['vite', 'laravel-vite-plugin', '@tailwindcss/vite']
       frontend-tooling:
         patterns: ['*']
         update-types: [minor, patch]
