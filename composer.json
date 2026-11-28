@@ -10,9 +10,9 @@
         "abcaeffchen/sephpa": "^3.0",
         "barryvdh/laravel-dompdf": "^3.1",
         "laravel/framework": "^12.0",
-        "laravel/tinker": "^2.10.1",
+        "laravel/tinker": "^3.2.0",
         "openspout/openspout": "^5.14",
-        "spatie/laravel-permission": "^7.2",
+        "spatie/laravel-permission": "^8.5",
         "symfony/html-sanitizer": "^8.2"
     },
     "require-dev": {
@@ -21,7 +21,7 @@
         "laravel/pint": "^1.24",
         "mockery/mockery": "^1.6",
         "nunomaduro/collision": "^8.6",
-        "phpunit/phpunit": "^11.5.50"
+        "phpunit/phpunit": "^13.4.8"
     },
     "autoload": {
         "psr-4": {
