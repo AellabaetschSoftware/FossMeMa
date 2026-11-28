@@ -1,0 +1,42 @@
+name: Dependency audit
+
+# Advisories appear without any change in the repository, so this also runs every week
+on:
+  schedule:
+    - cron: '0 5 * * 1'
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - composer.json
+      - composer.lock
+      - package.json
+      - package-lock.json
+      - .github/workflows/audit.yml
+
+permissions:
+  contents: read
+
+jobs:
+  audit:
+    name: composer audit and npm audit
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.4'
+          extensions: mbstring, xml, dom, zip
+          coverage: none
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Known vulnerabilities in the locked PHP packages
+        run: composer audit --locked
+
+      # "high" and above: the build tools are dev dependencies and run on developer machines and in CI only
+      - name: Known vulnerabilities in the locked JavaScript packages
+        run: npm audit --audit-level=high

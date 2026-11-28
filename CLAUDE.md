@@ -17,6 +17,7 @@ npm run build                      # production assets (npm run dev for vite)
 php artisan test                   # PHPUnit (in-memory SQLite, see phpunit.xml)
 php artisan test --filter=Name     # single test
 ./vendor/bin/pint --test           # lint check; ./vendor/bin/pint to fix
+composer check                     # pint --test + tests + composer audit (what the CI runs)
 ```
 
 `.agents/skills/*/SKILL.md` contain manual testing notes (dev setup, app testing, SEPA billing testing).
@@ -58,6 +59,10 @@ Outcome of the dependency review (PRs #27, #28). Keep the dependency footprint s
 - **Removed**: axios (use `fetch`), Sail, Breeze (auth code is published and customized; do not re-add it), PostCSS/autoprefixer.
 - **Frontend tooling**: Tailwind 4 through `@tailwindcss/vite`; the `allowScripts` entry in `package.json` lets npm 11 run esbuild's install script.
 - **PHP extensions**: the app and tests need `dom`, `xmlreader`, `xmlwriter`, `simplexml` and `pdo_sqlite` (openspout, sephpa, PHPUnit, SQLite). A PHP without them fails with `Class "DOMDocument" not found` or `could not find driver`.
+
+## CI
+
+GitHub Actions (`.github/workflows`): `ci.yml` (Pint, tests on PHP 8.4 and 8.5 with SQLite, and on MariaDB 11; write tests so they pass on both: no SQLite-only statements, data within the column lengths) on every push to `main` and every pull request, `audit.yml` (composer/npm audit, also weekly), `dependabot.yml` for update PRs. Run `composer check` before pushing; a red check must be fixed before the PR is merged. Never pin the workflow to secrets or give it write permissions.
 
 ## Git Workflow
 
