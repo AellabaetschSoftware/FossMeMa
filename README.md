@@ -51,7 +51,7 @@ Run `php artisan audit:prune --dry-run` to see how many entries would be deleted
 
 - **Backend:** Laravel 12 (PHP 8.4+)
 - **Frontend:** Blade + Tailwind CSS + Alpine.js
-- **Auth & roles:** Laravel Breeze + Spatie Permission
+- **Auth & roles:** Laravel auth (Breeze-derived) + Spatie Permission
 - **Database:** MySQL 8.0+ / MariaDB 10.6+
 
 ## License
