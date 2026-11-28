@@ -41,8 +41,9 @@
                             <select name="type" id="type"
                                 class="mt-1 block w-full rounded-md border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-gray-300 shadow-xs focus:border-brand-500 dark:focus:border-brand-400 focus:ring-brand-500 dark:focus:ring-brand-400 sm:text-sm">
                                 <option value="">Alle</option>
-                                <option value="email" {{ request('type') === 'email' ? 'selected' : '' }}>E-Mail</option>
-                                <option value="letter" {{ request('type') === 'letter' ? 'selected' : '' }}>Brief</option>
+                                @foreach (\App\Enums\CorrespondenceType::cases() as $case)
+                                    <option value="{{ $case->value }}" @selected((request('type')) === $case->value)>{{ $case->label() }}</option>
+                                @endforeach
                             </select>
                         </div>
                         <div>
@@ -50,11 +51,9 @@
                             <select name="status" id="status"
                                 class="mt-1 block w-full rounded-md border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-gray-300 shadow-xs focus:border-brand-500 dark:focus:border-brand-400 focus:ring-brand-500 dark:focus:ring-brand-400 sm:text-sm">
                                 <option value="">Alle</option>
-                                <option value="draft" {{ request('status') === 'draft' ? 'selected' : '' }}>Entwurf</option>
-                                <option value="processing" {{ request('status') === 'processing' ? 'selected' : '' }}>Wird verarbeitet</option>
-                                <option value="sent" {{ request('status') === 'sent' ? 'selected' : '' }}>Versendet</option>
-                                <option value="partially_sent" {{ request('status') === 'partially_sent' ? 'selected' : '' }}>Teilweise versendet</option>
-                                <option value="failed" {{ request('status') === 'failed' ? 'selected' : '' }}>Fehlgeschlagen</option>
+                                @foreach (\App\Enums\CorrespondenceStatus::cases() as $case)
+                                    <option value="{{ $case->value }}" @selected((request('status')) === $case->value)>{{ $case->label() }}</option>
+                                @endforeach
                             </select>
                         </div>
                         <div class="flex space-x-2">
@@ -104,17 +103,7 @@
                                         {{ $log->recipient_count }}
                                     </td>
                                     <td class="px-6 py-4 whitespace-nowrap text-sm">
-                                        @php
-                                            $statusColor = match($log->status) {
-                                                'draft' => 'gray',
-                                                'processing' => 'yellow',
-                                                'sent' => 'green',
-                                                'partially_sent' => 'orange',
-                                                'failed' => 'red',
-                                                default => 'gray',
-                                            };
-                                        @endphp
-                                        <x-badge :color="$statusColor">
+                                                                                <x-badge :color="$log->status->badgeColor()">
                                             {{ $log->status_label }}
                                         </x-badge>
                                     </td>

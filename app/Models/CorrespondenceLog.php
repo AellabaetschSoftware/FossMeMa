@@ -2,6 +2,8 @@
 
 namespace App\Models;
 
+use App\Enums\CorrespondenceStatus;
+use App\Enums\CorrespondenceType;
 use App\Models\Concerns\HasPublicUuid;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -29,6 +31,8 @@ class CorrespondenceLog extends Model
     {
         return [
             'sent_at' => 'datetime',
+            'type' => CorrespondenceType::class,
+            'status' => CorrespondenceStatus::class,
         ];
     }
 
@@ -67,11 +71,7 @@ class CorrespondenceLog extends Model
      */
     public function getTypeLabelAttribute(): string
     {
-        return match ($this->type) {
-            'email' => 'E-Mail',
-            'letter' => 'Brief',
-            default => $this->type,
-        };
+        return $this->type->label();
     }
 
     /**
@@ -79,14 +79,7 @@ class CorrespondenceLog extends Model
      */
     public function getStatusLabelAttribute(): string
     {
-        return match ($this->status) {
-            'draft' => 'Entwurf',
-            'processing' => 'Wird verarbeitet',
-            'sent' => 'Versendet',
-            'partially_sent' => 'Teilweise versendet',
-            'failed' => 'Fehlgeschlagen',
-            default => $this->status,
-        };
+        return $this->status->label();
     }
 
     /**
@@ -94,14 +87,7 @@ class CorrespondenceLog extends Model
      */
     public function getStatusColorAttribute(): string
     {
-        return match ($this->status) {
-            'draft' => 'gray',
-            'processing' => 'yellow',
-            'sent' => 'green',
-            'partially_sent' => 'orange',
-            'failed' => 'red',
-            default => 'gray',
-        };
+        return $this->status->badgeColor();
     }
 
     /**

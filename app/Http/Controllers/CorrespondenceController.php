@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers;
 
+use App\Enums\CorrespondenceStatus;
+use App\Enums\CorrespondenceType;
 use App\Enums\MemberStatus;
 use App\Models\CorrespondenceLog;
 use App\Models\Department;
@@ -13,6 +15,7 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 use Symfony\Component\HttpFoundation\BinaryFileResponse;
 
@@ -58,7 +61,7 @@ class CorrespondenceController extends Controller
     public function store(Request $request): RedirectResponse
     {
         $validated = $request->validate([
-            'type' => 'required|in:email,letter',
+            'type' => ['required', Rule::enum(CorrespondenceType::class)],
             'template_id' => 'nullable|exists:templates,uuid',
             'subject' => 'required|string|max:255',
             'body' => 'required|string',
@@ -69,7 +72,7 @@ class CorrespondenceController extends Controller
         $sanitizedBody = HtmlSanitizer::sanitize($validated['body']);
 
         $log = $this->correspondenceService->createCorrespondence(
-            type: $validated['type'],
+            type: CorrespondenceType::from($validated['type']),
             templateId: isset($validated['template_id']) ? Template::where('uuid', $validated['template_id'])->value('id') : null,
             subject: $validated['subject'],
             body: $sanitizedBody,
@@ -114,26 +117,20 @@ class CorrespondenceController extends Controller
      */
     public function send(CorrespondenceLog $correspondence): RedirectResponse
     {
-        if ($correspondence->status !== 'draft') {
+        if ($correspondence->status !== CorrespondenceStatus::Draft) {
             return redirect()->route('correspondence.show', $correspondence)
                 ->with('error', 'Diese Korrespondenz wurde bereits verarbeitet.');
         }
 
-        $correspondence->update(['status' => 'processing']);
+        $correspondence->update(['status' => CorrespondenceStatus::Processing]);
 
         try {
-            if ($correspondence->type === 'letter') {
+            if ($correspondence->type === CorrespondenceType::Letter) {
                 // Generate PDF (marks each recipient as sent/failed)
                 $results = $this->correspondenceService->generateLetterPdf($correspondence);
 
-                $status = match (true) {
-                    $results['failed'] === 0 => 'sent',
-                    $results['sent'] === 0 => 'failed',
-                    default => 'partially_sent',
-                };
-
                 $correspondence->update([
-                    'status' => $status,
+                    'status' => CorrespondenceStatus::forResults($results['sent'], $results['failed']),
                     'sent_at' => now(),
                     'pdf_file_path' => $results['path'],
                 ]);
@@ -150,14 +147,8 @@ class CorrespondenceController extends Controller
             // Send email
             $results = $this->correspondenceService->sendEmails($correspondence);
 
-            $status = match (true) {
-                $results['failed'] === 0 => 'sent',
-                $results['sent'] === 0 => 'failed',
-                default => 'partially_sent',
-            };
-
             $correspondence->update([
-                'status' => $status,
+                'status' => CorrespondenceStatus::forResults($results['sent'], $results['failed']),
                 'sent_at' => now(),
             ]);
 
@@ -170,7 +161,7 @@ class CorrespondenceController extends Controller
                 ->with($results['failed'] > 0 ? 'warning' : 'success', $message);
         } catch (\Throwable $e) {
             report($e);
-            $correspondence->update(['status' => 'failed']);
+            $correspondence->update(['status' => CorrespondenceStatus::Failed]);
 
             return redirect()->route('correspondence.show', $correspondence)
                 ->with('error', 'Der Versand ist fehlgeschlagen. Details stehen im Anwendungsprotokoll.');
@@ -200,7 +191,7 @@ class CorrespondenceController extends Controller
         return response()->json([
             'subject' => $template->subject,
             'body' => $template->body,
-            'type' => $template->type,
+            'type' => $template->type->value,
         ]);
     }
 }

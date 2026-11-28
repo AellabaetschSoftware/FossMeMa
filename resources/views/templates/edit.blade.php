@@ -36,9 +36,9 @@
                                 <label for="type" class="block text-sm font-medium text-gray-700 dark:text-gray-300">Typ *</label>
                                 <select name="type" id="type" required
                                     class="mt-1 block w-full rounded-md border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-gray-300 shadow-xs focus:border-brand-500 dark:focus:border-brand-400 focus:ring-brand-500 dark:focus:ring-brand-400 sm:text-sm">
-                                    <option value="email" {{ old('type', $template->type) === 'email' ? 'selected' : '' }}>E-Mail</option>
-                                    <option value="letter" {{ old('type', $template->type) === 'letter' ? 'selected' : '' }}>Brief</option>
-                                    <option value="sepa_mandate" {{ old('type', $template->type) === 'sepa_mandate' ? 'selected' : '' }}>SEPA-Mandat</option>
+                                    @foreach (\App\Enums\TemplateType::cases() as $case)
+                                        <option value="{{ $case->value }}" @selected((old('type', $template->type->value)) === $case->value)>{{ $case->label() }}</option>
+                                    @endforeach
                                 </select>
                             </div>
 
@@ -47,11 +47,9 @@
                                 <select name="category" id="category"
                                     class="mt-1 block w-full rounded-md border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-gray-300 shadow-xs focus:border-brand-500 dark:focus:border-brand-400 focus:ring-brand-500 dark:focus:ring-brand-400 sm:text-sm">
                                     <option value="">-- Keine --</option>
-                                    <option value="welcome" {{ old('category', $template->category) === 'welcome' ? 'selected' : '' }}>Willkommen</option>
-                                    <option value="exit" {{ old('category', $template->category) === 'exit' ? 'selected' : '' }}>Austritt</option>
-                                    <option value="reminder" {{ old('category', $template->category) === 'reminder' ? 'selected' : '' }}>Mahnung</option>
-                                    <option value="billing" {{ old('category', $template->category) === 'billing' ? 'selected' : '' }}>Abrechnung</option>
-                                    <option value="general" {{ old('category', $template->category) === 'general' ? 'selected' : '' }}>Allgemein</option>
+                                    @foreach (\App\Enums\TemplateCategory::cases() as $case)
+                                        <option value="{{ $case->value }}" @selected((old('category', $template->category?->value)) === $case->value)>{{ $case->label() }}</option>
+                                    @endforeach
                                 </select>
                             </div>
 

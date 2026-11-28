@@ -40,9 +40,9 @@
                             <select name="type" id="type"
                                 class="mt-1 block w-full rounded-md border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-gray-300 shadow-xs focus:border-brand-500 dark:focus:border-brand-400 focus:ring-brand-500 dark:focus:ring-brand-400 sm:text-sm">
                                 <option value="">Alle</option>
-                                <option value="email" {{ request('type') === 'email' ? 'selected' : '' }}>E-Mail</option>
-                                <option value="letter" {{ request('type') === 'letter' ? 'selected' : '' }}>Brief</option>
-                                <option value="sepa_mandate" {{ request('type') === 'sepa_mandate' ? 'selected' : '' }}>SEPA-Mandat</option>
+                                @foreach (\App\Enums\TemplateType::cases() as $case)
+                                    <option value="{{ $case->value }}" @selected((request('type')) === $case->value)>{{ $case->label() }}</option>
+                                @endforeach
                             </select>
                         </div>
                         <div>
@@ -50,11 +50,9 @@
                             <select name="category" id="category"
                                 class="mt-1 block w-full rounded-md border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-gray-300 shadow-xs focus:border-brand-500 dark:focus:border-brand-400 focus:ring-brand-500 dark:focus:ring-brand-400 sm:text-sm">
                                 <option value="">Alle</option>
-                                <option value="welcome" {{ request('category') === 'welcome' ? 'selected' : '' }}>Willkommen</option>
-                                <option value="exit" {{ request('category') === 'exit' ? 'selected' : '' }}>Austritt</option>
-                                <option value="reminder" {{ request('category') === 'reminder' ? 'selected' : '' }}>Mahnung</option>
-                                <option value="billing" {{ request('category') === 'billing' ? 'selected' : '' }}>Abrechnung</option>
-                                <option value="general" {{ request('category') === 'general' ? 'selected' : '' }}>Allgemein</option>
+                                @foreach (\App\Enums\TemplateCategory::cases() as $case)
+                                    <option value="{{ $case->value }}" @selected((request('category')) === $case->value)>{{ $case->label() }}</option>
+                                @endforeach
                             </select>
                         </div>
                         <div class="flex space-x-2">

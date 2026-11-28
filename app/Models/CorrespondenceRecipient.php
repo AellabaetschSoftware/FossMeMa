@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Enums\RecipientStatus;
 use App\Models\Concerns\HasPublicUuid;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -24,6 +25,7 @@ class CorrespondenceRecipient extends Model
     {
         return [
             'sent_at' => 'datetime',
+            'status' => RecipientStatus::class,
         ];
     }
 
@@ -52,12 +54,6 @@ class CorrespondenceRecipient extends Model
      */
     public function getStatusLabelAttribute(): string
     {
-        return match ($this->status) {
-            'pending' => 'Ausstehend',
-            'sent' => 'Versendet',
-            'failed' => 'Fehlgeschlagen',
-            'bounced' => 'Zurückgewiesen',
-            default => $this->status,
-        };
+        return $this->status->label();
     }
 }

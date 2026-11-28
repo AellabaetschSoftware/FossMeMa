@@ -44,17 +44,7 @@
                                 <div>
                                     <dt class="text-sm font-medium text-gray-500 dark:text-gray-400">Status</dt>
                                     <dd class="mt-1">
-                                        @php
-                                            $statusColor = match($correspondence->status) {
-                                                'draft' => 'gray',
-                                                'processing' => 'yellow',
-                                                'sent' => 'green',
-                                                'partially_sent' => 'orange',
-                                                'failed' => 'red',
-                                                default => 'gray',
-                                            };
-                                        @endphp
-                                        <x-badge :color="$statusColor">
+                                                                                <x-badge :color="$correspondence->status->badgeColor()">
                                             {{ $correspondence->status_label }}
                                         </x-badge>
                                     </dd>
@@ -97,13 +87,13 @@
                         </div>
 
                         <div class="flex flex-col space-y-2">
-                            @if ($correspondence->status === 'draft')
+                            @if ($correspondence->status === \App\Enums\CorrespondenceStatus::Draft)
                                 @can('correspondence.send')
                                 <form method="POST" action="{{ route('correspondence.send', $correspondence) }}"
-                                    data-confirm="{{ $correspondence->type === 'email' ? 'E-Mails jetzt versenden?' : 'Serienbrief-PDF jetzt erstellen?' }}">
+                                    data-confirm="{{ $correspondence->type === \App\Enums\CorrespondenceType::Email ? 'E-Mails jetzt versenden?' : 'Serienbrief-PDF jetzt erstellen?' }}">
                                     @csrf
                                     <x-button variant="success" type="submit">
-                                        {{ $correspondence->type === 'email' ? 'E-Mails versenden' : 'PDF erstellen' }}
+                                        {{ $correspondence->type === \App\Enums\CorrespondenceType::Email ? 'E-Mails versenden' : 'PDF erstellen' }}
                                     </x-button>
                                 </form>
                                 @endcan
@@ -161,16 +151,7 @@
                                         {{ $recipient->recipient_email ?? '-' }}
                                     </td>
                                     <td class="px-6 py-4 whitespace-nowrap text-sm">
-                                        @php
-                                            $recipientColor = match($recipient->status) {
-                                                'pending' => 'gray',
-                                                'sent' => 'green',
-                                                'failed' => 'red',
-                                                'bounced' => 'orange',
-                                                default => 'gray',
-                                            };
-                                        @endphp
-                                        <x-badge :color="$recipientColor">
+                                                                                <x-badge :color="$recipient->status->badgeColor()">
                                             {{ $recipient->status_label }}
                                         </x-badge>
                                     </td>
