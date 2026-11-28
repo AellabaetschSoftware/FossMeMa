@@ -63,9 +63,13 @@
                                     <dt class="text-sm font-medium text-gray-500 dark:text-gray-400">Vorlage</dt>
                                     <dd class="mt-1 text-sm text-gray-900 dark:text-gray-100">
                                         @if ($correspondence->template)
-                                            <a href="{{ route('templates.show', $correspondence->template) }}" class="text-brand-600 dark:text-brand-400 hover:text-brand-900 dark:hover:text-brand-300">
+                                            @can('templates.view')
+                                                <a href="{{ route('templates.show', $correspondence->template) }}" class="text-brand-600 dark:text-brand-400 hover:text-brand-900 dark:hover:text-brand-300">
+                                                    {{ $correspondence->template->name }}
+                                                </a>
+                                            @else
                                                 {{ $correspondence->template->name }}
-                                            </a>
+                                            @endcan
                                         @else
                                             Freier Text
                                         @endif
