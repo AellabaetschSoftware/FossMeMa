@@ -36,7 +36,7 @@ class AuditRoleChangesTest extends TestCase
         $this->assertSame($admin->id, $log->user_id);
         $this->assertSame([], $log->old_values['permissions']);
         $this->assertSame(['Abteilungen ansehen', 'Mitglieder ansehen'], $log->new_values['permissions']);
-        $this->assertSame('Rolle', $log->auditable_type_label);
+        $this->assertSame('Rolle', $log->present()->typeLabel());
     }
 
     public function test_the_log_shows_which_permissions_were_added_and_removed(): void
@@ -48,7 +48,7 @@ class AuditRoleChangesTest extends TestCase
 
         $this->actingAs($admin)->put(route('roles.update', $role), ['permissions' => ['members.view', 'billing.view']]);
 
-        $change = AuditLog::first()->changes[0];
+        $change = AuditLog::first()->present()->changes()[0];
         $this->assertSame('Berechtigungen', $change['label']);
         $this->assertSame(['Abrechnung ansehen'], $change['added']);
         $this->assertSame(['Abteilungen ansehen'], $change['removed']);

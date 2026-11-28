@@ -15,7 +15,7 @@
                             <label for="audit-action" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Aktion</label>
                             <select id="audit-action" name="action" class="w-full border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-gray-300 rounded-md shadow-xs text-sm">
                                 <option value="">Alle</option>
-                                @foreach(['created' => 'Erstellt', 'updated' => 'Bearbeitet', 'deleted' => 'Gelöscht', 'exported' => 'Exportiert', 'login' => 'Anmeldung', 'login_failed' => 'Anmeldung fehlgeschlagen', 'logout' => 'Abmeldung', 'pruned' => 'Bereinigt'] as $value => $label)
+                                @foreach(\App\Enums\AuditAction::options() as $value => $label)
                                     <option value="{{ $value }}" {{ request('action') === $value ? 'selected' : '' }}>{{ $label }}</option>
                                 @endforeach
                             </select>
@@ -86,15 +86,15 @@
                                             {{ $log->created_at->format('d.m.Y H:i:s') }}
                                         </td>
                                         <td class="px-4 py-3 text-sm text-gray-900 dark:text-gray-100 whitespace-nowrap">
-                                            {{ $log->actor_label }}
+                                            {{ $log->present()->actor() }}
                                         </td>
                                         <td class="px-4 py-3 whitespace-nowrap">
-                                            <x-badge :color="$log->action_color">
-                                                {{ $log->action_label }}
+                                            <x-badge :color="$log->action->badgeColor()">
+                                                {{ $log->action->label() }}
                                             </x-badge>
                                         </td>
                                         <td class="px-4 py-3 text-sm text-gray-600 dark:text-gray-400 whitespace-nowrap">
-                                            {{ $log->auditable_type_label }}{{ $log->auditable_id ? ' #'.$log->auditable_id : '' }}
+                                            {{ $log->present()->typeLabel() }}{{ $log->auditable_id ? ' #'.$log->auditable_id : '' }}
                                             @if ($log->auditable_uuid)
                                                 <span class="block font-mono text-xs text-gray-500 dark:text-gray-500">{{ $log->auditable_uuid }}</span>
                                             @endif
@@ -103,14 +103,14 @@
                                             {{ $log->ip_address ?? '-' }}
                                         </td>
                                         <td class="px-4 py-3 text-sm text-gray-600 dark:text-gray-400">
-                                            @php($changes = $log->changes)
+                                            @php($changes = $log->present()->changes())
                                             @forelse (array_slice($changes, 0, 3) as $change)
                                                 <div class="max-w-md truncate">
                                                     <span class="font-medium">{{ $change['label'] }}:</span>
-                                                    @if ($log->action === 'updated' && ($change['added'] || $change['removed']))
+                                                    @if ($log->action === \App\Enums\AuditAction::Updated && ($change['added'] || $change['removed']))
                                                         @foreach ($change['added'] as $item)<span class="text-green-600 dark:text-green-400">+ {{ $item }}</span>@endforeach
                                                         @foreach ($change['removed'] as $item)<span class="text-red-600 dark:text-red-400">- {{ $item }}</span>@endforeach
-                                                    @elseif ($log->action === 'updated')
+                                                    @elseif ($log->action === \App\Enums\AuditAction::Updated)
                                                         <span class="text-red-600 line-through dark:text-red-400">{{ $change['old'] ?? '-' }}</span>
                                                         &rarr;
                                                         <span class="text-green-600 dark:text-green-400">{{ $change['new'] ?? '-' }}</span>

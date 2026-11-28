@@ -102,12 +102,12 @@
                     <div class="space-y-3">
                         @foreach($recentActivity as $activity)
                             <div class="flex items-start space-x-3 text-sm">
-                                <x-badge :color="$activity->action_color">
-                                    {{ $activity->action_label }}
+                                <x-badge :color="$activity->action->badgeColor()">
+                                    {{ $activity->action->label() }}
                                 </x-badge>
                                 <div class="flex-1 text-gray-600 dark:text-gray-400">
-                                    <span class="font-medium text-gray-900 dark:text-gray-100">{{ $activity->actor_label }}</span>
-                                    {{ $activity->summary }}
+                                    <span class="font-medium text-gray-900 dark:text-gray-100">{{ $activity->present()->actor() }}</span>
+                                    {{ $activity->present()->summary() }}
                                 </div>
                                 <span class="text-xs text-gray-400 dark:text-gray-500 dark:text-gray-400 whitespace-nowrap">{{ $activity->created_at->diffForHumans() }}</span>
                             </div>

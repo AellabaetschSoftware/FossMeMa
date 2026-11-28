@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\AuditLog;
 use App\Models\User;
+use App\Support\AuditLogPresenter;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
 
@@ -37,7 +38,7 @@ class AuditLogController extends Controller
 
         $users = User::orderBy('name')->get();
 
-        $modelTypes = AuditLog::TYPE_LABELS;
+        $modelTypes = AuditLogPresenter::TYPE_LABELS;
 
         return view('audit-logs.index', compact('logs', 'users', 'modelTypes'));
     }

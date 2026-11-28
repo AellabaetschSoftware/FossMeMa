@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Enums\AuditAction;
 use App\Models\AuditLog;
 use App\Models\Permission;
 use App\Models\Role;
@@ -71,7 +72,7 @@ class RoleController extends Controller
 
         // The audit log keeps the readable permission names as a snapshot of what was granted
         if (array_diff($before, $after) || array_diff($after, $before)) {
-            AuditLog::record('updated', $role, ['permissions' => $this->permissionLabels($before)], ['permissions' => $this->permissionLabels($after)]);
+            AuditLog::record(AuditAction::Updated, $role, ['permissions' => $this->permissionLabels($before)], ['permissions' => $this->permissionLabels($after)]);
         }
 
         return redirect()->route('roles.index')

@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Enums\AuditAction;
 use App\Models\AuditLog;
 use App\Models\Role;
 use App\Models\User;
@@ -52,7 +53,7 @@ class UserController extends Controller
 
         $user->assignRole($validated['role']);
 
-        AuditLog::record('updated', $user, ['roles' => []], ['roles' => [$this->roleLabel($validated['role'])]]);
+        AuditLog::record(AuditAction::Updated, $user, ['roles' => []], ['roles' => [$this->roleLabel($validated['role'])]]);
 
         return redirect()->route('users.index')
             ->with('success', 'Benutzer wurde erstellt.');
@@ -106,7 +107,7 @@ class UserController extends Controller
         $user->syncRoles([$validated['role']]);
 
         if ($roleChanged) {
-            AuditLog::record('updated', $user, ['roles' => array_map($this->roleLabel(...), $rolesBefore)], ['roles' => [$this->roleLabel($validated['role'])]]);
+            AuditLog::record(AuditAction::Updated, $user, ['roles' => array_map($this->roleLabel(...), $rolesBefore)], ['roles' => [$this->roleLabel($validated['role'])]]);
         }
 
         // New password, other role or deactivation: existing sessions of that user must not keep working

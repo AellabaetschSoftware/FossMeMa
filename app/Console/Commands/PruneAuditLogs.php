@@ -2,6 +2,7 @@
 
 namespace App\Console\Commands;
 
+use App\Enums\AuditAction;
 use App\Models\AuditLog;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\Log;
@@ -42,7 +43,7 @@ class PruneAuditLogs extends Command
         if ($deleted > 0) {
             // Leave a trace of the cleanup itself; this entry is young and stays for the full period
             AuditLog::create([
-                'action' => 'pruned',
+                'action' => AuditAction::Pruned,
                 'auditable_type' => AuditLog::class,
                 'new_values' => ['deleted' => $deleted, 'older_than' => $cutoff->toDateString()],
             ]);
