@@ -102,7 +102,7 @@ class Setting extends Model
         return match ($this->type) {
             'integer' => (int) $this->value,
             'boolean' => filter_var($this->value, FILTER_VALIDATE_BOOLEAN),
-            'json' => json_decode($this->value, true),
+            'json' => json_decode((string) $this->value, true),
             'encrypted' => $this->decryptValue(),
             default => $this->value,
         };

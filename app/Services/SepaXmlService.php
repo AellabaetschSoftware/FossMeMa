@@ -62,7 +62,7 @@ class SepaXmlService
 
         // Check the club's SEPA data
         $missingFields = self::getMissingClubSepaData();
-        if (! empty($missingFields)) {
+        if ($club === null || ! empty($missingFields)) {
             throw new \RuntimeException(
                 'SEPA-Export nicht möglich: Folgende Vereinsdaten fehlen: '.implode(', ', $missingFields)
                 .'. Bitte unter Vereinsdaten ergänzen.'

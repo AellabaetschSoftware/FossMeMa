@@ -36,7 +36,7 @@ class CorrespondenceMailer
             }
 
             try {
-                $body = $this->placeholders->replace($log->body_snapshot, $recipient->member);
+                $body = $this->placeholders->replace((string) $log->body_snapshot, $recipient->member);
                 $subject = $log->subject ? $this->placeholders->replace($log->subject, $recipient->member, html: false) : 'Mitteilung vom Verein';
 
                 Mail::html($body, function ($message) use ($recipient, $subject) {

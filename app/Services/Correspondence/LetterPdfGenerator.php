@@ -34,7 +34,7 @@ class LetterPdfGenerator
             if ($recipient->member) {
                 $pages[] = [
                     'member' => $recipient->member,
-                    'content' => $this->placeholders->replace($log->body_snapshot, $recipient->member),
+                    'content' => $this->placeholders->replace((string) $log->body_snapshot, $recipient->member),
                     'subject' => $log->subject ? $this->placeholders->replace($log->subject, $recipient->member, html: false) : null,
                 ];
                 $recipient->update([

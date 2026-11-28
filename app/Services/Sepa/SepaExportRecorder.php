@@ -67,9 +67,9 @@ class SepaExportRecorder
 
             // The mandate has been used now: the next export collects it as a recurring debit
             foreach ($document->debits as $debit) {
-                $paymentDetail = $debit->invoice->member->activePaymentDetail;
+                $paymentDetail = $debit->paymentDetail;
 
-                if ($paymentDetail && ! $paymentDetail->mandate_first_used_at) {
+                if (! $paymentDetail->mandate_first_used_at) {
                     $paymentDetail->update(['mandate_first_used_at' => now()]);
                 }
             }

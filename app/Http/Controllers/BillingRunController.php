@@ -140,7 +140,7 @@ class BillingRunController extends Controller
             $this->billingService->execute($billingRun);
 
             return redirect()->route('billing-runs.show', $billingRun)
-                ->with('success', "Abrechnungslauf wurde ausgeführt. {$billingRun->fresh()->total_members} Rechnungen wurden erstellt.");
+                ->with('success', "Abrechnungslauf wurde ausgeführt. {$billingRun->refresh()->total_members} Rechnungen wurden erstellt.");
         } catch (\DomainException $e) {
             // Expected business rule (e.g. the run was executed by another request in the meantime)
             return redirect()->route('billing-runs.show', $billingRun)
