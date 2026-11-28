@@ -2,13 +2,9 @@
 
 namespace App\Console\Commands;
 
-use App\Models\Role;
-use App\Models\User;
-use Database\Seeders\RolesAndPermissionsSeeder;
+use App\Installer\AdminCreator;
 use Illuminate\Console\Command;
-use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Validator;
-use Illuminate\Validation\Rules\Password;
 
 /**
  * Creates the first administrator of a fresh installation.
@@ -32,11 +28,7 @@ class CreateAdmin extends Command
 
         $validator = Validator::make(
             ['name' => $name, 'email' => $email, 'password' => $password, 'password_confirmation' => $confirmation],
-            [
-                'name' => ['required', 'string', 'max:255'],
-                'email' => ['required', 'string', 'email', 'max:255', 'unique:users,email'],
-                'password' => ['required', 'confirmed', Password::defaults()],
-            ],
+            AdminCreator::rules(),
         );
 
         if ($validator->fails()) {
@@ -47,19 +39,7 @@ class CreateAdmin extends Command
             return self::FAILURE;
         }
 
-        // A fresh installation has no roles yet
-        if (! Role::where('name', 'admin')->exists()) {
-            $this->call('db:seed', ['--class' => RolesAndPermissionsSeeder::class, '--force' => true]);
-        }
-
-        $user = User::create([
-            'name' => $name,
-            'email' => $email,
-            'password' => Hash::make($password),
-            'email_verified_at' => now(),
-            'is_active' => true,
-        ]);
-        $user->assignRole('admin');
+        app(AdminCreator::class)->create($name, $email, $password);
 
         $this->info("Administrator {$email} wurde angelegt.");
 

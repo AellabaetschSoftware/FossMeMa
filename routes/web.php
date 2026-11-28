@@ -9,6 +9,7 @@ use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\DepartmentController;
 use App\Http\Controllers\DocumentController;
 use App\Http\Controllers\FeeStructureController;
+use App\Http\Controllers\InstallController;
 use App\Http\Controllers\MemberController;
 use App\Http\Controllers\OneTimeFeeController;
 use App\Http\Controllers\ProfileController;
@@ -18,6 +19,25 @@ use App\Http\Controllers\SettingController;
 use App\Http\Controllers\TemplateController;
 use App\Http\Controllers\UserController;
 use Illuminate\Support\Facades\Route;
+
+// Setup wizard (only reachable until the installation is finished, see RedirectToInstaller)
+Route::prefix('install')->name('install.')->group(function () {
+    Route::get('/', [InstallController::class, 'requirements'])->name('index');
+    Route::post('/', [InstallController::class, 'acceptRequirements'])->name('requirements');
+    Route::middleware('install.step:database')->group(function () {
+        Route::get('/database', [InstallController::class, 'database'])->name('database');
+        Route::post('/database', [InstallController::class, 'storeDatabase'])->name('database.store');
+        Route::post('/database/manual', [InstallController::class, 'confirmManualConfig'])->name('database.manual');
+    });
+    Route::middleware('install.step:club')->group(function () {
+        Route::get('/club', [InstallController::class, 'club'])->name('club');
+        Route::post('/club', [InstallController::class, 'storeClub'])->name('club.store');
+    });
+    Route::middleware('install.step:admin')->group(function () {
+        Route::get('/admin', [InstallController::class, 'admin'])->name('admin');
+        Route::post('/admin', [InstallController::class, 'storeAdmin'])->name('admin.store');
+    });
+});
 
 Route::get('/', function () {
     return redirect()->route('dashboard');
