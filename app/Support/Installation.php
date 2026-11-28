@@ -81,6 +81,30 @@ class Installation
         return true;
     }
 
+    /**
+     * Temporary application key for the wizard (cookie encryption needs one before any configuration exists).
+     * Generated once and kept in a file; the wizard puts the same key into the configuration and deletes the file.
+     */
+    public static function installerKey(): string
+    {
+        $path = (string) config('installer.key_path');
+
+        if (is_file($path) && filled($key = trim((string) file_get_contents($path)))) {
+            return $key;
+        }
+
+        $key = 'base64:'.base64_encode(random_bytes(32));
+
+        if (! is_dir(dirname($path))) {
+            mkdir(dirname($path), 0755, true);
+        }
+
+        file_put_contents($path, $key);
+        @chmod($path, 0600);
+
+        return $key;
+    }
+
     private static function markerPath(): string
     {
         return (string) config('installer.marker');

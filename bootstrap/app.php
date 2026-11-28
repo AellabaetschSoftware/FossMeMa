@@ -2,6 +2,7 @@
 
 use App\Http\Middleware\EnsurePasswordIsChanged;
 use App\Http\Middleware\EnsureUserIsActive;
+use App\Http\Middleware\RedirectToInstaller;
 use App\Http\Middleware\SecurityHeaders;
 use App\Support\LocalConfig;
 use Illuminate\Foundation\Application;
@@ -27,7 +28,9 @@ return Application::configure(basePath: dirname(__DIR__))
             'role_or_permission' => RoleOrPermissionMiddleware::class,
         ]);
 
-        $middleware->web(append: [
+        $middleware->web(prepend: [
+            RedirectToInstaller::class,
+        ], append: [
             EnsureUserIsActive::class,
             EnsurePasswordIsChanged::class,
             SecurityHeaders::class,

@@ -19,6 +19,9 @@ use App\Http\Controllers\TemplateController;
 use App\Http\Controllers\UserController;
 use Illuminate\Support\Facades\Route;
 
+// Setup wizard (only reachable until the installation is finished, see RedirectToInstaller)
+Route::get('/install', fn () => response('Setup'))->name('install.index');
+
 Route::get('/', function () {
     return redirect()->route('dashboard');
 });
