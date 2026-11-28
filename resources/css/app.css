@@ -81,3 +81,93 @@
     font-variant-numeric: tabular-nums;
   }
 }
+
+/*
+  Tables that do not fit their container turn into one card per row, so nothing has to be scrolled
+  sideways (resources/js/responsive-tables.js sets the labels and the `is-stacked` class, based on the
+  real width of each table). The actions cell has no label and wraps.
+  Unlayered on purpose: it must win over the utility classes of the cells.
+*/
+.table-stack.is-stacked,
+.table-stack.is-stacked tbody {
+  display: block;
+  width: 100%;
+}
+
+.table-stack.is-stacked thead {
+  /* Hidden visually, still available to screen readers */
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+}
+
+.table-stack.is-stacked tbody tr {
+  display: block;
+  padding: 0.75rem 0;
+  border-top: 1px solid var(--color-gray-200);
+}
+
+.dark .table-stack.is-stacked tbody tr {
+  border-top-color: var(--color-gray-700);
+}
+
+.table-stack.is-stacked tbody tr:first-child {
+  border-top: 0;
+}
+
+.table-stack.is-stacked tbody td {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: flex-end;
+  gap: 0.25rem 1rem;
+  padding: 0.25rem 0;
+  text-align: right;
+  white-space: normal;
+}
+
+/* Columns that are only shown on very wide screens stay out of the cards */
+.table-stack.is-stacked tbody td.hidden {
+  display: none;
+}
+
+.table-stack.is-stacked tbody td[data-label]::before {
+  content: attr(data-label);
+  flex: none;
+  margin-right: auto;
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+  font-weight: 500;
+  text-align: left;
+  color: var(--color-gray-500);
+}
+
+.dark .table-stack.is-stacked tbody td[data-label]::before {
+  color: var(--color-gray-400);
+}
+
+/* Secondary lines inside a cell (e.g. the e-mail below a name) stay on the value side */
+.table-stack.is-stacked tbody td > p {
+  flex-basis: 100%;
+  text-align: right;
+}
+
+/* The card around the table needs less padding when the rows are cards themselves */
+div:has(> .overflow-x-auto > .table-stack.is-stacked) {
+  padding: 0.25rem 1rem;
+}
+
+/* Actions: full row, left aligned, with larger touch targets */
+.table-stack.is-stacked tbody td:not([data-label]) {
+  justify-content: flex-start;
+  gap: 0.5rem 1rem;
+  padding-top: 0.5rem;
+  text-align: left;
+}
+
+.table-stack.is-stacked tbody td:not([data-label]) a,
+.table-stack.is-stacked tbody td:not([data-label]) button {
+  padding: 0.375rem 0;
+}
