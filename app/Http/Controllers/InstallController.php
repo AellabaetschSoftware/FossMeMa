@@ -44,7 +44,7 @@ class InstallController extends Controller
     public function storeDatabase(DatabaseRequest $request, DatabaseInstaller $installer): RedirectResponse|View
     {
         /** @var array{host: string, port: int, database: string, username: string, password: string|null} $db */
-        $db = $request->validated();
+        $db = $request->validated() + ['prefix' => (string) config('installer.table_prefix')];
         $driver = (string) config('installer.database_driver');
 
         try {
@@ -52,7 +52,7 @@ class InstallController extends Controller
 
             if ($installer->state() === 'foreign') {
                 return back()->withInput($request->except('password'))
-                    ->withErrors(['database' => 'Diese Datenbank enthält fremde Tabellen. Bitte legen Sie eine leere Datenbank an.']);
+                    ->withErrors(['database' => 'Die Datenbank enthält bereits Tabellen mit dem Präfix „'.config('installer.table_prefix').'“, die nicht zu einer vollständigen FossMeMa-Installation gehören. Bitte wählen Sie eine andere Datenbank.']);
             }
         } catch (\RuntimeException $e) {
             return back()->withInput($request->except('password'))->withErrors(['host' => $e->getMessage()]);
@@ -90,6 +90,7 @@ class InstallController extends Controller
                 'database' => $values['DB_DATABASE'],
                 'username' => $values['DB_USERNAME'] ?? '',
                 'password' => $values['DB_PASSWORD'] ?? '',
+                'prefix' => (string) ($values['DB_PREFIX'] ?? ''),
             ], (string) config('installer.database_driver'));
         } catch (\RuntimeException $e) {
             return back()->withErrors(['config' => $e->getMessage()]);
@@ -168,6 +169,7 @@ class InstallController extends Controller
             'DB_DATABASE' => $db['database'],
             'DB_USERNAME' => $db['username'],
             'DB_PASSWORD' => $db['password'] ?? '',
+            'DB_PREFIX' => $db['prefix'] ?? '',
             'SESSION_DRIVER' => 'database',
             'SESSION_ENCRYPT' => true,
             'SESSION_HTTP_ONLY' => true,

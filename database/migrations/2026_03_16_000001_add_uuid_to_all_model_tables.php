@@ -89,10 +89,11 @@ return new class extends Migration
                 continue;
             }
 
+            // A subquery from the query builder: it prefixes the table names itself (a table prefix may be configured)
             DB::table('audit_logs')
                 ->where('auditable_type', $type)
                 ->whereNull('auditable_uuid')
-                ->update(['auditable_uuid' => DB::raw("(select {$table}.uuid from {$table} where {$table}.id = audit_logs.auditable_id)")]);
+                ->update(['auditable_uuid' => DB::table($table)->select("{$table}.uuid")->whereColumn("{$table}.id", 'audit_logs.auditable_id')]);
         }
     }
 

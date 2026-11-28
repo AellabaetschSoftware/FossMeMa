@@ -1,7 +1,7 @@
 <x-installer-layout current="database">
     <h1 class="text-xl font-semibold text-gray-900 dark:text-gray-100">Datenbank</h1>
     <p class="mt-2 text-sm text-gray-600 dark:text-gray-300">
-        Tragen Sie die Zugangsdaten einer leeren MySQL- oder MariaDB-Datenbank ein. Sie finden sie in der Verwaltung Ihres Hosters.
+        Tragen Sie die Zugangsdaten einer MySQL- oder MariaDB-Datenbank ein. Sie finden sie in der Verwaltung Ihres Hosters. Die Datenbank darf auch Tabellen anderer Anwendungen enthalten: alle Tabellen von FossMeMa beginnen mit „{{ config('installer.table_prefix') }}“.
     </p>
 
     @if ($errors->any())

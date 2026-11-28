@@ -133,3 +133,8 @@ jobs:
       # The DB_* variables of this job win over phpunit.xml: PHPUnit does not override variables that are already set
       - name: Run the tests against MariaDB
         run: php artisan test
+
+      # New installations prefix all tables (fmm_); the same tests must pass with a prefix, which finds raw SQL
+      # with unprefixed table names. The tables of the first run stay in the database and do not interfere.
+      - name: Run the tests against MariaDB with a table prefix
+        run: DB_PREFIX=fmm_ php artisan test

@@ -3,7 +3,7 @@
 ## Requirements
 
 - PHP 8.4 or newer with the extensions `dom`, `xmlreader`, `xmlwriter`, `simplexml`, `mbstring`, `openssl`, `pdo_mysql`, `zip`, `sodium`, `fileinfo`
-- A MySQL or MariaDB database (create an empty one and a user for it in your hosting panel)
+- A MySQL or MariaDB database and a user for it (create them in your hosting panel). The database may hold other applications; all tables of FossMeMa start with `fmm_`.
 - Apache with `mod_rewrite` and `.htaccess` support (the usual shared hosting)
 - HTTPS (the setup wizard warns when it is missing)
 
