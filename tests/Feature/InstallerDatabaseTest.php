@@ -34,7 +34,12 @@ class InstallerDatabaseTest extends TestCase
             'installer.config_path' => $this->configPath,
             'installer.database_driver' => 'sqlite',
             'app.key' => '',
+            // A fresh upload has no tables: an empty in-memory database stands in for it (the CI also runs on MariaDB,
+            // whose test database always holds the tables of earlier tests)
+            'database.default' => 'sqlite',
+            'database.connections.sqlite.database' => ':memory:',
         ]);
+        DB::purge('sqlite');
         (new InstallerServiceProvider($this->app))->register();
     }
 

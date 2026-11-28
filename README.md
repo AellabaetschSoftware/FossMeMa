@@ -4,14 +4,25 @@
 
 The free and open source membership management web tool for clubs.
 
-## Requirements
+## Installation from a release (web hosting)
+
+For clubs on simple web hosting without a terminal. Release packages (planned, see `docs/superpowers/specs/2026-11-28-installer-release-update-design.md`) contain everything that is needed.
+
+1. Create an empty **MySQL/MariaDB database** at your hosting provider and note server, name, user and password.
+2. Unpack the release into the web space (FTP) and open the address in a browser.
+3. The **setup wizard** checks the server (PHP 8.4+ and extensions, write permissions), asks for the database, the club data and the **administrator account** (name, e-mail, password with 12+ characters), creates the tables, roles and templates, and then switches itself off: `/install` answers 404 from then on.
+4. On the last page it shows a self-check and the **cron line** (`* * * * * php /path/artisan schedule:run`). Without a cron job the audit log is cleaned once a day when someone logs in.
+
+The wizard stores its settings in `storage/app/config.php` (a PHP file, so it is not readable as text even if the web server is misconfigured; there is no `.env`). Back it up together with the database: the key in it encrypts IBANs and the SMTP password. Never keep copies of it (`config.php.bak`, `config.php~`) in the web space. If the wizard cannot write the file it shows the content for a manual upload. Real server environment variables win over the file, and an existing `.env` keeps working (development, own setups).
+
+## Requirements (development)
 
 - PHP 8.4+
 - Composer
 - Node.js 22.12+ & npm
 - MySQL 8.0+ / MariaDB 10.6+ (or SQLite for development)
 
-## Installation
+## Installation (development)
 
 ```bash
 # Install dependencies
@@ -19,7 +30,7 @@ composer install
 npm install
 
 # Configure the environment
-cp .env.example .env
+cp .env.example .env    # INSTALLER_ENABLED=false: development skips the setup wizard
 php artisan key:generate
 
 # Migrate the database and load seed data (roles, settings, templates; in the
