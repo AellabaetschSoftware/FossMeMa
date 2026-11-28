@@ -289,7 +289,7 @@
                                 $d->id => $d->activeFeeStructures->map(fn($fs) => ['id' => $fs->id, 'name' => $fs->name]),
                             ]);
                         @endphp
-                        <script>
+                        <script nonce="{{ \Illuminate\Support\Facades\Vite::cspNonce() }}">
                             function departmentManager() {
                                 const deptData = @json($deptFeeData);
                                 return {

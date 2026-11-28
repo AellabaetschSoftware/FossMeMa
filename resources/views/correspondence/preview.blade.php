@@ -23,7 +23,7 @@
             </div>
 
             <div class="mt-6">
-                <x-button variant="secondary" onclick="window.history.back()" type="submit">
+                <x-button variant="secondary" data-history-back type="submit">
                     Zurück
                 </x-button>
             </div>

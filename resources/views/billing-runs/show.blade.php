@@ -102,7 +102,7 @@
 
                         @if ($billingRun->status === 'preview')
                             @can('billing.confirm')
-                            <form method="POST" action="{{ route('billing-runs.confirm', $billingRun) }}" onsubmit="return confirm('Abrechnungslauf wirklich bestätigen?')">
+                            <form method="POST" action="{{ route('billing-runs.confirm', $billingRun) }}" data-confirm="Abrechnungslauf wirklich bestätigen?">
                                 @csrf
                                 <x-button variant="primary" type="submit">
                                     Bestätigen
@@ -113,7 +113,7 @@
 
                         @if ($billingRun->status === 'confirmed')
                             @can('billing.run')
-                            <form method="POST" action="{{ route('billing-runs.execute', $billingRun) }}" onsubmit="return confirm('Abrechnungslauf ausführen? Rechnungen werden erstellt und können nicht rückgängig gemacht werden.')">
+                            <form method="POST" action="{{ route('billing-runs.execute', $billingRun) }}" data-confirm="Abrechnungslauf ausführen? Rechnungen werden erstellt und können nicht rückgängig gemacht werden.">
                                 @csrf
                                 <x-button variant="success" type="submit">
                                     Ausführen
@@ -135,7 +135,7 @@
 
                         @if (!in_array($billingRun->status, ['executed', 'cancelled']))
                             @can('billing.run')
-                            <form method="POST" action="{{ route('billing-runs.cancel', $billingRun) }}" onsubmit="return confirm('Abrechnungslauf wirklich stornieren?')">
+                            <form method="POST" action="{{ route('billing-runs.cancel', $billingRun) }}" data-confirm="Abrechnungslauf wirklich stornieren?">
                                 @csrf
                                 <x-button variant="danger" type="submit">
                                     Stornieren

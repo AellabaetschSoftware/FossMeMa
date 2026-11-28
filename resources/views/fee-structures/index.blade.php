@@ -87,7 +87,7 @@
                                         @endcan
 
                                         @can('departments.delete')
-                                        <form method="POST" action="{{ route('departments.fee-structures.destroy', [$department, $feeStructure]) }}" class="inline" onsubmit="return confirm('Beitragsstruktur wirklich löschen?')">
+                                        <form method="POST" action="{{ route('departments.fee-structures.destroy', [$department, $feeStructure]) }}" class="inline" data-confirm="Beitragsstruktur wirklich löschen?">
                                             @csrf
                                             @method('DELETE')
                                             <button type="submit" class="text-red-600 dark:text-red-400 hover:text-red-900 dark:hover:text-red-300">Löschen</button>

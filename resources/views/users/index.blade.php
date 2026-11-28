@@ -74,7 +74,7 @@
 
                                         @can('users.delete')
                                         @if ($user->id !== auth()->id())
-                                        <form method="POST" action="{{ route('users.destroy', $user) }}" class="inline" onsubmit="return confirm('Benutzer wirklich löschen?')">
+                                        <form method="POST" action="{{ route('users.destroy', $user) }}" class="inline" data-confirm="Benutzer wirklich löschen?">
                                             @csrf
                                             @method('DELETE')
                                             <button type="submit" class="text-red-600 dark:text-red-400 hover:text-red-900 dark:hover:text-red-300">Löschen</button>

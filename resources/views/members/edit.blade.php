@@ -309,7 +309,7 @@
                                 'joined_at' => $d->pivot->joined_at,
                             ])->values();
                         @endphp
-                        <script>
+                        <script nonce="{{ \Illuminate\Support\Facades\Vite::cspNonce() }}">
                             function departmentManager() {
                                 const deptData = @json($deptFeeData);
                                 const existing = @json($existingDepts);
