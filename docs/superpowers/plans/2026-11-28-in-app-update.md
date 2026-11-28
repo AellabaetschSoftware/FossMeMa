@@ -88,3 +88,11 @@
 - [ ] README "Updating" section, `INSTALL.md` update paragraph (manual update, `.htaccess` is never replaced, keep `storage/`), CLAUDE.md architecture bullet, `docs/status.md` line.
 - [ ] Manual check in Docker (Apache + MariaDB): package A (this branch as 0.0.2 with a throwaway key) installed through the wizard, package B (0.0.3 with an extra migration) uploaded in the browser/curl, finish page, migration ran, audit entry; tampered zip refused; manual FTP-style update shows the finish page.
 - [ ] `composer check`, push, PR.
+
+## Deviations found while building
+
+- **`.htaccess` is not swapped** (the spec listed it): hosts put their PHP version handler there, replacing it could break the site. Release notes say when it changes.
+- **Rollback ends with a raw redirect** and a `result.json` shown once on the update page (no framework class may be loaded from files that were just swapped back).
+- **`EnsureUpdateFinished` is appended to the web group**, not prepended: it needs the signed-in user, i.e. runs after the session middleware (found by the Docker run, the feature tests with `actingAs` did not show it; a test with a real login now pins it). `login`/`logout` are exempt by path because the POST routes are unnamed (also found by a test).
+- **Guests** reach the login page during a pending update (route `auth` runs first); everybody except administrators gets the 503 notice after signing in.
+- **Real-world check** (Docker `php:8.4-apache` + MariaDB 11, packages built with a throwaway key): requirements panel flags a 2 MB upload limit; tampered zip refused with the changed file named and nothing left behind; same version refused; update 0.1.0 → 0.2.0 through the browser flow (preview, backup checkbox, maintenance secret, finish page, new migration ran, `system.update` permission synced, audit entry); manual FTP-style 0.2.0 → 0.3.0 led the admin to the finish page; 0.4.0 with a failing migration was rolled back to 0.3.0 and the update page said so.

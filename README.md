@@ -15,6 +15,10 @@ For clubs on simple web hosting without a terminal. The release package (`fossme
 
 The wizard stores its settings in `storage/app/config.php` (a PHP file, so it is not readable as text even if the web server is misconfigured; there is no `.env`). Back it up together with the database: the key in it encrypts IBANs and the SMTP password. Never keep copies of it (`config.php.bak`, `config.php~`) in the web space. If the wizard cannot write the file it shows the content for a manual upload. Real server environment variables win over the file, and an existing `.env` keeps working (development, own setups).
 
+### Updating
+
+Administrators update under *Verwaltung → System-Update*: upload the new release ZIP, check the version shown, confirm (after a database backup). The signature of the package and the hash of every file are verified before anything changes; a failed migration puts the previous code back. Updating by FTP (unpack over the old files, keep `storage/` and `.htaccess`) works too: the next administrator login shows *Update abschließen*. Installations from a git checkout cannot be updated this way.
+
 ### Publishing a release (maintainers)
 
 1. Once: `php artisan release:keys`, store the secret key as GitHub secret `RELEASE_SIGNING_KEY` (keep a copy somewhere safe: without it no installation can be updated), put the public key into `config/release.php`.

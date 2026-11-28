@@ -22,7 +22,7 @@ class EnsureUpdateFinished
             return $next($request);
         }
 
-        if ($request->routeIs('login', 'logout', 'update.finish', 'update.finish.run') || $request->is('up')) {
+        if ($request->routeIs('update.finish', 'update.finish.run') || $request->is('login', 'logout', 'up')) {
             return $next($request);
         }
 

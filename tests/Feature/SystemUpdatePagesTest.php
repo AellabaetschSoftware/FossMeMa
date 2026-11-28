@@ -169,6 +169,17 @@ class SystemUpdatePagesTest extends TestCase
         $this->actingAs($this->userWithRole('board'))->get(route('dashboard'))->assertStatus(503);
     }
 
+    public function test_a_signed_in_admin_is_found_by_the_pending_check_through_the_real_session(): void
+    {
+        config(['installer.enabled' => true]);
+        file_put_contents(config('release.update_root').'/VERSION', "1.1.0\n");
+
+        $this->post(route('login'), ['email' => $this->admin->email, 'password' => 'password'])->assertRedirect();
+
+        // No actingAs here: the middleware has to see the user from the session, so it must run after StartSession
+        $this->get(route('dashboard'))->assertRedirect(route('update.finish'));
+    }
+
     public function test_nothing_is_pending_when_versions_match(): void
     {
         config(['installer.enabled' => true]);

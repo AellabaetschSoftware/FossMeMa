@@ -33,8 +33,9 @@ return Application::configure(basePath: dirname(__DIR__))
 
         $middleware->web(prepend: [
             RedirectToInstaller::class,
-            EnsureUpdateFinished::class,
         ], append: [
+            // After the session middleware: it needs to know who is signed in
+            EnsureUpdateFinished::class,
             EnsureUserIsActive::class,
             EnsurePasswordIsChanged::class,
             SecurityHeaders::class,
