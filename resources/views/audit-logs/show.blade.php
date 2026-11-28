@@ -10,7 +10,7 @@
 
     <div class="py-12">
         <div class="max-w-4xl mx-auto sm:px-6 lg:px-8 space-y-6">
-            <div class="bg-white dark:bg-gray-800 overflow-hidden shadow-sm sm:rounded-lg">
+            <div class="bg-white dark:bg-gray-800 overflow-hidden shadow-xs sm:rounded-lg">
                 <div class="p-6">
                     <h2 class="text-lg font-medium text-gray-900 dark:text-gray-100 mb-4">Ereignis</h2>
                     <dl class="grid grid-cols-1 gap-x-6 gap-y-4 sm:grid-cols-2">
@@ -45,7 +45,7 @@
                 </div>
             </div>
 
-            <div class="bg-white dark:bg-gray-800 overflow-hidden shadow-sm sm:rounded-lg">
+            <div class="bg-white dark:bg-gray-800 overflow-hidden shadow-xs sm:rounded-lg">
                 <div class="p-6">
                     <h2 class="text-lg font-medium text-gray-900 dark:text-gray-100 mb-4">Herkunft der Anfrage</h2>
                     <dl class="grid grid-cols-1 gap-x-6 gap-y-4 sm:grid-cols-2">
@@ -59,7 +59,7 @@
                         </div>
                         <div class="sm:col-span-2">
                             <dt class="text-sm text-gray-500 dark:text-gray-400">User-Agent</dt>
-                            <dd class="mt-1 break-words font-mono text-xs text-gray-700 dark:text-gray-300">{{ $log->user_agent ?? 'Nicht erfasst' }}</dd>
+                            <dd class="mt-1 wrap-break-word font-mono text-xs text-gray-700 dark:text-gray-300">{{ $log->user_agent ?? 'Nicht erfasst' }}</dd>
                         </div>
                     </dl>
                 </div>
@@ -67,7 +67,7 @@
 
             @php($changes = $log->changes)
             @if ($changes)
-                <div class="bg-white dark:bg-gray-800 overflow-hidden shadow-sm sm:rounded-lg">
+                <div class="bg-white dark:bg-gray-800 overflow-hidden shadow-xs sm:rounded-lg">
                     <div class="p-6">
                         <h2 class="text-lg font-medium text-gray-900 dark:text-gray-100 mb-4">
                             {{ $log->action === 'updated' ? 'Änderungen' : 'Daten' }}
@@ -99,10 +99,10 @@
                                                     @endforeach
                                                 </td>
                                             @elseif ($log->action === 'updated')
-                                                <td class="px-3 py-2 text-sm text-red-700 dark:text-red-400 break-words">{{ $change['old'] ?? '–' }}</td>
-                                                <td class="px-3 py-2 text-sm text-green-700 dark:text-green-400 break-words">{{ $change['new'] ?? '–' }}</td>
+                                                <td class="px-3 py-2 text-sm text-red-700 dark:text-red-400 wrap-break-word">{{ $change['old'] ?? '–' }}</td>
+                                                <td class="px-3 py-2 text-sm text-green-700 dark:text-green-400 wrap-break-word">{{ $change['new'] ?? '–' }}</td>
                                             @else
-                                                <td class="px-3 py-2 text-sm text-gray-700 dark:text-gray-300 break-words">{{ $change['new'] ?? $change['old'] ?? '–' }}</td>
+                                                <td class="px-3 py-2 text-sm text-gray-700 dark:text-gray-300 wrap-break-word">{{ $change['new'] ?? $change['old'] ?? '–' }}</td>
                                             @endif
                                         </tr>
                                     @endforeach

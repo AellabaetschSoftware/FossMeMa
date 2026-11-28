@@ -8,7 +8,7 @@
     <div class="py-12">
         <div class="max-w-7xl mx-auto sm:px-6 lg:px-8">
             @if ($errors->any())
-                <div class="mb-4 bg-red-100 dark:bg-red-900/50 border border-red-400 dark:border-red-600 text-red-700 dark:text-red-300 px-4 py-3 rounded">
+                <div class="mb-4 bg-red-100 dark:bg-red-900/50 border border-red-400 dark:border-red-600 text-red-700 dark:text-red-300 px-4 py-3 rounded-sm">
                     <ul class="list-disc list-inside">
                         @foreach ($errors->all() as $error)
                             <li>{{ $error }}</li>
@@ -21,7 +21,7 @@
                 @csrf
                 @method('PUT')
 
-                <div class="bg-white dark:bg-gray-800 overflow-hidden shadow-sm sm:rounded-lg">
+                <div class="bg-white dark:bg-gray-800 overflow-hidden shadow-xs sm:rounded-lg">
                     <div class="p-6">
                         <h3 class="text-lg font-medium text-gray-900 dark:text-gray-100 mb-4">Allgemeine Daten</h3>
 
@@ -29,13 +29,13 @@
                             <div>
                                 <label for="name" class="block text-sm font-medium text-gray-700 dark:text-gray-300">Name *</label>
                                 <input type="text" name="name" id="name" value="{{ old('name', $template->name) }}" required
-                                    class="mt-1 block w-full rounded-md border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-gray-300 shadow-sm focus:border-indigo-500 dark:focus:border-indigo-400 focus:ring-indigo-500 dark:focus:ring-indigo-400 sm:text-sm">
+                                    class="mt-1 block w-full rounded-md border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-gray-300 shadow-xs focus:border-indigo-500 dark:focus:border-indigo-400 focus:ring-indigo-500 dark:focus:ring-indigo-400 sm:text-sm">
                             </div>
 
                             <div>
                                 <label for="type" class="block text-sm font-medium text-gray-700 dark:text-gray-300">Typ *</label>
                                 <select name="type" id="type" required
-                                    class="mt-1 block w-full rounded-md border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-gray-300 shadow-sm focus:border-indigo-500 dark:focus:border-indigo-400 focus:ring-indigo-500 dark:focus:ring-indigo-400 sm:text-sm">
+                                    class="mt-1 block w-full rounded-md border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-gray-300 shadow-xs focus:border-indigo-500 dark:focus:border-indigo-400 focus:ring-indigo-500 dark:focus:ring-indigo-400 sm:text-sm">
                                     <option value="email" {{ old('type', $template->type) === 'email' ? 'selected' : '' }}>E-Mail</option>
                                     <option value="letter" {{ old('type', $template->type) === 'letter' ? 'selected' : '' }}>Brief</option>
                                     <option value="sepa_mandate" {{ old('type', $template->type) === 'sepa_mandate' ? 'selected' : '' }}>SEPA-Mandat</option>
@@ -45,7 +45,7 @@
                             <div>
                                 <label for="category" class="block text-sm font-medium text-gray-700 dark:text-gray-300">Kategorie</label>
                                 <select name="category" id="category"
-                                    class="mt-1 block w-full rounded-md border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-gray-300 shadow-sm focus:border-indigo-500 dark:focus:border-indigo-400 focus:ring-indigo-500 dark:focus:ring-indigo-400 sm:text-sm">
+                                    class="mt-1 block w-full rounded-md border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-gray-300 shadow-xs focus:border-indigo-500 dark:focus:border-indigo-400 focus:ring-indigo-500 dark:focus:ring-indigo-400 sm:text-sm">
                                     <option value="">-- Keine --</option>
                                     <option value="welcome" {{ old('category', $template->category) === 'welcome' ? 'selected' : '' }}>Willkommen</option>
                                     <option value="exit" {{ old('category', $template->category) === 'exit' ? 'selected' : '' }}>Austritt</option>
@@ -58,20 +58,20 @@
                             <div>
                                 <label for="subject" class="block text-sm font-medium text-gray-700 dark:text-gray-300">Betreff</label>
                                 <input type="text" name="subject" id="subject" value="{{ old('subject', $template->subject) }}"
-                                    class="mt-1 block w-full rounded-md border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-gray-300 shadow-sm focus:border-indigo-500 dark:focus:border-indigo-400 focus:ring-indigo-500 dark:focus:ring-indigo-400 sm:text-sm">
+                                    class="mt-1 block w-full rounded-md border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-gray-300 shadow-xs focus:border-indigo-500 dark:focus:border-indigo-400 focus:ring-indigo-500 dark:focus:ring-indigo-400 sm:text-sm">
                             </div>
                         </div>
 
                         <div class="mt-4 flex items-center space-x-6">
                             <label class="flex items-center">
                                 <input type="checkbox" name="is_default" value="1" {{ old('is_default', $template->is_default) ? 'checked' : '' }}
-                                    class="rounded border-gray-300 dark:border-gray-600 text-indigo-600 shadow-sm focus:ring-indigo-500">
+                                    class="rounded-sm border-gray-300 dark:border-gray-600 text-indigo-600 shadow-xs focus:ring-indigo-500">
                                 <span class="ml-2 text-sm text-gray-600 dark:text-gray-400">Standardvorlage für diese Kategorie</span>
                             </label>
                             <label class="flex items-center">
                                 <input type="hidden" name="is_active" value="0">
                                 <input type="checkbox" name="is_active" value="1" {{ old('is_active', $template->is_active) ? 'checked' : '' }}
-                                    class="rounded border-gray-300 dark:border-gray-600 text-indigo-600 shadow-sm focus:ring-indigo-500">
+                                    class="rounded-sm border-gray-300 dark:border-gray-600 text-indigo-600 shadow-xs focus:ring-indigo-500">
                                 <span class="ml-2 text-sm text-gray-600 dark:text-gray-400">Aktiv</span>
                             </label>
                         </div>
@@ -79,7 +79,7 @@
                 </div>
 
                 <!-- Placeholder reference -->
-                <div class="mt-6 bg-white dark:bg-gray-800 overflow-hidden shadow-sm sm:rounded-lg">
+                <div class="mt-6 bg-white dark:bg-gray-800 overflow-hidden shadow-xs sm:rounded-lg">
                     <div class="p-6">
                         <details>
                             <summary class="text-lg font-medium text-gray-900 dark:text-gray-100 cursor-pointer">Verfügbare Platzhalter</summary>
@@ -90,7 +90,7 @@
                                         <ul class="text-xs text-gray-600 dark:text-gray-400 space-y-1">
                                             @foreach ($items as $placeholder => $label)
                                                 <li>
-                                                    <code class="bg-gray-100 dark:bg-gray-900 px-1 py-0.5 rounded cursor-pointer hover:bg-indigo-100 placeholder-insert" data-placeholder="{{ $placeholder }}">{{ $placeholder }}</code>
+                                                    <code class="bg-gray-100 dark:bg-gray-900 px-1 py-0.5 rounded-sm cursor-pointer hover:bg-indigo-100 placeholder-insert" data-placeholder="{{ $placeholder }}">{{ $placeholder }}</code>
                                                     <span class="text-gray-400 dark:text-gray-500 dark:text-gray-400">{{ $label }}</span>
                                                 </li>
                                             @endforeach
@@ -103,7 +103,7 @@
                 </div>
 
                 <!-- Editor -->
-                <div class="mt-6 bg-white dark:bg-gray-800 overflow-hidden shadow-sm sm:rounded-lg">
+                <div class="mt-6 bg-white dark:bg-gray-800 overflow-hidden shadow-xs sm:rounded-lg">
                     <div class="p-6">
                         <h3 class="text-lg font-medium text-gray-900 dark:text-gray-100 mb-4">Inhalt *</h3>
 
@@ -116,7 +116,7 @@
                             <x-button variant="secondary" size="sm" type="button" onclick="formatDoc('insertUnorderedList')" title="Aufzählung">&#8226; Liste</x-button>
                             <x-button variant="secondary" size="sm" type="button" onclick="formatDoc('insertOrderedList')" title="Nummerierung">1. Liste</x-button>
                             <span class="border-l border-gray-300 dark:border-gray-600 mx-1"></span>
-                            <select onchange="formatBlock(this.value); this.value='';" aria-label="Überschrift einfügen" class="rounded-md border border-gray-300 bg-white px-2 py-1 text-sm text-gray-700 shadow-sm dark:border-gray-600 dark:bg-gray-800 dark:text-gray-200">
+                            <select onchange="formatBlock(this.value); this.value='';" aria-label="Überschrift einfügen" class="rounded-md border border-gray-300 bg-white px-2 py-1 text-sm text-gray-700 shadow-xs dark:border-gray-600 dark:bg-gray-800 dark:text-gray-200">
                                 <option value="">Überschrift</option>
                                 <option value="h1">H1</option>
                                 <option value="h2">H2</option>
@@ -131,7 +131,7 @@
 
                         <!-- Contenteditable editor -->
                         <div id="editor" contenteditable="true"
-                            class="border border-gray-300 dark:border-gray-600 rounded-b-md p-4 min-h-[300px] prose dark:prose-invert max-w-none focus:outline-none focus:ring-2 focus:ring-indigo-500 bg-white dark:bg-gray-900 dark:text-gray-100">
+                            class="border border-gray-300 dark:border-gray-600 rounded-b-md p-4 min-h-[300px] prose dark:prose-invert max-w-none focus:outline-hidden focus:ring-2 focus:ring-indigo-500 bg-white dark:bg-gray-900 dark:text-gray-100">
                             {!! old('body', $template->body) !!}
                         </div>
 
