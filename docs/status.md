@@ -14,6 +14,7 @@ State after the review and refactoring series (PRs #27 to #63). It records what 
 | Code structure | Member saving in `MemberService`, correspondence split into focused classes, `SepaXmlService` split into selector, builder and recorder, `AuditLogPresenter`, one form partial for create and edit of members and templates. |
 | Types | Every fixed-set column is a backed enum (member, billing, SEPA, correspondence, template, audit action). PHPStan runs at **level 8** without a baseline. |
 | Installation and updates | Setup wizard for shared hosting (`storage/app/config.php`, no `.env`), signed release package built by a tag workflow (allow-list, Ed25519 manifest), in-app update with verification, maintenance mode, swap and rollback; manual FTP updates are finished on the next admin login. |
+| Members | Saving a member warns about an existing member with the same name and date of birth (case-insensitive; confirmed with a checkbox, also on edit when name or birth date change). |
 | Tests | 392 tests, including golden-file tests for the SEPA export and rendering tests for every enum-driven page. All pass on SQLite and MariaDB. |
 
 Findings of the review that were real bugs (not only style) were fixed in their own PRs: two department bugs (#52), SEPA sequence types and export file names (#9), a MySQL-only migration failure (#37), and several race conditions and read-only gaps (#33, #35). The level 8 pass found no further null bugs.
@@ -27,10 +28,9 @@ No source file is near the limits set for the review (1000 lines at most, 500 as
 The list in `concept.md` section 4.2 is still current:
 
 1. A billing run does not check whether the same period and cycle was already executed.
-2. Creating a member does not warn about duplicates (same name and date of birth).
-3. Labels in the repeated department rows of the member form are not tied to their fields.
-4. The menus have not been tested with a screen reader.
-5. Demo data in older development databases still uses the ae/oe/ue spelling.
+2. Labels in the repeated department rows of the member form are not tied to their fields.
+3. The menus have not been tested with a screen reader.
+4. Demo data in older development databases still uses the ae/oe/ue spelling.
 
 Not done on purpose:
 

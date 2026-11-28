@@ -10,6 +10,7 @@ use App\Models\Member;
 use App\Services\MemberExportService;
 use App\Services\MemberService;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
@@ -116,7 +117,13 @@ class MemberController extends Controller
 
     public function store(StoreMemberRequest $request): RedirectResponse
     {
-        $this->members->create($request->validated(), $this->actor($request));
+        $data = $request->validated();
+
+        if ($warning = $this->duplicateWarning($request, $this->members->duplicates($data))) {
+            return $warning;
+        }
+
+        $this->members->create($data, $this->actor($request));
 
         return redirect()->route('members.index')
             ->with('success', 'Mitglied wurde erstellt.');
@@ -157,10 +164,36 @@ class MemberController extends Controller
 
     public function update(UpdateMemberRequest $request, Member $member): RedirectResponse
     {
-        $this->members->update($member, $request->validated(), $this->actor($request));
+        $data = $request->validated();
+
+        // Only when name or birth date were changed: existing pairs must not block every later edit
+        if ($this->members->identityChanged($member, $data)
+            && ($warning = $this->duplicateWarning($request, $this->members->duplicates($data, $member)))) {
+            return $warning;
+        }
+
+        $this->members->update($member, $data, $this->actor($request));
 
         return redirect()->route('members.show', $member)
             ->with('success', 'Mitglied wurde aktualisiert.');
+    }
+
+    /**
+     * Back to the form with the matching members listed, unless the user already confirmed the duplicate.
+     *
+     * @param  Collection<int, Member>  $duplicates
+     */
+    private function duplicateWarning(Request $request, Collection $duplicates): ?RedirectResponse
+    {
+        if ($duplicates->isEmpty() || $request->boolean('confirm_duplicate')) {
+            return null;
+        }
+
+        return back()->withInput()->with('duplicates', $duplicates->map(fn (Member $member) => [
+            'uuid' => $member->uuid,
+            'name' => $member->first_name.' '.$member->last_name,
+            'member_number' => $member->member_number,
+        ])->all());
     }
 
     public function destroy(Member $member): RedirectResponse

@@ -15,6 +15,29 @@
         @method('PUT')
     @endisset
 
+        @if (session('duplicates'))
+            <div class="mb-4 border border-orange-400 bg-orange-100 px-4 py-3 text-orange-800 dark:border-orange-600 dark:bg-orange-900/50 dark:text-orange-200" role="alert">
+                <p class="font-medium">Es gibt bereits ein Mitglied mit demselben Namen und Geburtsdatum:</p>
+                <ul class="mt-1 list-disc list-inside text-sm">
+                    @foreach (session('duplicates') as $duplicate)
+                        <li>
+                            @can('members.view')
+                                <a href="{{ route('members.show', $duplicate['uuid']) }}" target="_blank" rel="noopener" class="underline">{{ $duplicate['name'] }}</a>
+                            @else
+                                {{ $duplicate['name'] }}
+                            @endcan
+                            ({{ $duplicate['member_number'] }})
+                        </li>
+                    @endforeach
+                </ul>
+                <div class="mt-3 flex items-start gap-2 text-sm">
+                    <input type="checkbox" id="confirm_duplicate" name="confirm_duplicate" value="1"
+                        class="mt-0.5 rounded-sm border-gray-300 dark:border-gray-600 dark:bg-gray-700">
+                    <label for="confirm_duplicate">Es handelt sich um eine andere Person, trotzdem speichern</label>
+                </div>
+            </div>
+        @endif
+
         <!-- Personal data -->
         <div class="bg-white dark:bg-gray-800 overflow-hidden rounded-md border border-gray-200 dark:border-gray-700 mb-6">
             <div class="p-6">

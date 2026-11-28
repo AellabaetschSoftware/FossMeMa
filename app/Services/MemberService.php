@@ -5,6 +5,7 @@ namespace App\Services;
 use App\Enums\PaymentMethod;
 use App\Models\Member;
 use App\Models\User;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -45,6 +46,45 @@ class MemberService
 
             return $member;
         });
+    }
+
+    /**
+     * Members with the same first name, last name and date of birth (case and surrounding spaces do not
+     * matter). Without a date of birth nobody can be recognized, so nothing is reported. Deleted members
+     * are not part of the search.
+     *
+     * @param  array<string, mixed>  $data  input of the member form
+     * @return Collection<int, Member>
+     */
+    public function duplicates(array $data, ?Member $except = null): Collection
+    {
+        if (blank($data['date_of_birth'] ?? null)) {
+            return new Collection;
+        }
+
+        $query = Member::query()
+            ->whereDate('date_of_birth', (string) $data['date_of_birth'])
+            ->whereRaw('LOWER(TRIM(first_name)) = ?', [mb_strtolower(trim((string) $data['first_name']))])
+            ->whereRaw('LOWER(TRIM(last_name)) = ?', [mb_strtolower(trim((string) $data['last_name']))])
+            ->orderBy('member_number');
+
+        if ($except) {
+            $query->whereKeyNot($except->getKey());
+        }
+
+        return $query->get();
+    }
+
+    /**
+     * Whether first name, last name or date of birth differ from what is saved (only then a duplicate is checked on edit).
+     *
+     * @param  array<string, mixed>  $data
+     */
+    public function identityChanged(Member $member, array $data): bool
+    {
+        return mb_strtolower(trim((string) $data['first_name'])) !== mb_strtolower(trim($member->first_name))
+            || mb_strtolower(trim((string) $data['last_name'])) !== mb_strtolower(trim($member->last_name))
+            || ($data['date_of_birth'] ?? null) !== $member->date_of_birth?->toDateString();
     }
 
     /**
