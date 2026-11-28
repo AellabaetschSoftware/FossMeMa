@@ -95,4 +95,6 @@ Only in the `local` and `testing` environments `php artisan migrate --seed` also
 
 ## License
 
-MIT
+FossMeMa is released under the [MIT License](LICENSE), Copyright (c) 2026 AellabaetschSoftware.
+
+Third-party packages keep their own licenses; all of them are free/open-source licenses (mostly MIT and BSD). The PDF and SEPA libraries (dompdf with its font and SVG libraries, Sephpa) are LGPL and used unmodified as libraries; the IBM Plex Sans font is under the SIL Open Font License.
