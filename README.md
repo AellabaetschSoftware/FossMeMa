@@ -1,6 +1,6 @@
 # FossMeMa
 
-[![CI](https://github.com/Aellabaetsch85/FossMeMa/actions/workflows/ci.yml/badge.svg)](https://github.com/Aellabaetsch85/FossMeMa/actions/workflows/ci.yml)
+[![CI](https://github.com/AellabaetschSoftware/FossMeMa/actions/workflows/ci.yml/badge.svg)](https://github.com/AellabaetschSoftware/FossMeMa/actions/workflows/ci.yml)
 
 The free and open source membership management web tool for clubs.
 
