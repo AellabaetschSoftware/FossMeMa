@@ -127,3 +127,15 @@ Each part is its own pull request, in this order.
 ## Left to the builder
 
 Class and file names, the exact wording and layout of the wizard pages (German UI, existing components), the field list of the club step (reuse the club form request), how the self-check request is made, and the exact allow-list.
+
+## Changes after this design
+
+Decisions made while building and testing the three parts; where they differ from the text above, they win.
+
+- **`.htaccess` is never replaced by the in-app update** (hosts keep their PHP handler there); release notes say when it changes. The root `.htaccess` strips trailing slashes itself, and `public/index.php` corrects `SCRIPT_NAME`, so installations in a sub-directory work.
+- **`public/` is swapped entry by entry**, not renamed as a whole: on Windows the running `index.php` blocks renaming its directory (found on XAMPP; a first fix that changed the working directory did not help). `index.php` is replaced last and left alone when identical.
+- **Windows executables are left out of the package** (`.exe`, `.bat`, ...): the one in `symfony/console` made Windows Defender block the download.
+- **The pending-update middleware runs after the session** and exempts `/login` and `/logout` by path.
+- **`release:build` refuses to run without a public key** in `config/release.php`, not only without the secret key.
+- **New installations use the table prefix `fmm_`** (`installer.table_prefix`, `DB_PREFIX` in `storage/app/config.php`), so the database may hold other applications. Existing installations and development setups keep unprefixed tables; nothing is renamed.
+- **Verified**: Docker (Apache, MariaDB) for wizard, release package, update, rollback and manual update; Windows/XAMPP for the upload update from v0.0.7 to v0.0.8.
