@@ -6,6 +6,7 @@ use App\Enums\AuditAction;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Auth\LoginRequest;
 use App\Models\AuditLog;
+use App\Support\DailyAuditPrune;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -37,6 +38,8 @@ class AuthenticatedSessionController extends Controller
         ])->saveQuietly();
 
         AuditLog::record(AuditAction::Login, $user);
+
+        DailyAuditPrune::run();
 
         return redirect()->intended(route('dashboard', absolute: false));
     }
