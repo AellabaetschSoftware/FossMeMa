@@ -1,12 +1,12 @@
 <x-app-layout>
     <x-slot name="header">
-        <h1 class="font-semibold text-xl text-gray-800 dark:text-gray-200 leading-tight">
+        <h1 class="text-2xl font-semibold tracking-tight text-gray-900 dark:text-gray-100">
             Neue Korrespondenz erstellen
         </h1>
     </x-slot>
 
-    <div class="py-12">
-        <div class="max-w-7xl mx-auto sm:px-6 lg:px-8" x-data="correspondenceForm()">
+    <div class="py-6">
+        <div class="px-4 sm:px-6 lg:px-8" x-data="correspondenceForm()">
             @if ($errors->any())
                 <div class="mb-4 bg-red-100 dark:bg-red-900/50 border border-red-400 dark:border-red-600 text-red-700 dark:text-red-300 px-4 py-3 rounded-sm">
                     <ul class="list-disc list-inside">
@@ -21,7 +21,7 @@
                 @csrf
 
                 <!-- Step 1: Type and template -->
-                <div class="bg-white dark:bg-gray-800 overflow-hidden shadow-xs sm:rounded-lg">
+                <div class="bg-white dark:bg-gray-800 overflow-hidden rounded-md border border-gray-200 dark:border-gray-700">
                     <div class="p-6">
                         <h3 class="text-lg font-medium text-gray-900 dark:text-gray-100 mb-4">1. Typ und Vorlage</h3>
 
@@ -29,7 +29,7 @@
                             <div>
                                 <label for="type" class="block text-sm font-medium text-gray-700 dark:text-gray-300">Typ *</label>
                                 <select name="type" id="type" required x-model="type"
-                                    class="mt-1 block w-full rounded-md border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-gray-300 shadow-xs focus:border-indigo-500 dark:focus:border-indigo-400 focus:ring-indigo-500 dark:focus:ring-indigo-400 sm:text-sm">
+                                    class="mt-1 block w-full rounded-md border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-gray-300 shadow-xs focus:border-brand-500 dark:focus:border-brand-400 focus:ring-brand-500 dark:focus:ring-brand-400 sm:text-sm">
                                     <option value="">-- Bitte wählen --</option>
                                     <option value="email" {{ old('type') === 'email' ? 'selected' : '' }}>E-Mail</option>
                                     <option value="letter" {{ old('type') === 'letter' ? 'selected' : '' }}>Brief (Serienbrief/PDF)</option>
@@ -39,7 +39,7 @@
                             <div>
                                 <label for="template_id" class="block text-sm font-medium text-gray-700 dark:text-gray-300">Vorlage (optional)</label>
                                 <select name="template_id" id="template_id" x-model="templateId" @change="loadTemplate()"
-                                    class="mt-1 block w-full rounded-md border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-gray-300 shadow-xs focus:border-indigo-500 dark:focus:border-indigo-400 focus:ring-indigo-500 dark:focus:ring-indigo-400 sm:text-sm">
+                                    class="mt-1 block w-full rounded-md border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-gray-300 shadow-xs focus:border-brand-500 dark:focus:border-brand-400 focus:ring-brand-500 dark:focus:ring-brand-400 sm:text-sm">
                                     <option value="">-- Keine Vorlage --</option>
                                     @foreach ($templates as $template)
                                         <option value="{{ $template->id }}" data-type="{{ $template->type }}">
@@ -52,19 +52,19 @@
                             <div>
                                 <label for="subject" class="block text-sm font-medium text-gray-700 dark:text-gray-300">Betreff *</label>
                                 <input type="text" name="subject" id="subject" x-model="subject" value="{{ old('subject') }}" required
-                                    class="mt-1 block w-full rounded-md border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-gray-300 shadow-xs focus:border-indigo-500 dark:focus:border-indigo-400 focus:ring-indigo-500 dark:focus:ring-indigo-400 sm:text-sm">
+                                    class="mt-1 block w-full rounded-md border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-gray-300 shadow-xs focus:border-brand-500 dark:focus:border-brand-400 focus:ring-brand-500 dark:focus:ring-brand-400 sm:text-sm">
                             </div>
                         </div>
                     </div>
                 </div>
 
                 <!-- Step 2: Content -->
-                <div class="mt-6 bg-white dark:bg-gray-800 overflow-hidden shadow-xs sm:rounded-lg">
+                <div class="mt-6 bg-white dark:bg-gray-800 overflow-hidden rounded-md border border-gray-200 dark:border-gray-700">
                     <div class="p-6">
                         <div class="flex justify-between items-center mb-4">
                             <h3 class="text-lg font-medium text-gray-900 dark:text-gray-100">2. Inhalt</h3>
                             <button type="button" @click="showPlaceholders = !showPlaceholders"
-                                class="text-sm text-indigo-600 dark:text-indigo-400 hover:text-indigo-900 dark:hover:text-indigo-300">
+                                class="text-sm text-brand-600 dark:text-brand-400 hover:text-brand-900 dark:hover:text-brand-300">
                                 Platzhalter <span x-text="showPlaceholders ? 'ausblenden' : 'einblenden'"></span>
                             </button>
                         </div>
@@ -78,7 +78,7 @@
                                         <ul class="text-xs text-gray-600 dark:text-gray-400 space-y-1">
                                             @foreach ($items as $placeholder => $label)
                                                 <li>
-                                                    <code class="bg-white dark:bg-gray-800 px-1 py-0.5 rounded-sm cursor-pointer hover:bg-indigo-100 placeholder-insert" data-placeholder="{{ $placeholder }}">{{ $placeholder }}</code>
+                                                    <code class="bg-white dark:bg-gray-800 px-1 py-0.5 rounded-sm cursor-pointer hover:bg-brand-100 placeholder-insert" data-placeholder="{{ $placeholder }}">{{ $placeholder }}</code>
                                                 </li>
                                             @endforeach
                                         </ul>
@@ -106,7 +106,7 @@
                         </div>
 
                         <div id="editor" contenteditable="true"
-                            class="border border-gray-300 dark:border-gray-600 rounded-b-md p-4 min-h-[250px] prose dark:prose-invert max-w-none focus:outline-hidden focus:ring-2 focus:ring-indigo-500 bg-white dark:bg-gray-900 dark:text-gray-100">
+                            class="border border-gray-300 dark:border-gray-600 rounded-b-md p-4 min-h-[250px] prose dark:prose-invert max-w-none focus:outline-hidden focus:ring-2 focus:ring-brand-500 bg-white dark:bg-gray-900 dark:text-gray-100">
                             {!! old('body', '') !!}
                         </div>
 
@@ -115,7 +115,7 @@
                 </div>
 
                 <!-- Step 3: Recipients -->
-                <div class="mt-6 bg-white dark:bg-gray-800 overflow-hidden shadow-xs sm:rounded-lg">
+                <div class="mt-6 bg-white dark:bg-gray-800 overflow-hidden rounded-md border border-gray-200 dark:border-gray-700">
                     <div class="p-6">
                         <h3 class="text-lg font-medium text-gray-900 dark:text-gray-100 mb-4">3. Empfänger auswählen</h3>
 
@@ -124,7 +124,7 @@
                             <div>
                                 <label for="department-filter" class="block text-sm font-medium text-gray-700 dark:text-gray-300">Abteilung</label>
                                 <select id="department-filter" x-model="departmentFilter" @change="filterByDepartment()"
-                                    class="mt-1 block w-full rounded-md border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-gray-300 shadow-xs focus:border-indigo-500 dark:focus:border-indigo-400 focus:ring-indigo-500 dark:focus:ring-indigo-400 sm:text-sm">
+                                    class="mt-1 block w-full rounded-md border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-gray-300 shadow-xs focus:border-brand-500 dark:focus:border-brand-400 focus:ring-brand-500 dark:focus:ring-brand-400 sm:text-sm">
                                     <option value="">Alle</option>
                                     @foreach ($departments as $dept)
                                         <option value="{{ $dept->id }}">{{ $dept->name }}</option>
@@ -151,10 +151,10 @@
                                         <th scope="col" class="px-4 py-2 text-left text-xs font-medium text-gray-500 dark:text-gray-400">
                                             <input type="checkbox" @change="toggleAll($event)" class="rounded-sm border-gray-300 dark:border-gray-600">
                                         </th>
-                                        <th scope="col" class="px-4 py-2 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase">Name</th>
-                                        <th scope="col" class="px-4 py-2 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase">Nr.</th>
-                                        <th scope="col" class="px-4 py-2 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase">E-Mail</th>
-                                        <th scope="col" class="px-4 py-2 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase">Abteilungen</th>
+                                        <th scope="col" class="px-4 py-2 text-left text-sm font-medium text-gray-600 dark:text-gray-300">Name</th>
+                                        <th scope="col" class="px-4 py-2 text-left text-sm font-medium text-gray-600 dark:text-gray-300">Nr.</th>
+                                        <th scope="col" class="px-4 py-2 text-left text-sm font-medium text-gray-600 dark:text-gray-300">E-Mail</th>
+                                        <th scope="col" class="px-4 py-2 text-left text-sm font-medium text-gray-600 dark:text-gray-300">Abteilungen</th>
                                     </tr>
                                 </thead>
                                 <tbody class="divide-y divide-gray-200 dark:divide-gray-700">
@@ -164,7 +164,7 @@
                                             <td class="px-4 py-2">
                                                 <input type="checkbox" name="member_ids[]" value="{{ $member->id }}"
                                                     {{ in_array($member->id, old('member_ids', $preselectedMemberIds)) ? 'checked' : '' }}
-                                                    class="member-checkbox rounded-sm border-gray-300 dark:border-gray-600 text-indigo-600"
+                                                    class="member-checkbox rounded-sm border-gray-300 dark:border-gray-600 text-brand-600"
                                                     @change="updateCount()">
                                             </td>
                                             <td class="px-4 py-2 text-sm text-gray-900 dark:text-gray-100">{{ $member->last_name }}, {{ $member->first_name }}</td>

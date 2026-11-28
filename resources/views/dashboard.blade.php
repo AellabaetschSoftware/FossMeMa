@@ -1,41 +1,41 @@
 <x-app-layout>
     <x-slot name="header">
-        <h1 class="font-semibold text-xl text-gray-800 dark:text-gray-200 leading-tight">
+        <h1 class="text-2xl font-semibold tracking-tight text-gray-900 dark:text-gray-100">
             Übersicht
         </h1>
     </x-slot>
 
-    <div class="py-12">
-        <div class="max-w-7xl mx-auto sm:px-6 lg:px-8">
-            {{-- Statistics cards --}}
-            <div class="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
-                <div class="bg-white dark:bg-gray-800 overflow-hidden shadow-xs sm:rounded-lg p-6">
-                    <div class="text-sm font-medium text-gray-500 dark:text-gray-400">Aktive Mitglieder</div>
-                    <div class="text-3xl font-bold text-indigo-600 dark:text-indigo-400 mt-1">{{ $totalMembers }}</div>
+    <div class="py-6">
+        <div class="px-4 sm:px-6 lg:px-8">
+            {{-- Key figures --}}
+            <dl class="mb-6 grid grid-cols-2 divide-x divide-y divide-gray-200 overflow-hidden rounded-md border border-gray-200 bg-white dark:divide-gray-700 dark:border-gray-700 dark:bg-gray-800 lg:grid-cols-4 lg:divide-y-0">
+                <div class="px-6 py-5">
+                    <dt class="text-sm text-gray-500 dark:text-gray-400">Aktive Mitglieder</dt>
+                    <dd class="mt-1 text-3xl font-semibold tracking-tight text-gray-900 dark:text-gray-100">{{ $totalMembers }}</dd>
                 </div>
-                <div class="bg-white dark:bg-gray-800 overflow-hidden shadow-xs sm:rounded-lg p-6">
-                    <div class="text-sm font-medium text-gray-500 dark:text-gray-400">Neue Mitglieder ({{ date('Y') }})</div>
-                    <div class="text-3xl font-bold text-green-600 dark:text-green-400 mt-1">{{ $newMembersThisYear }}</div>
+                <div class="px-6 py-5">
+                    <dt class="text-sm text-gray-500 dark:text-gray-400">Neue Mitglieder {{ date('Y') }}</dt>
+                    <dd class="mt-1 text-3xl font-semibold tracking-tight text-gray-900 dark:text-gray-100">{{ $newMembersThisYear }}</dd>
                 </div>
-                <div class="bg-white dark:bg-gray-800 overflow-hidden shadow-xs sm:rounded-lg p-6">
-                    <div class="text-sm font-medium text-gray-500 dark:text-gray-400">Austritte ({{ date('Y') }})</div>
-                    <div class="text-3xl font-bold text-red-600 dark:text-red-400 mt-1">{{ $exitedThisYear }}</div>
+                <div class="px-6 py-5">
+                    <dt class="text-sm text-gray-500 dark:text-gray-400">Austritte {{ date('Y') }}</dt>
+                    <dd class="mt-1 text-3xl font-semibold tracking-tight text-gray-900 dark:text-gray-100">{{ $exitedThisYear }}</dd>
                 </div>
-                <div class="bg-white dark:bg-gray-800 overflow-hidden shadow-xs sm:rounded-lg p-6">
-                    <div class="text-sm font-medium text-gray-500 dark:text-gray-400">Abteilungen</div>
-                    <div class="text-3xl font-bold text-teal-600 dark:text-teal-400 mt-1">{{ $totalDepartments }}</div>
+                <div class="px-6 py-5">
+                    <dt class="text-sm text-gray-500 dark:text-gray-400">Abteilungen</dt>
+                    <dd class="mt-1 text-3xl font-semibold tracking-tight text-gray-900 dark:text-gray-100">{{ $totalDepartments }}</dd>
                 </div>
-            </div>
+            </dl>
 
             {{-- Charts --}}
             <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
-                <div class="bg-white dark:bg-gray-800 overflow-hidden shadow-xs sm:rounded-lg p-6">
+                <div class="bg-white dark:bg-gray-800 overflow-hidden rounded-md border border-gray-200 dark:border-gray-700 p-6">
                     <h3 class="text-lg font-medium text-gray-900 dark:text-gray-100 mb-4">Mitglieder-Entwicklung (12 Monate)</h3>
                     <div class="relative h-64">
                         <canvas id="memberGrowthChart" role="img" aria-label="Verlauf der aktiven Mitglieder in den letzten 12 Monaten" data-points="{{ json_encode($memberGrowth) }}"></canvas>
                     </div>
                 </div>
-                <div class="bg-white dark:bg-gray-800 overflow-hidden shadow-xs sm:rounded-lg p-6">
+                <div class="bg-white dark:bg-gray-800 overflow-hidden rounded-md border border-gray-200 dark:border-gray-700 p-6">
                     <h3 class="text-lg font-medium text-gray-900 dark:text-gray-100 mb-4">Mitglieder nach Abteilung</h3>
                     <div class="relative h-64">
                         <canvas id="departmentChart" role="img" aria-label="Anzahl der Mitglieder je Abteilung" data-points="{{ json_encode($departmentDistribution) }}"></canvas>
@@ -46,7 +46,7 @@
             {{-- Financial overview & quick access --}}
             <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
                 @can('billing.view')
-                <div class="bg-white dark:bg-gray-800 overflow-hidden shadow-xs sm:rounded-lg p-6">
+                <div class="bg-white dark:bg-gray-800 overflow-hidden rounded-md border border-gray-200 dark:border-gray-700 p-6">
                     <h3 class="text-lg font-medium text-gray-900 dark:text-gray-100 mb-4">Finanzen ({{ date('Y') }})</h3>
                     <dl class="space-y-3">
                         <div class="flex justify-between">
@@ -65,7 +65,7 @@
                 </div>
                 @endcan
 
-                <div class="bg-white dark:bg-gray-800 overflow-hidden shadow-xs sm:rounded-lg p-6">
+                <div class="bg-white dark:bg-gray-800 overflow-hidden rounded-md border border-gray-200 dark:border-gray-700 p-6">
                     <h3 class="text-lg font-medium text-gray-900 dark:text-gray-100 mb-4">Schnellzugriff</h3>
                     <div class="space-y-4">
                         <div class="flex flex-wrap gap-3">
@@ -93,10 +93,10 @@
 
             {{-- Recent activity --}}
             @can('audit.view')
-            <div class="bg-white dark:bg-gray-800 overflow-hidden shadow-xs sm:rounded-lg p-6">
+            <div class="bg-white dark:bg-gray-800 overflow-hidden rounded-md border border-gray-200 dark:border-gray-700 p-6">
                 <div class="flex justify-between items-center mb-4">
                     <h3 class="text-lg font-medium text-gray-900 dark:text-gray-100">Letzte Aktivitäten</h3>
-                    <a href="{{ route('audit-logs.index') }}" class="text-sm text-indigo-600 dark:text-indigo-400 hover:text-indigo-900 dark:hover:text-indigo-300">Alle anzeigen &rarr;</a>
+                    <a href="{{ route('audit-logs.index') }}" class="text-sm text-brand-600 dark:text-brand-400 hover:text-brand-900 dark:hover:text-brand-300">Alle anzeigen &rarr;</a>
                 </div>
                 @if($recentActivity->count() > 0)
                     <div class="space-y-3">

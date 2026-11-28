@@ -1,7 +1,7 @@
 <x-app-layout>
     <x-slot name="header">
         <div class="flex flex-wrap items-center justify-between gap-3">
-            <h1 class="font-semibold text-xl text-gray-800 dark:text-gray-200 leading-tight">
+            <h1 class="text-2xl font-semibold tracking-tight text-gray-900 dark:text-gray-100">
                 Mitglied: {{ $member->full_name }}
             </h1>
             <div class="flex flex-wrap gap-2">
@@ -17,16 +17,18 @@
         </div>
     </x-slot>
 
-    <div class="py-12">
-        <div class="max-w-4xl mx-auto sm:px-6 lg:px-8">
+    <div class="py-6">
+        <div class="px-4 sm:px-6 lg:px-8">
             @if (session('success'))
                 <div class="mb-4 bg-green-100 dark:bg-green-900/50 border border-green-400 dark:border-green-600 text-green-700 dark:text-green-300 px-4 py-3 rounded-sm">
                     {{ session('success') }}
                 </div>
             @endif
 
+            {{-- Cards flow into two columns on wide screens --}}
+            <div class="gap-6 xl:columns-2">
             <!-- Personal data -->
-            <div class="bg-white dark:bg-gray-800 overflow-hidden shadow-xs sm:rounded-lg mb-6">
+            <div class="mb-6 break-inside-avoid bg-white dark:bg-gray-800 overflow-hidden rounded-md border border-gray-200 dark:border-gray-700">
                 <div class="p-6">
                     <h3 class="text-lg font-medium text-gray-900 dark:text-gray-100 mb-4">Persönliche Daten</h3>
                     <dl class="grid grid-cols-1 md:grid-cols-2 gap-x-6 gap-y-3">
@@ -60,7 +62,7 @@
             </div>
 
             <!-- Address & contact -->
-            <div class="bg-white dark:bg-gray-800 overflow-hidden shadow-xs sm:rounded-lg mb-6">
+            <div class="mb-6 break-inside-avoid bg-white dark:bg-gray-800 overflow-hidden rounded-md border border-gray-200 dark:border-gray-700">
                 <div class="p-6">
                     <h3 class="text-lg font-medium text-gray-900 dark:text-gray-100 mb-4">Adresse & Kontakt</h3>
                     <dl class="grid grid-cols-1 md:grid-cols-2 gap-x-6 gap-y-3">
@@ -90,7 +92,7 @@
             </div>
 
             <!-- Membership -->
-            <div class="bg-white dark:bg-gray-800 overflow-hidden shadow-xs sm:rounded-lg mb-6">
+            <div class="mb-6 break-inside-avoid bg-white dark:bg-gray-800 overflow-hidden rounded-md border border-gray-200 dark:border-gray-700">
                 <div class="p-6">
                     <h3 class="text-lg font-medium text-gray-900 dark:text-gray-100 mb-4">Mitgliedschaft</h3>
                     <dl class="grid grid-cols-1 md:grid-cols-2 gap-x-6 gap-y-3">
@@ -151,7 +153,7 @@
             </div>
 
             <!-- Departments -->
-            <div class="bg-white dark:bg-gray-800 overflow-hidden shadow-xs sm:rounded-lg mb-6">
+            <div class="mb-6 break-inside-avoid bg-white dark:bg-gray-800 overflow-hidden rounded-md border border-gray-200 dark:border-gray-700">
                 <div class="p-6">
                     <h3 class="text-lg font-medium text-gray-900 dark:text-gray-100 mb-4">Abteilungen</h3>
                     @if ($member->departments->count() > 0)
@@ -159,10 +161,10 @@
                         <table class="min-w-full divide-y divide-gray-200 dark:divide-gray-700">
                             <thead class="bg-gray-50 dark:bg-gray-700">
                                 <tr>
-                                    <th scope="col" class="px-4 py-2 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase">Abteilung</th>
-                                    <th scope="col" class="px-4 py-2 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase">Beigetreten</th>
-                                    <th scope="col" class="px-4 py-2 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase">Ausgetreten</th>
-                                    <th scope="col" class="px-4 py-2 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase">Status</th>
+                                    <th scope="col" class="px-4 py-2 text-left text-sm font-medium text-gray-600 dark:text-gray-300">Abteilung</th>
+                                    <th scope="col" class="px-4 py-2 text-left text-sm font-medium text-gray-600 dark:text-gray-300">Beigetreten</th>
+                                    <th scope="col" class="px-4 py-2 text-left text-sm font-medium text-gray-600 dark:text-gray-300">Ausgetreten</th>
+                                    <th scope="col" class="px-4 py-2 text-left text-sm font-medium text-gray-600 dark:text-gray-300">Status</th>
                                 </tr>
                             </thead>
                             <tbody class="divide-y divide-gray-200 dark:divide-gray-700">
@@ -190,7 +192,7 @@
             </div>
 
             <!-- Payment details -->
-            <div class="bg-white dark:bg-gray-800 overflow-hidden shadow-xs sm:rounded-lg mb-6">
+            <div class="mb-6 break-inside-avoid bg-white dark:bg-gray-800 overflow-hidden rounded-md border border-gray-200 dark:border-gray-700">
                 <div class="p-6">
                     <h3 class="text-lg font-medium text-gray-900 dark:text-gray-100 mb-4">Zahlungsinformationen</h3>
                     @if ($member->activePaymentDetail)
@@ -242,7 +244,7 @@
             </div>
 
             <!-- Documents -->
-            <div class="bg-white dark:bg-gray-800 overflow-hidden shadow-xs sm:rounded-lg mb-6">
+            <div class="mb-6 break-inside-avoid bg-white dark:bg-gray-800 overflow-hidden rounded-md border border-gray-200 dark:border-gray-700">
                 <div class="p-6">
                     <div class="flex justify-between items-center mb-4">
                         <h3 class="text-lg font-medium text-gray-900 dark:text-gray-100">Dokumente</h3>
@@ -253,11 +255,11 @@
                         <table class="min-w-full divide-y divide-gray-200 dark:divide-gray-700 mb-4">
                             <thead class="bg-gray-50 dark:bg-gray-700">
                                 <tr>
-                                    <th scope="col" class="px-4 py-2 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase">Dateiname</th>
-                                    <th scope="col" class="px-4 py-2 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase">Beschreibung</th>
-                                    <th scope="col" class="px-4 py-2 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase">Größe</th>
-                                    <th scope="col" class="px-4 py-2 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase">Hochgeladen</th>
-                                    <th scope="col" class="px-4 py-2 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase">Aktionen</th>
+                                    <th scope="col" class="px-4 py-2 text-left text-sm font-medium text-gray-600 dark:text-gray-300">Dateiname</th>
+                                    <th scope="col" class="px-4 py-2 text-left text-sm font-medium text-gray-600 dark:text-gray-300">Beschreibung</th>
+                                    <th scope="col" class="px-4 py-2 text-left text-sm font-medium text-gray-600 dark:text-gray-300">Größe</th>
+                                    <th scope="col" class="px-4 py-2 text-left text-sm font-medium text-gray-600 dark:text-gray-300">Hochgeladen</th>
+                                    <th scope="col" class="px-4 py-2 text-left text-sm font-medium text-gray-600 dark:text-gray-300">Aktionen</th>
                                 </tr>
                             </thead>
                             <tbody class="divide-y divide-gray-200 dark:divide-gray-700">
@@ -273,7 +275,7 @@
                                             <br><span class="text-xs">{{ $doc->uploader?->name }}</span>
                                         </td>
                                         <td class="px-4 py-2 text-sm whitespace-nowrap">
-                                            <a href="{{ route('documents.download', $doc) }}" class="text-indigo-600 dark:text-indigo-400 hover:text-indigo-900 dark:hover:text-indigo-300 mr-3">Download</a>
+                                            <a href="{{ route('documents.download', $doc) }}" class="text-brand-600 dark:text-brand-400 hover:text-brand-900 dark:hover:text-brand-300 mr-3">Download</a>
                                             @can('members.edit')
                                                 <form method="POST" action="{{ route('documents.destroy', $doc) }}" class="inline" onsubmit="return confirm('Dokument wirklich löschen?')">
                                                     @csrf
@@ -297,7 +299,7 @@
                             <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
                                 <div>
                                     <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Datei</label>
-                                    <input type="file" name="file" required class="w-full text-sm text-gray-500 dark:text-gray-400 file:mr-4 file:py-2 file:px-4 file:rounded-sm file:border-0 file:text-sm file:font-semibold file:bg-indigo-50 file:text-indigo-700 hover:file:bg-indigo-100">
+                                    <input type="file" name="file" required class="w-full text-sm text-gray-500 dark:text-gray-400 file:mr-4 file:py-2 file:px-4 file:rounded-sm file:border-0 file:text-sm file:font-semibold file:bg-brand-50 file:text-brand-700 hover:file:bg-brand-100">
                                     @error('file') <p class="text-red-500 text-xs mt-1">{{ $message }}</p> @enderror
                                 </div>
                                 <div>
@@ -316,7 +318,7 @@
             </div>
 
             <!-- Meta -->
-            <div class="bg-white dark:bg-gray-800 overflow-hidden shadow-xs sm:rounded-lg">
+            <div class="break-inside-avoid bg-white dark:bg-gray-800 overflow-hidden rounded-md border border-gray-200 dark:border-gray-700">
                 <div class="p-6">
                     <dl class="grid grid-cols-1 md:grid-cols-2 gap-x-6 gap-y-3 text-xs text-gray-500 dark:text-gray-400">
                         <div>
@@ -329,6 +331,7 @@
                         </div>
                     </dl>
                 </div>
+            </div>
             </div>
         </div>
     </div>
