@@ -21,6 +21,9 @@ return [
     // PHP file with the settings the wizard collected (see App\Support\LocalConfig)
     'config_path' => storage_path('app/config.php'),
 
+    // The wizard sets up MySQL/MariaDB; tests switch this to sqlite
+    'database_driver' => 'mysql',
+
     // Temporary application key while there is no configuration yet
     'key_path' => storage_path('app/installer.key'),
 

@@ -18,13 +18,20 @@ use App\Http\Controllers\SepaExportController;
 use App\Http\Controllers\SettingController;
 use App\Http\Controllers\TemplateController;
 use App\Http\Controllers\UserController;
+use App\Installer\Steps;
 use Illuminate\Support\Facades\Route;
 
 // Setup wizard (only reachable until the installation is finished, see RedirectToInstaller)
 Route::prefix('install')->name('install.')->group(function () {
     Route::get('/', [InstallController::class, 'requirements'])->name('index');
     Route::post('/', [InstallController::class, 'acceptRequirements'])->name('requirements');
-    Route::get('/database', [InstallController::class, 'database'])->name('database');
+    Route::middleware('install.step:database')->group(function () {
+        Route::get('/database', [InstallController::class, 'database'])->name('database');
+        Route::post('/database', [InstallController::class, 'storeDatabase'])->name('database.store');
+        Route::post('/database/manual', [InstallController::class, 'confirmManualConfig'])->name('database.manual');
+    });
+    // Steps that follow are added together with their controllers; until then they lead back to the current step
+    Route::get('/club', fn () => redirect()->route('install.'.Steps::current()))->name('club');
 });
 
 Route::get('/', function () {
