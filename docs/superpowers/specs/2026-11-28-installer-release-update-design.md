@@ -28,7 +28,7 @@ Why: today the installation needs a terminal (`composer install`, `.env`, `artis
 
 - Any path by which a file that was not signed by the project is executed after an update.
 - The wizard or the update page reachable by the wrong person (after setup the wizard answers 404; the update needs a dedicated permission).
-- `.env` or other secrets downloadable from the web.
+- Secrets (database password, `APP_KEY`) readable from the web: not as a text file and not through a leftover key file.
 - An update that leaves the application half replaced.
 - Existing installations (development, anyone already running it) being sent into the wizard.
 
@@ -37,7 +37,7 @@ Why: today the installation needs a terminal (`composer install`, `.env`, `artis
 - PHP 8.4+ (symfony/html-sanitizer 8, PHPUnit 13), extensions `dom, xmlreader, xmlwriter, simplexml, mbstring, openssl, pdo_mysql, zip, sodium, fileinfo`. The wizard checks all of it first and names what is missing.
 - No queue worker needed (no queued jobs exist). Only `audit:prune` needs the scheduler.
 - Roles and their permissions are editable in the UI, so an update must not reset them.
-- The release must contain no config/route cache (`.env` is written at runtime).
+- The release must contain no config/route cache (the configuration is written at runtime).
 - Hosts limit uploads (`upload_max_filesize`, `post_max_size`) and run time (often 30 s). The size of the zip is not measured yet.
 
 ## Approaches considered
@@ -56,8 +56,8 @@ Why: today the installation needs a terminal (`composer install`, `.env`, `artis
 
 - **Installed** means the file `storage/app/install.json` exists (`{"version": "1.0.0", "installed_at": ...}`); the wizard writes it as its last step and the update finisher keeps `version` current. `App\Support\Installation` answers `isInstalled()`, `version()`, `codeVersion()` (from `VERSION` in the release root).
 - **Existing installations** are not sent to the wizard: if the marker is missing but `.env` has an `APP_KEY` and the `users` table contains an administrator, the marker is written on first request. Tests mark the installation as installed in the base `TestCase` (marker path is configurable).
-- **Not installed**: a service provider switches `session.driver` and `cache.default` to `file` at runtime and, if `APP_KEY` is empty, uses a key generated once into `storage/app/installer.key` (so cookie encryption works without `.env`). Middleware `RedirectToInstaller` sends everything except `/install/*` and assets to `/install`. When installed, `/install/*` answers 404.
-- `.env` is written by the wizard in the database step (using the same key as `APP_KEY`, so the session stays valid), with production values (`APP_ENV=production`, `APP_DEBUG=false`, `APP_URL` from the request, `SESSION_DRIVER=database`, `CACHE_STORE=database`, `LOG_STACK=daily`, `SESSION_SECURE_COOKIE` when on https). If the directory is not writable the wizard shows the finished `.env` content to upload by hand and continues once the file exists.
+- **Not installed**: a service provider switches `session.driver` and `cache.default` to `file` at runtime and, if `APP_KEY` is empty, uses a key generated once into `storage/app/installer.key` (so cookie encryption works before the configuration exists). The key file is deleted when the wizard finishes. Middleware `RedirectToInstaller` sends everything except `/install/*` and assets to `/install`. When installed, `/install/*` answers 404.
+- **Local configuration file instead of `.env`**: the wizard writes `storage/app/config.php`, a PHP file that returns an array of environment values. A PHP file is safe when requested over the web (it runs and prints nothing), a `.env` is served as plain text whenever the web server ignores `.htaccess`, which is common on shared hosting. `bootstrap/app.php` loads it first (`App\Support\LocalConfig::load()`) and sets the values as environment variables, so every `env()` call in `config/*.php` and `artisan` keep working unchanged. Real server environment variables win over the file, and an existing `.env` keeps working (development, own setups). The file is written in the database step with `var_export` (no quoting problems), using the same key as `APP_KEY` so the session stays valid, with production values (`APP_ENV=production`, `APP_DEBUG=false`, `APP_URL` from the request, `SESSION_DRIVER=database`, `CACHE_STORE=database`, `LOG_STACK=daily`, `SESSION_SECURE_COOKIE` when on https). If the directory is not writable the wizard shows the finished file content to upload by hand and continues once the file exists. Backup copies of it (`.bak`, `~`, `.orig`) would be served as text, so the root `.htaccess` blocks those endings and the documentation warns against copies.
 
 ### Wizard (`/install`)
 
@@ -76,15 +76,15 @@ Why: today the installation needs a terminal (`composer install`, `.env`, `artis
 ```
 
 - Admin creation is extracted from `app:create-admin` into a service both use.
-- Self-checks on the last page: a request to `/.env` (from the server to its own URL) must not return the file; https in use; `storage` writable; debug off. Failures are warnings with an explanation, not blockers (a self-request can fail on some hosts).
+- Self-checks on the last page: a request to the configuration file's URL (from the server to its own URL) must not return its content (no `DB_PASSWORD` in the response); https in use; `storage` writable; debug off. Failures are warnings with an explanation, not blockers (a self-request can fail on some hosts).
 - Without cron the audit log is still pruned: on login, at most once a day (cache-throttled).
-- Entered passwords are never stored in the session; the database password only goes into `.env`.
+- Entered passwords are never stored in the session; the database password only goes into the configuration file.
 
 ### Release (part 2)
 
 - Workflow `.github/workflows/release.yml`, triggered by a tag `v*.*.*`: `composer install --no-dev --optimize-autoloader`, `npm ci && npm run build`, assemble the package from an **allow-list** (a new top-level file never ends up in the release by accident), write `VERSION` and `manifest.json`, sign, zip, attach the zip and a SHA-256 sum to a GitHub release.
 - Package content: `app`, `bootstrap` (without caches), `config`, `database` (migrations and seeders only), `lang`, `public` (with built assets), `resources/views`, `routes`, `storage` (empty skeleton), `vendor`, `artisan`, `composer.json`/`composer.lock`, `LICENSE`, `VERSION`, `manifest.json`, `manifest.sig`, a root `.htaccess`, a short `INSTALL.md`.
-- Root `.htaccess` rewrites every request to `public/`; because nothing outside `public/` can be addressed, `.env`, `vendor`, `storage` stay unreachable. It must be kept when the package is copied over (it is part of the package).
+- Root `.htaccess` rewrites every request to `public/`; because nothing outside `public/` can be addressed, the configuration, `vendor` and `storage` stay unreachable, and it denies backup endings (`.bak`, `~`, `.orig`, `.old`, `.swp`). It must be kept when the package is copied over (it is part of the package).
 - `manifest.json` lists version, minimum PHP version and the SHA-256 of every file. `manifest.sig` is an Ed25519 signature (libsodium) over its exact bytes. The accepted public keys live in the application (a list, so keys can be rotated); the private key is a GitHub secret.
 - A test checks that the allow-list excludes development directories; a smoke test builds the package and runs the wizard against it (Docker with Apache and MariaDB).
 - Release engineering rule: migrations must be additive and keep the previous version of the code working for one release (the update cannot roll the database back).
@@ -97,7 +97,7 @@ Route `/system/update`, permission `system.update` (granted to the locked `admin
 2. **Upload** to `storage/app/update/<id>/` and extract to a staging directory inside the application root (same file system, so renames are instant). Extraction rejects absolute paths, `..`, symlinks, unexpected top-level entries and implausible sizes (zip bombs).
 3. **Verify** before anything changes: signature of `manifest.json`, SHA-256 of every file, no file that the manifest does not list, version newer than the installed one, minimum PHP version and extensions satisfied. Any failure aborts, deletes the staging directory and writes an audit entry.
 4. **Preview** (from version, to version, number of files) and a confirmation in the confirm dialog, plus a checkbox "Ich habe eine Datenbanksicherung erstellt".
-5. **Apply**: Laravel maintenance mode with a bypass secret; swap the top-level directories (`app`, `bootstrap`, `config`, `database`, `lang`, `public`, `resources`, `routes`, `vendor`) and the loose files (`artisan`, `composer.*`, `VERSION`, `manifest.*`, `.htaccess`) by `rename()`, keeping the old ones in `storage/app/update/previous/`. `.env`, `storage` and the marker stay untouched. If a rename fails the already swapped parts are renamed back. Opcache is reset. The request then ends and redirects, so no further class is loaded from a mixture of old and new files.
+5. **Apply**: Laravel maintenance mode with a bypass secret; swap the top-level directories (`app`, `bootstrap`, `config`, `database`, `lang`, `public`, `resources`, `routes`, `vendor`) and the loose files (`artisan`, `composer.*`, `VERSION`, `manifest.*`, `.htaccess`) by `rename()`, keeping the old ones in `storage/app/update/previous/`. The configuration file, `storage` and the marker stay untouched (they live in `storage`). If a rename fails the already swapped parts are renamed back. Opcache is reset. The request then ends and redirects, so no further class is loaded from a mixture of old and new files.
 6. **Finish** (a fresh request on the new code): run migrations, sync permissions, clear caches, write the new version into the marker, leave maintenance mode, write an audit entry (new `AuditAction::SystemUpdated`, with from/to version). If a migration fails, the old directories are swapped back, maintenance mode ends and the error is shown; the database stays as far as it got (see the additive-migration rule).
 7. **Manual update**: if the code version (`VERSION`) differs from the version in the marker, every request shows administrators a page "Update abschließen" (steps 6 only) and everyone else the maintenance notice. This is also the mechanism behind step 6.
 
