@@ -67,7 +67,7 @@
                     </div>
 
                     <div class="relative overflow-x-auto">
-                        <table class="min-w-full divide-y divide-gray-200 dark:divide-gray-700">
+                        <table class="table-stack min-w-full divide-y divide-gray-200 dark:divide-gray-700">
                             <thead class="bg-gray-50 dark:bg-gray-700">
                                 <tr>
                                     <th scope="col" class="px-4 py-3 text-left text-sm font-medium text-gray-600 dark:text-gray-300">Zeitpunkt</th>

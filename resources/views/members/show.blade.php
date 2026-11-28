@@ -158,7 +158,7 @@
                     <h3 class="text-lg font-medium text-gray-900 dark:text-gray-100 mb-4">Abteilungen</h3>
                     @if ($member->departments->count() > 0)
                         <div class="overflow-x-auto">
-                        <table class="min-w-full divide-y divide-gray-200 dark:divide-gray-700">
+                        <table class="table-stack min-w-full divide-y divide-gray-200 dark:divide-gray-700">
                             <thead class="bg-gray-50 dark:bg-gray-700">
                                 <tr>
                                     <th scope="col" class="px-4 py-2 text-left text-sm font-medium text-gray-600 dark:text-gray-300">Abteilung</th>
@@ -252,7 +252,7 @@
 
                     @if ($member->documents->count() > 0)
                         <div class="overflow-x-auto">
-                        <table class="min-w-full divide-y divide-gray-200 dark:divide-gray-700 mb-4">
+                        <table class="table-stack min-w-full divide-y divide-gray-200 dark:divide-gray-700 mb-4">
                             <thead class="bg-gray-50 dark:bg-gray-700">
                                 <tr>
                                     <th scope="col" class="px-4 py-2 text-left text-sm font-medium text-gray-600 dark:text-gray-300">Dateiname</th>
