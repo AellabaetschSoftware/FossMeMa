@@ -9,7 +9,7 @@ use App\Models\Member;
 use App\Models\Setting;
 use App\Models\Template;
 use App\Models\User;
-use App\Services\CorrespondenceService;
+use App\Services\Correspondence\PlaceholderResolver;
 use Database\Seeders\SettingsSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
@@ -62,7 +62,7 @@ class CorrespondencePlaceholderTest extends TestCase
 
     private function replace(string $body): string
     {
-        return (new CorrespondenceService)->replacePlaceholders($body, $this->member->fresh());
+        return app(PlaceholderResolver::class)->replace($body, $this->member->fresh());
     }
 
     public function test_app_placeholders_use_settings(): void
