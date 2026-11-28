@@ -8,6 +8,7 @@ use App\Models\BillingRun;
 use App\Models\SepaExport;
 use App\Services\SepaXmlService;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\View\View;
 use Symfony\Component\HttpFoundation\StreamedResponse;
@@ -104,24 +105,34 @@ class SepaExportController extends Controller
             'submitted' => ['processed', 'rejected'],
         ];
 
-        $currentStatus = $sepaExport->status;
-        if (! isset($allowedTransitions[$currentStatus]) || ! in_array($newStatus, $allowedTransitions[$currentStatus])) {
+        // Check and change the status under a lock, so a double click cannot mark the invoices as paid twice
+        $changed = DB::transaction(function () use ($sepaExport, $newStatus, $allowedTransitions) {
+            $export = SepaExport::whereKey($sepaExport->getKey())->lockForUpdate()->firstOrFail();
+
+            if (! isset($allowedTransitions[$export->status]) || ! in_array($newStatus, $allowedTransitions[$export->status], true)) {
+                return false;
+            }
+
+            $export->update(['status' => $newStatus]);
+
+            // When the export is processed, mark all invoices as paid
+            if ($newStatus === 'processed') {
+                $export->transactions()->update(['status' => 'success']);
+                foreach ($export->transactions as $transaction) {
+                    $transaction->invoice->update([
+                        'status' => 'paid',
+                        'paid_amount' => $transaction->invoice->total_amount,
+                        'paid_date' => now()->toDateString(),
+                    ]);
+                }
+            }
+
+            return true;
+        });
+
+        if (! $changed) {
             return redirect()->route('sepa-exports.show', $sepaExport)
                 ->with('error', 'Ungültiger Statusübergang.');
-        }
-
-        $sepaExport->update(['status' => $newStatus]);
-
-        // When the export is processed, mark all invoices as paid
-        if ($newStatus === 'processed') {
-            $sepaExport->transactions()->update(['status' => 'success']);
-            foreach ($sepaExport->transactions as $transaction) {
-                $transaction->invoice->update([
-                    'status' => 'paid',
-                    'paid_amount' => $transaction->invoice->total_amount,
-                    'paid_date' => now()->toDateString(),
-                ]);
-            }
         }
 
         return redirect()->route('sepa-exports.show', $sepaExport)

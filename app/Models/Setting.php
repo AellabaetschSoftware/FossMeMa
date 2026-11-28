@@ -21,22 +21,32 @@ class Setting extends Model
 
     /**
      * Read a setting (cached).
+     *
+     * The cache holds the stored value as it is in the database. For encrypted settings (SMTP password)
+     * that is the ciphertext, so no secret ends up in the cache table in clear text; it is decrypted
+     * on every read. Missing settings are cached as "missing", never together with a default.
      */
     public static function get(string $group, string $key, mixed $default = null): mixed
     {
-        $cacheKey = "settings.{$group}.{$key}";
-
-        return Cache::rememberForever($cacheKey, function () use ($group, $key, $default) {
+        $stored = Cache::rememberForever(self::cacheKey($group, $key), function () use ($group, $key) {
             $setting = self::where('setting_group', $group)
                 ->where('key', $key)
                 ->first();
 
-            if (! $setting) {
-                return $default;
-            }
-
-            return $setting->castValue();
+            return $setting ? ['value' => $setting->getRawOriginal('value'), 'type' => $setting->type] : false;
         });
+
+        if ($stored === false) {
+            return $default;
+        }
+
+        return (new self)->forceFill($stored)->castValue();
+    }
+
+    private static function cacheKey(string $group, string $key): string
+    {
+        // "v2": older entries held decrypted values; they are removed by a migration
+        return "settings.v2.{$group}.{$key}";
     }
 
     /**
@@ -64,7 +74,7 @@ class Setting extends Model
             $data,
         );
 
-        Cache::forget("settings.{$group}.{$key}");
+        Cache::forget(self::cacheKey($group, $key));
     }
 
     /**

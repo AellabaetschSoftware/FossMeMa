@@ -99,9 +99,10 @@ class CorrespondenceController extends Controller
         ]);
 
         $member = Member::with(['activeDepartments', 'activePaymentDetail'])->findOrFail($validated['member_id']);
-        $previewBody = $this->correspondenceService->preview($validated['body'], $member);
+        // The preview shows exactly what would be sent, so the text is sanitized like on save
+        $previewBody = $this->correspondenceService->preview(HtmlSanitizer::sanitize($validated['body']), $member);
         $previewSubject = $validated['subject']
-            ? $this->correspondenceService->preview($validated['subject'], $member)
+            ? $this->correspondenceService->preview($validated['subject'], $member, html: false)
             : null;
 
         return view('correspondence.preview', compact('previewBody', 'previewSubject', 'member'));

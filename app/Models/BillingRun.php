@@ -6,6 +6,7 @@ use App\Models\Concerns\HasPublicUuid;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Support\Facades\DB;
 
 class BillingRun extends Model
 {
@@ -108,5 +109,33 @@ class BillingRun extends Model
             'cancelled' => 'red',
             default => 'gray',
         };
+    }
+
+    /**
+     * Move the run to a new status, but only if it is still in one of the expected states.
+     *
+     * The state is read again under a row lock, so two concurrent requests (e.g. a double click)
+     * cannot both pass the same transition. Returns false if the run was in another state.
+     *
+     * @param  array<int, string>  $from
+     * @param  array<string, mixed>  $attributes  further attributes to save together with the status
+     */
+    public function transitionTo(string $to, array $from, array $attributes = []): bool
+    {
+        $moved = DB::transaction(function () use ($to, $from, $attributes) {
+            $current = static::whereKey($this->getKey())->lockForUpdate()->first();
+
+            if (! $current || ! in_array($current->status, $from, true)) {
+                return false;
+            }
+
+            $current->update(['status' => $to] + $attributes);
+
+            return true;
+        });
+
+        $this->refresh();
+
+        return $moved;
     }
 }

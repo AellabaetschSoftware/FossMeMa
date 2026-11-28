@@ -20,7 +20,8 @@ npm install
 cp .env.example .env
 php artisan key:generate
 
-# Migrate the database and load seed data
+# Migrate the database and load seed data (roles, settings, templates; in the
+# local environment also demo data and a development admin, see below)
 php artisan migrate --seed
 
 # Build frontend assets
@@ -42,7 +43,18 @@ Scheduled tasks only run if the Laravel scheduler is triggered every minute, e.g
 
 Run `php artisan audit:prune --dry-run` to see how many entries would be deleted.
 
-## Default credentials (development)
+## First administrator
+
+In production (`APP_ENV=production`) the seeders create **no user**, so there is never an account with a known password. Create the first administrator interactively (the password is asked for and never stored in the shell history):
+
+```bash
+php artisan migrate --seed --force
+php artisan app:create-admin
+```
+
+## Development credentials
+
+Only in the `local` and `testing` environments `php artisan migrate --seed` also loads demo data and this admin. **Never use these credentials outside development.**
 
 - **Email:** admin@fossmema.local
 - **Password:** password

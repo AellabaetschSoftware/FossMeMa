@@ -85,11 +85,11 @@
 
                     <!-- Actions -->
                     <div class="mt-6 flex space-x-3">
-                        <x-button variant="success" href="{{ route('sepa-exports.download', $sepaExport) }}">
-                            XML herunterladen
-                        </x-button>
-
                         @can('billing.export')
+                            <x-button variant="success" href="{{ route('sepa-exports.download', $sepaExport) }}">
+                                XML herunterladen
+                            </x-button>
+
                             @if (in_array($sepaExport->status, ['created', 'downloaded']))
                             <form method="POST" action="{{ route('sepa-exports.update-status', $sepaExport) }}">
                                 @csrf

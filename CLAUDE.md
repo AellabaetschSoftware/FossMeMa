@@ -10,7 +10,8 @@ FossMeMa: free/open-source membership management for clubs (German-language UI, 
 
 ```bash
 composer setup                     # install, .env, key, migrate, npm install + build
-php artisan migrate:fresh --seed   # reset DB with seed data (admin@fossmema.local / password)
+php artisan migrate:fresh --seed   # reset DB with demo data (local/testing only: admin@fossmema.local / password)
+php artisan app:create-admin       # first admin in production (seeders create no user there)
 composer dev                       # serve + queue listener + pail logs + vite
 npm run build                      # production assets (npm run dev for vite)
 php artisan test                   # PHPUnit (in-memory SQLite, see phpunit.xml)
@@ -40,6 +41,7 @@ Feature tests build their data with the `Tests\Concerns\CreatesBillingData` trai
 - **Tailwind 4** is configured in CSS (`resources/css/app.css`: `@source`, `@theme`, `@plugin`), there is no `tailwind.config.js` or PostCSS; it runs through the `@tailwindcss/vite` plugin. Dark mode is class-based via `@custom-variant dark`.
 - **Design tokens** live in `resources/css/app.css` (`@theme`): the `brand` palette (petrol) is the accent for buttons, links, focus and active navigation, and `gray` is a slightly cool neutral. Use `brand-*`, never `indigo-*`. Content uses the full width (no `max-w-7xl` wrapper); forms keep a `max-w-*` aligned left. Corners are sharp: all `--radius-*` tokens are 0 (only `rounded-full` stays round, e.g. avatars). Cards are `border border-gray-200 dark:border-gray-700` (no shadows), table headers are sentence case, not uppercase.
 - **Tables are responsive**: every `<table>` gets the class `table-stack` (`ResponsiveTablesTest` guards this). When a table does not fit its container, `resources/js/responsive-tables.js` turns its rows into cards (labels come from the `th` text; a column headed "Aktionen" stays unlabeled and holds the links), styled in `app.css`. Keep headings in `thead th` and put the action links in a column headed "Aktionen".
+- **Security rules** (from the security review): placeholder values in letters are HTML-escaped (`replacePlaceholders(..., html: false)` only for plain text such as the subject), user HTML goes through `HtmlSanitizer` before it is stored or previewed, and `{!! !!}` is only used for sanitized content. Status changes of billing runs go through `BillingRun::transitionTo()` (re-read under a row lock); executing a run and exporting SEPA re-check under a lock too. The SEPA file needs `billing.export`. Encrypted settings are never cached in clear text (`Setting::get` caches the stored value). Seeders never create a user outside `local`/`testing`; the first admin is created with `app:create-admin`. Run `composer audit` before releases.
 - **Dark mode** is per-user (`DarkModeController` toggle); every Blade view needs `dark:` variants for backgrounds and text.
 - Seeder order (DatabaseSeeder): RolesAndPermissions → AdminUser → Settings → Department → FeeStructure → Member.
 

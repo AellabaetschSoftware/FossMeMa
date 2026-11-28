@@ -17,8 +17,12 @@ class CorrespondenceService
 {
     /**
      * Replace placeholders in the text with member data.
+     *
+     * The values come from user input (member and club data), so they are HTML-escaped when the
+     * text is HTML (letter body). For plain text such as the subject, pass $html = false:
+     * values are inserted as they are, only line breaks are removed so they cannot add mail headers.
      */
-    public function replacePlaceholders(string $body, Member $member): string
+    public function replacePlaceholders(string $body, Member $member, bool $html = true): string
     {
         $club = Club::instance();
         $payment = $member->activePaymentDetail;
@@ -87,7 +91,12 @@ class CorrespondenceService
             $replacements += $this->invoiceReplacements($member);
         }
 
-        return str_replace(array_keys($replacements), array_values($replacements), $body);
+        $values = array_map(
+            fn ($value) => $html ? e((string) $value) : preg_replace('/\s*[\r\n]+\s*/', ' ', (string) $value),
+            array_values($replacements)
+        );
+
+        return str_replace(array_keys($replacements), $values, $body);
     }
 
     /**
@@ -107,7 +116,7 @@ class CorrespondenceService
                 $pages[] = [
                     'member' => $recipient->member,
                     'content' => $this->replacePlaceholders($log->body_snapshot, $recipient->member),
-                    'subject' => $log->subject ? $this->replacePlaceholders($log->subject, $recipient->member) : null,
+                    'subject' => $log->subject ? $this->replacePlaceholders($log->subject, $recipient->member, html: false) : null,
                 ];
                 $recipient->update([
                     'status' => 'sent',
@@ -172,7 +181,7 @@ class CorrespondenceService
 
             try {
                 $body = $this->replacePlaceholders($log->body_snapshot, $recipient->member);
-                $subject = $log->subject ? $this->replacePlaceholders($log->subject, $recipient->member) : 'Mitteilung vom Verein';
+                $subject = $log->subject ? $this->replacePlaceholders($log->subject, $recipient->member, html: false) : 'Mitteilung vom Verein';
 
                 Mail::html($body, function ($message) use ($recipient, $subject) {
                     $message->to($recipient->recipient_email, $recipient->recipient_name)
@@ -236,11 +245,11 @@ class CorrespondenceService
     /**
      * Generate a preview for a single member.
      */
-    public function preview(string $body, Member $member): string
+    public function preview(string $body, Member $member, bool $html = true): string
     {
         $member->load(['activeDepartments', 'activePaymentDetail', 'oneTimeFees']);
 
-        return $this->replacePlaceholders($body, $member);
+        return $this->replacePlaceholders($body, $member, $html);
     }
 
     /**
@@ -298,8 +307,9 @@ class CorrespondenceService
     {
         return match ($status) {
             'active' => 'Aktiv',
-            'inactive' => 'Inaktiv',
+            'passive' => 'Passiv',
             'exited' => 'Ausgetreten',
+            'deceased' => 'Verstorben',
             default => $status ?? '',
         };
     }

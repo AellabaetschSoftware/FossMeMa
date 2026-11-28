@@ -3,12 +3,16 @@
 namespace Database\Seeders;
 
 use App\Models\Template;
+use App\Models\User;
 use Illuminate\Database\Seeder;
 
 class TemplateSeeder extends Seeder
 {
     public function run(): void
     {
+        // The first user, if there is one (a production installation has none when the seeders run)
+        $creatorId = User::query()->oldest('id')->value('id');
+
         $templates = [
             [
                 'name' => 'Willkommensschreiben',
@@ -28,8 +32,8 @@ class TemplateSeeder extends Seeder
                     .'<p>Mit freundlichen Grüßen<br>{{verein.vorsitzender}}<br>{{verein.name}}</p>',
                 'is_default' => true,
                 'is_active' => true,
-                'created_by' => 1,
-                'updated_by' => 1,
+                'created_by' => $creatorId,
+                'updated_by' => $creatorId,
             ],
             [
                 'name' => 'Austrittsbestätigung',
@@ -42,8 +46,8 @@ class TemplateSeeder extends Seeder
                     .'<p>Mit freundlichen Grüßen<br>{{verein.vorsitzender}}<br>{{verein.name}}</p>',
                 'is_default' => true,
                 'is_active' => true,
-                'created_by' => 1,
-                'updated_by' => 1,
+                'created_by' => $creatorId,
+                'updated_by' => $creatorId,
             ],
             [
                 'name' => 'Zahlungserinnerung',
@@ -64,8 +68,8 @@ class TemplateSeeder extends Seeder
                     .'<p>Mit freundlichen Grüßen<br>{{verein.kassenwart}}<br>{{verein.name}}</p>',
                 'is_default' => true,
                 'is_active' => true,
-                'created_by' => 1,
-                'updated_by' => 1,
+                'created_by' => $creatorId,
+                'updated_by' => $creatorId,
             ],
             [
                 'name' => 'Serienbrief - Allgemein',
@@ -78,8 +82,8 @@ class TemplateSeeder extends Seeder
                     .'<p>{{verein.vorsitzender}}<br>{{verein.name}}</p>',
                 'is_default' => true,
                 'is_active' => true,
-                'created_by' => 1,
-                'updated_by' => 1,
+                'created_by' => $creatorId,
+                'updated_by' => $creatorId,
             ],
             [
                 'name' => 'SEPA-Lastschriftmandat',
@@ -97,8 +101,8 @@ class TemplateSeeder extends Seeder
                     .'<p>Datum: {{datum.heute}}</p>',
                 'is_default' => true,
                 'is_active' => true,
-                'created_by' => 1,
-                'updated_by' => 1,
+                'created_by' => $creatorId,
+                'updated_by' => $creatorId,
             ],
         ];
 
