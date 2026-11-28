@@ -168,3 +168,11 @@
 - [ ] **Step 2: Run** `composer check` → Pint, PHPStan level 8, all tests, audit green; run the full suite on MariaDB (docker `mariadb:11`, as in earlier PRs).
 - [ ] **Step 3: End-to-end run in a browser** (Playwright, scratchpad script): copy the working tree without `.env`, `storage/app/config.php` and `storage/app/install.json` into a temp directory, `INSTALLER_ENABLED=true`, serve with `php -S`, a fresh MariaDB database; walk through all five steps, then verify: login works, `/install` is 404, a second boot keeps working, wrong DB password shows the error, a special-character DB password works, a direct request to `storage/app/config.php` through the PHP server prints nothing. Record the result in the PR description.
 - [ ] **Step 4: Commit** `docs: installation from a release (setup wizard)`; push the branch and open the PR (never merge).
+
+## Deviations found while building
+
+- **Finish page**: it is the response of the administrator `POST` (no `install.done` route and no session flash). After the marker exists the application switches from file to database sessions, so a flash could not be carried over.
+- **Values with surrounding quotes**: Laravel's `env()` strips one pair of quotes, so a database user or password that starts and ends with the same quote character cannot be read back; `LocalConfig::isRepresentable()` and a rule in `DatabaseRequest` refuse them.
+- **Seeding on resume**: `RolesAndPermissionsSeeder` and `TemplateSeeder` are not idempotent, so `DatabaseInstaller::install()` runs them only when roles or templates are missing.
+- **Setup is not written to the audit log explicitly**: the observers log the created club and administrator.
+- **Tests on MariaDB**: the test database always holds the tables of earlier tests, so wizard tests that need "no tables" use an in-memory SQLite default connection.
