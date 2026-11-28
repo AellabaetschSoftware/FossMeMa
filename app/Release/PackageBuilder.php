@@ -25,6 +25,12 @@ class PackageBuilder
     /** Never shipped, wherever they appear below an allowed directory */
     public const EXCLUDED = ['public/hot', 'public/storage'];
 
+    /**
+     * Windows executables and batch files are useless on a web server, and virus scanners regularly
+     * report the one in symfony/console (hiddeninput.exe) as a trojan, which blocks the download.
+     */
+    public const EXCLUDED_EXTENSIONS = ['exe', 'dll', 'bat', 'cmd', 'com', 'msi', 'scr', 'ps1', 'vbs'];
+
     /** Files of the "release/" directory that sit in the package root */
     public const HOSTING_FILES = ['.htaccess', 'INSTALL.md'];
 
@@ -70,6 +76,10 @@ class PackageBuilder
             }
 
             $relative = str_replace('\\', '/', substr($file->getPathname(), strlen($this->source) + 1));
+
+            if (in_array(strtolower($file->getExtension()), self::EXCLUDED_EXTENSIONS, true)) {
+                continue;
+            }
 
             if (in_array($relative, self::EXCLUDED, true) || ($onlyGitignore && $file->getFilename() !== '.gitignore')) {
                 continue;
