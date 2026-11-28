@@ -40,6 +40,16 @@ Feature tests build their data with the `Tests\Concerns\CreatesBillingData` trai
 - **Dark mode** is per-user (`DarkModeController` toggle); every Blade view needs `dark:` variants for backgrounds and text.
 - Seeder order (DatabaseSeeder): RolesAndPermissions → AdminUser → Settings → Department → FeeStructure → Member.
 
+## Dependency decisions
+
+Outcome of the dependency review (PRs #27, #28). Keep the dependency footprint small: before adding a package, check whether an installed one already covers it.
+
+- **Kept on purpose**: `spatie/laravel-permission` (roles/permissions are editable at runtime in the UI; a hand-rolled version would need tables, caching and gate wiring), `barryvdh/laravel-dompdf` (pure PHP, no external binary; only used for the letter PDF), `abcaeffchen/sephpa` (pain.008 XML is too risky to hand-roll), `openspout/openspout` (streaming XLSX; CSV alone would not need it), Alpine.js, Chart.js (only the dashboard entry loads it; replacing it with SVG/CSS would lose presentation quality).
+- **IBAN validation** uses `SepaUtilities::checkIBAN()` from the SEPA library, not a separate package.
+- **Removed**: axios (use `fetch`), Sail, Breeze (auth code is published and customized; do not re-add it), PostCSS/autoprefixer.
+- **Frontend tooling**: Tailwind 4 through `@tailwindcss/vite`; the `allowScripts` entry in `package.json` lets npm 11 run esbuild's install script.
+- **PHP extensions**: the app and tests need `dom`, `xmlreader`, `xmlwriter`, `simplexml` and `pdo_sqlite` (openspout, sephpa, PHPUnit, SQLite). A PHP without them fails with `Class "DOMDocument" not found` or `could not find driver`.
+
 ## Git Workflow
 
 - Develop every feature in its own feature branch (never directly on `main`/`master`).
