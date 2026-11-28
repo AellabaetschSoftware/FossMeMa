@@ -19,6 +19,17 @@ class RoleController extends Controller
         return view('roles.index', compact('roles'));
     }
 
+    /**
+     * Read-only view of what a role may do (for users who may see but not change roles).
+     */
+    public function show(Role $role): View
+    {
+        $permissions = Permission::orderBy('group_name')->orderBy('id')->get()->groupBy('group_name');
+        $rolePermissions = $role->permissions->pluck('name')->all();
+
+        return view('roles.show', compact('role', 'permissions', 'rolePermissions'));
+    }
+
     public function edit(Role $role): View|RedirectResponse
     {
         if ($role->name === 'admin') {

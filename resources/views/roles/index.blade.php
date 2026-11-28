@@ -38,13 +38,12 @@
                                         {{ $role->permissions_count }}
                                     </td>
                                     <td class="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
-                                        @if ($role->name === 'admin')
-                                            <span class="text-gray-500 dark:text-gray-400">Alle Rechte (nicht änderbar)</span>
-                                        @else
-                                            <a href="{{ route('roles.edit', $role) }}" class="text-brand-600 dark:text-brand-400 hover:text-brand-900 dark:hover:text-brand-300">
-                                                Berechtigungen bearbeiten
-                                            </a>
-                                        @endif
+                                        <a href="{{ route('roles.show', $role) }}" class="text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-gray-100 mr-3">Ansehen</a>
+                                        @can('users.edit')
+                                            @if ($role->name !== 'admin')
+                                                <a href="{{ route('roles.edit', $role) }}" class="text-brand-600 dark:text-brand-400 hover:text-brand-900 dark:hover:text-brand-300">Bearbeiten</a>
+                                            @endif
+                                        @endcan
                                     </td>
                                 </tr>
                             @endforeach

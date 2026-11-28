@@ -36,7 +36,11 @@
                             <h3 class="text-sm font-medium">SEPA-Abrechnung nicht möglich</h3>
                             <p class="mt-1 text-sm">
                                 Folgende Pflichtdaten für die SEPA-Abrechnung fehlen in den
-                                <a href="{{ route('club.edit') }}" class="font-medium underline hover:text-amber-900">Vereinsdaten</a>:
+                                @can('club.edit')
+                                    <a href="{{ route('club.edit') }}" class="font-medium underline hover:text-amber-900">Vereinsdaten</a>:
+                                @else
+                                    Vereinsdaten (bitte beim Vorstand ergänzen lassen):
+                                @endcan
                                 <strong>{{ implode(', ', $missingSepaData) }}</strong>
                             </p>
                         </div>

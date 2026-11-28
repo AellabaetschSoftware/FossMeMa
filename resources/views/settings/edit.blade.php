@@ -17,10 +17,18 @@
                 </div>
             @endif
 
+            @cannot('settings.edit')
+                <div class="mb-4 border border-gray-300 bg-gray-50 px-4 py-3 text-sm text-gray-700 dark:border-gray-600 dark:bg-gray-800 dark:text-gray-300" role="note">
+                    Sie haben nur Leserechte: Die Einstellungen können angesehen, aber nicht geändert werden.
+                </div>
+            @endcannot
+
             <form method="POST" action="{{ route('settings.update') }}">
                 @csrf
                 @method('PUT')
 
+                {{-- A disabled fieldset disables all fields inside, so view-only users cannot even type --}}
+                <fieldset @disabled(! auth()->user()->can('settings.edit'))>
                 @foreach ($groups as $group => $title)
                     @continue(! isset($settings[$group]))
                     <div class="bg-white dark:bg-gray-800 overflow-hidden rounded-md border border-gray-200 dark:border-gray-700 mb-6">
@@ -67,6 +75,7 @@
                         </div>
                     </div>
                 @endforeach
+                </fieldset>
 
                 @can('settings.edit')
                     <div class="flex justify-end">
