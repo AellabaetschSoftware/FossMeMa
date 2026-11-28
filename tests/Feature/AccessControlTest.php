@@ -64,7 +64,8 @@ class AccessControlTest extends TestCase
     public function test_every_route_requires_login_except_the_public_ones(): void
     {
         $unprotected = collect($this->routes())
-            ->reject(fn ($r) => $r['auth'] || in_array($r['uri'], self::PUBLIC_URIS, true))
+            // The setup wizard has no login by nature; once the installation is finished it answers 404 (InstallerBootstrapTest)
+            ->reject(fn ($r) => $r['auth'] || in_array($r['uri'], self::PUBLIC_URIS, true) || $r['uri'] === 'install' || str_starts_with($r['uri'], 'install/'))
             ->map(fn ($r) => implode('|', $r['methods']).' '.$r['uri'])
             ->values()
             ->all();
