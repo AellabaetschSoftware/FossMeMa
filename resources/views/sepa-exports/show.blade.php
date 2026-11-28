@@ -95,7 +95,7 @@
                                 @csrf
                                 @method('PATCH')
                                 <input type="hidden" name="status" value="submitted">
-                                <x-button variant="primary" type="submit" data-confirm="Status auf eingereicht setzen?">
+                                <x-button variant="primary" type="submit" data-confirm="Der Export wird als bei der Bank eingereicht markiert." data-confirm-title="Als eingereicht markieren" data-confirm-button="Als eingereicht markieren">
                                     Als eingereicht markieren
                                 </x-button>
                             </form>
@@ -106,7 +106,7 @@
                                 @csrf
                                 @method('PATCH')
                                 <input type="hidden" name="status" value="processed">
-                                <x-button variant="success" type="submit" data-confirm="Alle Transaktionen als erfolgreich verarbeitet markieren?">
+                                <x-button variant="success" type="submit" data-confirm="Alle Transaktionen werden als erfolgreich eingezogen markiert, die zugehörigen Rechnungen als bezahlt." data-confirm-title="Als verarbeitet markieren" data-confirm-button="Als verarbeitet markieren" data-confirm-variant="success">
                                     Als verarbeitet markieren
                                 </x-button>
                             </form>
@@ -114,7 +114,7 @@
                                 @csrf
                                 @method('PATCH')
                                 <input type="hidden" name="status" value="rejected">
-                                <x-button variant="danger" type="submit" data-confirm="Export als abgelehnt markieren?">
+                                <x-button variant="danger" type="submit" data-confirm="Der Export wird als abgelehnt markiert. Danach kann für den Abrechnungslauf ein neuer Export erstellt werden." data-confirm-title="Export ablehnen" data-confirm-button="Als abgelehnt markieren" data-confirm-variant="danger">
                                     Als abgelehnt markieren
                                 </x-button>
                             </form>

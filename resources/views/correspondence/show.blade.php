@@ -90,7 +90,10 @@
                             @if ($correspondence->status === \App\Enums\CorrespondenceStatus::Draft)
                                 @can('correspondence.send')
                                 <form method="POST" action="{{ route('correspondence.send', $correspondence) }}"
-                                    data-confirm="{{ $correspondence->type === \App\Enums\CorrespondenceType::Email ? 'E-Mails jetzt versenden?' : 'Serienbrief-PDF jetzt erstellen?' }}">
+                                    data-confirm="{{ $correspondence->type === \App\Enums\CorrespondenceType::Email ? 'Die E-Mails werden jetzt an alle Empfänger versendet.' : 'Das Serienbrief-PDF wird jetzt erstellt.' }}"
+                                    data-confirm-title="{{ $correspondence->type === \App\Enums\CorrespondenceType::Email ? 'E-Mails versenden' : 'PDF erstellen' }}"
+                                    data-confirm-button="{{ $correspondence->type === \App\Enums\CorrespondenceType::Email ? 'Versenden' : 'Erstellen' }}"
+                                    data-confirm-variant="success">
                                     @csrf
                                     <x-button variant="success" type="submit">
                                         {{ $correspondence->type === \App\Enums\CorrespondenceType::Email ? 'E-Mails versenden' : 'PDF erstellen' }}

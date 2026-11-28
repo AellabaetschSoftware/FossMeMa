@@ -101,7 +101,7 @@
 
                         @if ($billingRun->status === \App\Enums\BillingRunStatus::Preview)
                             @can('billing.confirm')
-                            <form method="POST" action="{{ route('billing-runs.confirm', $billingRun) }}" data-confirm="Abrechnungslauf wirklich bestätigen?">
+                            <form method="POST" action="{{ route('billing-runs.confirm', $billingRun) }}" data-confirm="Der Lauf kann danach ausgeführt werden." data-confirm-title="Abrechnungslauf bestätigen" data-confirm-button="Bestätigen">
                                 @csrf
                                 <x-button variant="primary" type="submit">
                                     Bestätigen
@@ -112,7 +112,7 @@
 
                         @if ($billingRun->status === \App\Enums\BillingRunStatus::Confirmed)
                             @can('billing.run')
-                            <form method="POST" action="{{ route('billing-runs.execute', $billingRun) }}" data-confirm="Abrechnungslauf ausführen? Rechnungen werden erstellt und können nicht rückgängig gemacht werden.">
+                            <form method="POST" action="{{ route('billing-runs.execute', $billingRun) }}" data-confirm="Die Rechnungen werden erstellt. Das lässt sich nicht rückgängig machen." data-confirm-title="Abrechnungslauf ausführen" data-confirm-button="Ausführen" data-confirm-variant="danger">
                                 @csrf
                                 <x-button variant="success" type="submit">
                                     Ausführen
@@ -134,7 +134,7 @@
 
                         @if (! $billingRun->status->isFinished())
                             @can('billing.run')
-                            <form method="POST" action="{{ route('billing-runs.cancel', $billingRun) }}" data-confirm="Abrechnungslauf wirklich stornieren?">
+                            <form method="POST" action="{{ route('billing-runs.cancel', $billingRun) }}" data-confirm="Der Abrechnungslauf wird storniert." data-confirm-title="Abrechnungslauf stornieren" data-confirm-button="Stornieren" data-confirm-variant="danger">
                                 @csrf
                                 <x-button variant="danger" type="submit">
                                     Stornieren
