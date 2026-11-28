@@ -76,3 +76,9 @@
 - [ ] Unpack into a `php:8.4-apache` container (extensions `pdo_mysql zip` ; sodium is built in), `mod_rewrite` on, MariaDB container; with curl: first request redirects to `/install`; `/.env`, `/composer.json`, `/vendor/autoload.php`, `/storage/app/config.php`, `/x.php.bak` are not served; run the wizard to the end; `/` shows the login afterwards.
 - [ ] Measure the zip size and report it; remove containers and temp files.
 - [ ] Final: `composer check`, push, PR.
+
+## Deviations found while building
+
+- **`release:build` refuses to run without a public key** in `config/release.php` (not only without the secret key): a package no installation could verify is useless.
+- **Subdirectory installs** needed two fixes found in the Apache smoke test: the root `.htaccess` strips a trailing slash itself (the rule in `public/.htaccess` runs after the rewrite and redirected to `/public/...`), and `public/index.php` corrects `SCRIPT_NAME` (the framework otherwise lost the sub-directory and redirected to `/install`).
+- **Smoke test result** (Docker `php:8.4-apache` + MariaDB 11, package unpacked from the real zip): root install and install in `/club/` both ran the wizard to the end; `/.env`, `/composer.json`, `/vendor/autoload.php`, `/storage/app/config.php`, `/app/...`, `manifest.json`, `VERSION` answer 404 and `*.bak` 403; assets load; `/install` is 404 afterwards. Package: 13.7 MB zip, 64 MB unpacked, 7,775 files.

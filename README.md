@@ -6,14 +6,20 @@ The free and open source membership management web tool for clubs.
 
 ## Installation from a release (web hosting)
 
-For clubs on simple web hosting without a terminal. Release packages (planned, see `docs/superpowers/specs/2026-11-28-installer-release-update-design.md`) contain everything that is needed.
+For clubs on simple web hosting without a terminal. The release package (`fossmema-<version>.zip` on the GitHub release page, signed, about 14 MB) contains only what is needed to run the application; `INSTALL.md` inside it repeats these steps. Design: `docs/superpowers/specs/2026-11-28-installer-release-update-design.md`.
 
 1. Create an empty **MySQL/MariaDB database** at your hosting provider and note server, name, user and password.
-2. Unpack the release into the web space (FTP) and open the address in a browser.
+2. Unpack the zip into the web space (FTP, directly into the folder the domain points to; hidden files such as `.htaccess` included) and open the address in a browser. Apache with `mod_rewrite` is expected; other servers need their document root set to `public/`.
 3. The **setup wizard** checks the server (PHP 8.4+ and extensions, write permissions), asks for the database, the club data and the **administrator account** (name, e-mail, password with 12+ characters), creates the tables, roles and templates, and then switches itself off: `/install` answers 404 from then on.
 4. On the last page it shows a self-check and the **cron line** (`* * * * * php /path/artisan schedule:run`). Without a cron job the audit log is cleaned once a day when someone logs in.
 
 The wizard stores its settings in `storage/app/config.php` (a PHP file, so it is not readable as text even if the web server is misconfigured; there is no `.env`). Back it up together with the database: the key in it encrypts IBANs and the SMTP password. Never keep copies of it (`config.php.bak`, `config.php~`) in the web space. If the wizard cannot write the file it shows the content for a manual upload. Real server environment variables win over the file, and an existing `.env` keeps working (development, own setups).
+
+### Publishing a release (maintainers)
+
+1. Once: `php artisan release:keys`, store the secret key as GitHub secret `RELEASE_SIGNING_KEY` (keep a copy somewhere safe: without it no installation can be updated), put the public key into `config/release.php`.
+2. Tag and push: `git tag v1.0.0 && git push origin v1.0.0`. The `Release` workflow builds the package from an allow-list, signs it and attaches zip and SHA-256 sum to a GitHub release.
+3. Locally: `composer install --no-dev`, `npm run build`, `RELEASE_SIGNING_KEY=... php artisan release:build 1.0.0` builds the same package into `build/`; `php artisan release:verify build/fossmema-1.0.0` checks it.
 
 ## Requirements (development)
 

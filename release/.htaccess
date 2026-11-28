@@ -20,6 +20,13 @@ Options -Indexes -MultiViews
     RewriteCond %{HTTP:Authorization} .
     RewriteRule .* - [E=HTTP_AUTHORIZATION:%{HTTP:Authorization}]
 
+    # Drop a trailing slash here, with the original address: the same redirect inside public/ would
+    # already see the rewritten address and send visitors to /public/...
+    RewriteCond %{REQUEST_URI} !^(.*/)?public/
+    RewriteCond %{REQUEST_FILENAME} !-d
+    RewriteCond %{REQUEST_URI} ^(.+)/$
+    RewriteRule ^ %1 [L,R=301]
+
     # Everything that is not already below public/ continues there (public/.htaccess does the routing)
     RewriteRule ^(?!public/)(.*)$ public/$1 [L]
 </IfModule>
