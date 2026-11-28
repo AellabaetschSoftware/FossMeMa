@@ -2,6 +2,7 @@
 
 namespace Tests\Feature\Billing;
 
+use App\Enums\BillingRunStatus;
 use App\Models\BillingRun;
 use App\Models\Invoice;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -43,7 +44,7 @@ class BillingRunWorkflowTest extends TestCase
 
         $run = BillingRun::first();
         $response->assertRedirect(route('billing-runs.show', $run));
-        $this->assertSame('draft', $run->status);
+        $this->assertSame(BillingRunStatus::Draft, $run->status);
         $this->assertSame($user->id, $run->created_by);
         $this->assertTrue($run->include_one_time_fees);
     }
@@ -71,18 +72,18 @@ class BillingRunWorkflowTest extends TestCase
 
         $this->actingAs($user)->post(route('billing-runs.preview', $run))->assertRedirect();
         $run->refresh();
-        $this->assertSame('preview', $run->status);
+        $this->assertSame(BillingRunStatus::Preview, $run->status);
         $this->assertEquals(120, $run->total_amount);
         $this->assertSame(1, $run->total_members);
 
         $this->actingAs($user)->post(route('billing-runs.confirm', $run))->assertRedirect();
         $run->refresh();
-        $this->assertSame('confirmed', $run->status);
+        $this->assertSame(BillingRunStatus::Confirmed, $run->status);
         $this->assertSame($user->id, $run->confirmed_by);
 
         $this->actingAs($user)->post(route('billing-runs.execute', $run))->assertRedirect();
         $run->refresh();
-        $this->assertSame('executed', $run->status);
+        $this->assertSame(BillingRunStatus::Executed, $run->status);
         $this->assertSame(1, Invoice::count());
     }
 
@@ -95,12 +96,12 @@ class BillingRunWorkflowTest extends TestCase
         // draft cannot be confirmed or executed directly
         $this->actingAs($user)->post(route('billing-runs.confirm', $draft))->assertSessionHas('error');
         $this->actingAs($user)->post(route('billing-runs.execute', $draft))->assertSessionHas('error');
-        $this->assertSame('draft', $draft->fresh()->status);
+        $this->assertSame(BillingRunStatus::Draft, $draft->fresh()->status);
 
         // a preview cannot be executed without confirmation
         $preview = $this->billingRun(['status' => 'preview']);
         $this->actingAs($user)->post(route('billing-runs.execute', $preview))->assertSessionHas('error');
-        $this->assertSame('preview', $preview->fresh()->status);
+        $this->assertSame(BillingRunStatus::Preview, $preview->fresh()->status);
 
         $this->assertSame(0, Invoice::count());
     }
@@ -125,7 +126,7 @@ class BillingRunWorkflowTest extends TestCase
             ->post(route('billing-runs.preview', $run))
             ->assertSessionHas('error');
 
-        $this->assertSame('confirmed', $run->fresh()->status);
+        $this->assertSame(BillingRunStatus::Confirmed, $run->fresh()->status);
     }
 
     public function test_open_runs_can_be_cancelled_but_finished_ones_not(): void
@@ -135,13 +136,13 @@ class BillingRunWorkflowTest extends TestCase
         foreach (['draft', 'preview', 'confirmed'] as $status) {
             $run = $this->billingRun(['status' => $status]);
             $this->actingAs($user)->post(route('billing-runs.cancel', $run))->assertSessionHas('success');
-            $this->assertSame('cancelled', $run->fresh()->status, "$status should be cancellable");
+            $this->assertSame(BillingRunStatus::Cancelled, $run->fresh()->status, "$status should be cancellable");
         }
 
         foreach (['executed', 'cancelled'] as $status) {
             $run = $this->billingRun(['status' => $status]);
             $this->actingAs($user)->post(route('billing-runs.cancel', $run))->assertSessionHas('error');
-            $this->assertSame($status, $run->fresh()->status);
+            $this->assertSame(BillingRunStatus::from($status), $run->fresh()->status);
         }
     }
 
@@ -152,11 +153,11 @@ class BillingRunWorkflowTest extends TestCase
         $planner->givePermissionTo(['billing.view', 'billing.run']);
 
         $this->actingAs($planner)->post(route('billing-runs.confirm', $run))->assertForbidden();
-        $this->assertSame('preview', $run->fresh()->status);
+        $this->assertSame(BillingRunStatus::Preview, $run->fresh()->status);
 
         $planner->givePermissionTo('billing.confirm');
         $this->actingAs($planner->fresh())->post(route('billing-runs.confirm', $run))->assertRedirect();
-        $this->assertSame('confirmed', $run->fresh()->status);
+        $this->assertSame(BillingRunStatus::Confirmed, $run->fresh()->status);
     }
 
     public function test_users_without_billing_permissions_are_blocked(): void
@@ -171,7 +172,7 @@ class BillingRunWorkflowTest extends TestCase
         $this->actingAs($user)->post(route('billing-runs.cancel', $run))->assertForbidden();
 
         $this->assertSame(0, Invoice::count());
-        $this->assertSame('confirmed', $run->fresh()->status);
+        $this->assertSame(BillingRunStatus::Confirmed, $run->fresh()->status);
     }
 
     public function test_run_pages_render_for_a_user_with_billing_permissions(): void

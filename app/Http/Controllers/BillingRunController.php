@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Enums\BillingCycle;
+use App\Enums\BillingRunStatus;
 use App\Models\BillingRun;
 use App\Models\Invoice;
 use App\Models\Setting;
@@ -52,7 +53,7 @@ class BillingRunController extends Controller
             'notes' => 'nullable|string',
         ]);
 
-        $validated['status'] = 'draft';
+        $validated['status'] = BillingRunStatus::Draft;
         $validated['include_one_time_fees'] = $request->boolean('include_one_time_fees');
         $validated['created_by'] = auth()->id();
 
@@ -67,7 +68,7 @@ class BillingRunController extends Controller
         $billingRun->load(['creator', 'confirmer', 'invoices.member', 'sepaExports']);
 
         $preview = null;
-        if (in_array($billingRun->status, ['draft', 'preview'])) {
+        if (in_array($billingRun->status, [BillingRunStatus::Draft, BillingRunStatus::Preview], true)) {
             $preview = $this->billingService->generatePreview($billingRun);
         }
 
@@ -82,14 +83,14 @@ class BillingRunController extends Controller
      */
     public function preview(BillingRun $billingRun): RedirectResponse
     {
-        if ($billingRun->status !== 'draft') {
+        if ($billingRun->status !== BillingRunStatus::Draft) {
             return redirect()->route('billing-runs.show', $billingRun)
                 ->with('error', 'Nur Entwürfe können in die Vorschau überführt werden.');
         }
 
         $preview = $this->billingService->generatePreview($billingRun);
 
-        $moved = $billingRun->transitionTo('preview', ['draft'], [
+        $moved = $billingRun->transitionTo(BillingRunStatus::Preview, [BillingRunStatus::Draft], [
             'total_amount' => $preview['totals']['total_amount'],
             'total_members' => $preview['totals']['total_members'],
             'total_sepa_amount' => $preview['totals']['total_sepa_amount'],
@@ -111,12 +112,12 @@ class BillingRunController extends Controller
      */
     public function confirm(BillingRun $billingRun): RedirectResponse
     {
-        if ($billingRun->status !== 'preview') {
+        if ($billingRun->status !== BillingRunStatus::Preview) {
             return redirect()->route('billing-runs.show', $billingRun)
                 ->with('error', 'Nur Vorschauen können bestätigt werden.');
         }
 
-        if (! $billingRun->transitionTo('confirmed', ['preview'], ['confirmed_by' => auth()->id()])) {
+        if (! $billingRun->transitionTo(BillingRunStatus::Confirmed, [BillingRunStatus::Preview], ['confirmed_by' => auth()->id()])) {
             return redirect()->route('billing-runs.show', $billingRun)
                 ->with('error', 'Nur Vorschauen können bestätigt werden.');
         }
@@ -130,7 +131,7 @@ class BillingRunController extends Controller
      */
     public function execute(BillingRun $billingRun): RedirectResponse
     {
-        if ($billingRun->status !== 'confirmed') {
+        if ($billingRun->status !== BillingRunStatus::Confirmed) {
             return redirect()->route('billing-runs.show', $billingRun)
                 ->with('error', 'Nur bestätigte Abrechnungsläufe können ausgeführt werden.');
         }
@@ -157,12 +158,12 @@ class BillingRunController extends Controller
      */
     public function cancel(BillingRun $billingRun): RedirectResponse
     {
-        if (in_array($billingRun->status, ['executed', 'cancelled'])) {
+        if ($billingRun->status->isFinished()) {
             return redirect()->route('billing-runs.show', $billingRun)
                 ->with('error', 'Dieser Abrechnungslauf kann nicht storniert werden.');
         }
 
-        if (! $billingRun->transitionTo('cancelled', ['draft', 'preview', 'confirmed'])) {
+        if (! $billingRun->transitionTo(BillingRunStatus::Cancelled, [BillingRunStatus::Draft, BillingRunStatus::Preview, BillingRunStatus::Confirmed])) {
             return redirect()->route('billing-runs.show', $billingRun)
                 ->with('error', 'Dieser Abrechnungslauf kann nicht storniert werden.');
         }

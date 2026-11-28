@@ -58,16 +58,7 @@
                                 <div>
                                     <dt class="text-sm font-medium text-gray-500 dark:text-gray-400">Status</dt>
                                     <dd class="text-sm">
-                                        @switch($invoice->status)
-                                            @case('open')
-                                                <x-badge color="yellow">Offen</x-badge>
-                                                @break
-                                            @case('paid')
-                                                <x-badge color="green">Bezahlt</x-badge>
-                                                @break
-                                            @default
-                                                <x-badge color="gray">{{ $invoice->status_label }}</x-badge>
-                                        @endswitch
+                                        <x-badge :color="$invoice->status->badgeColor()">{{ $invoice->status->label() }}</x-badge>
                                     </dd>
                                 </div>
                             </dl>
@@ -94,7 +85,7 @@
                             @foreach ($invoice->items as $item)
                                 <tr>
                                     <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500 dark:text-gray-400">
-                                        {{ $item->type === 'membership_fee' ? 'Mitgliedsbeitrag' : 'Einmalige Gebühr' }}
+                                        {{ $item->type->label() }}
                                     </td>
                                     <td class="px-6 py-4 text-sm text-gray-900 dark:text-gray-100">
                                         {{ $item->description }}

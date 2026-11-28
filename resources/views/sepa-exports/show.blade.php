@@ -90,7 +90,7 @@
                                 XML herunterladen
                             </x-button>
 
-                            @if (in_array($sepaExport->status, ['created', 'downloaded']))
+                            @if (in_array($sepaExport->status, [\App\Enums\SepaExportStatus::Created, \App\Enums\SepaExportStatus::Downloaded], true))
                             <form method="POST" action="{{ route('sepa-exports.update-status', $sepaExport) }}">
                                 @csrf
                                 @method('PATCH')
@@ -101,7 +101,7 @@
                             </form>
                             @endif
 
-                            @if ($sepaExport->status === 'submitted')
+                            @if ($sepaExport->status === \App\Enums\SepaExportStatus::Submitted)
                             <form method="POST" action="{{ route('sepa-exports.update-status', $sepaExport) }}">
                                 @csrf
                                 @method('PATCH')
@@ -157,20 +157,7 @@
                                         {{ $transaction->sequence_type_label }}
                                     </td>
                                     <td class="px-6 py-4 whitespace-nowrap text-sm">
-                                        @switch($transaction->status)
-                                            @case('pending')
-                                                <x-badge color="yellow">Ausstehend</x-badge>
-                                                @break
-                                            @case('success')
-                                                <x-badge color="green">Erfolgreich</x-badge>
-                                                @break
-                                            @case('returned')
-                                                <x-badge color="orange">Rückgabe</x-badge>
-                                                @break
-                                            @case('rejected')
-                                                <x-badge color="red">Abgelehnt</x-badge>
-                                                @break
-                                        @endswitch
+                                        <x-badge :color="$transaction->status->badgeColor()">{{ $transaction->status->label() }}</x-badge>
                                     </td>
                                     <td class="px-6 py-4 whitespace-nowrap text-sm text-right font-medium text-gray-900 dark:text-gray-100">
                                         {{ number_format((float) $transaction->amount, 2, ',', '.') }} EUR

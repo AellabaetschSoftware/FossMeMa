@@ -3,6 +3,7 @@
 namespace App\Services\Correspondence;
 
 use App\Enums\BillingCycle;
+use App\Enums\OneTimeFeeStatus;
 use App\Models\Department;
 use App\Models\FeeStructure;
 use App\Models\Member;
@@ -58,12 +59,12 @@ class MemberFeeSummary
      */
     public function openOneTime(Member $member): float
     {
-        return (float) $member->oneTimeFees->whereIn('status', ['pending', 'invoiced'])->sum('amount');
+        return (float) $member->oneTimeFees->whereIn('status', OneTimeFeeStatus::open())->sum('amount');
     }
 
     public function oneTimeBreakdown(Member $member): string
     {
-        $fees = $member->oneTimeFees->whereIn('status', ['pending', 'invoiced']);
+        $fees = $member->oneTimeFees->whereIn('status', OneTimeFeeStatus::open());
 
         if ($fees->isEmpty()) {
             return 'Keine Einmalbeiträge';

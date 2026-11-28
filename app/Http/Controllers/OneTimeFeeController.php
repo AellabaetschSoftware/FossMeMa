@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Enums\MemberStatus;
+use App\Enums\OneTimeFeeStatus;
 use App\Models\Member;
 use App\Models\OneTimeFee;
 use Illuminate\Http\RedirectResponse;
@@ -60,7 +61,7 @@ class OneTimeFeeController extends Controller
             'notes' => 'nullable|string|max:500',
         ]);
 
-        $validated['status'] = 'pending';
+        $validated['status'] = OneTimeFeeStatus::Pending;
         $validated['created_by'] = auth()->id();
 
         OneTimeFee::create($validated);
@@ -78,7 +79,7 @@ class OneTimeFeeController extends Controller
 
     public function update(Request $request, OneTimeFee $oneTimeFee): RedirectResponse
     {
-        if ($oneTimeFee->status !== 'pending') {
+        if ($oneTimeFee->status !== OneTimeFeeStatus::Pending) {
             return redirect()->route('one-time-fees.index')
                 ->with('error', 'Nur offene Gebühren können bearbeitet werden.');
         }
@@ -100,7 +101,7 @@ class OneTimeFeeController extends Controller
 
     public function destroy(OneTimeFee $oneTimeFee): RedirectResponse
     {
-        if ($oneTimeFee->status !== 'pending') {
+        if ($oneTimeFee->status !== OneTimeFeeStatus::Pending) {
             return redirect()->route('one-time-fees.index')
                 ->with('error', 'Nur offene Gebühren können gelöscht werden.');
         }

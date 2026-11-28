@@ -2,6 +2,10 @@
 
 namespace Tests\Feature\Sepa;
 
+use App\Enums\InvoiceStatus;
+use App\Enums\SepaExportStatus;
+use App\Enums\SepaSequenceType;
+use App\Enums\SepaTransactionStatus;
 use App\Models\BillingRun;
 use App\Models\Club;
 use App\Models\Invoice;
@@ -81,7 +85,7 @@ class SepaExportTest extends TestCase
 
         $export = $this->exportFor($run);
 
-        $this->assertSame('created', $export->status);
+        $this->assertSame(SepaExportStatus::Created, $export->status);
         $this->assertSame(1, $export->transaction_count);
         $this->assertEquals(120, $export->total_amount);
         $this->assertSame('2026-02-01', $export->collection_date->toDateString());
@@ -100,7 +104,7 @@ class SepaExportTest extends TestCase
         $this->assertSame($export->id, $transaction->sepa_export_id);
         $this->assertSame($member->id, $transaction->member_id);
         $this->assertSame('MR-0001', $transaction->mandate_reference);
-        $this->assertSame('pending', $transaction->status);
+        $this->assertSame(SepaTransactionStatus::Pending, $transaction->status);
         $this->assertStringStartsWith('E2E-RE-', $transaction->end_to_end_id);
         $this->assertStringContainsString('Jahresbeitrag 2026', $transaction->remittance_info);
     }
@@ -113,7 +117,7 @@ class SepaExportTest extends TestCase
 
         $this->exportFor($run);
 
-        $this->assertSame('FRST', SepaTransaction::first()->sequence_type);
+        $this->assertSame(SepaSequenceType::First, SepaTransaction::first()->sequence_type);
         $this->assertNotNull($member->fresh()->activePaymentDetail->mandate_first_used_at);
     }
 
@@ -126,8 +130,8 @@ class SepaExportTest extends TestCase
         $export = $this->exportFor($run);
 
         $this->assertSame(2, $export->transaction_count);
-        $this->assertSame('RCUR', SepaTransaction::where('mandate_reference', 'MR-OLD')->value('sequence_type'));
-        $this->assertSame('FRST', SepaTransaction::where('mandate_reference', 'MR-NEW')->value('sequence_type'));
+        $this->assertSame(SepaSequenceType::Recurring, SepaTransaction::where('mandate_reference', 'MR-OLD')->value('sequence_type'));
+        $this->assertSame(SepaSequenceType::First, SepaTransaction::where('mandate_reference', 'MR-NEW')->value('sequence_type'));
 
         // One payment information block per sequence type. The SEPA library writes RCUR
         // for first debits as well (FRST is no longer required since the 2016 rulebook),
@@ -247,16 +251,16 @@ class SepaExportTest extends TestCase
         // created -> processed is not allowed
         $this->actingAs($user)->patch(route('sepa-exports.update-status', $export), ['status' => 'processed'])
             ->assertSessionHas('error');
-        $this->assertSame('created', $export->fresh()->status);
+        $this->assertSame(SepaExportStatus::Created, $export->fresh()->status);
 
         $this->actingAs($user)->patch(route('sepa-exports.update-status', $export), ['status' => 'submitted'])
             ->assertSessionHas('success');
-        $this->assertSame('submitted', $export->fresh()->status);
+        $this->assertSame(SepaExportStatus::Submitted, $export->fresh()->status);
 
         // submitted cannot go back
         $this->actingAs($user)->patch(route('sepa-exports.update-status', $export), ['status' => 'created'])
             ->assertSessionHas('error');
-        $this->assertSame('submitted', $export->fresh()->status);
+        $this->assertSame(SepaExportStatus::Submitted, $export->fresh()->status);
     }
 
     public function test_processing_an_export_marks_invoices_as_paid(): void
@@ -268,10 +272,10 @@ class SepaExportTest extends TestCase
         $this->actingAs($this->userWithRole('board'))
             ->patch(route('sepa-exports.update-status', $export), ['status' => 'processed']);
 
-        $this->assertSame('processed', $export->fresh()->status);
-        $this->assertSame('success', SepaTransaction::first()->status);
+        $this->assertSame(SepaExportStatus::Processed, $export->fresh()->status);
+        $this->assertSame(SepaTransactionStatus::Success, SepaTransaction::first()->status);
         $invoice = Invoice::first();
-        $this->assertSame('paid', $invoice->status);
+        $this->assertSame(InvoiceStatus::Paid, $invoice->status);
         $this->assertEquals($invoice->total_amount, $invoice->paid_amount);
         $this->assertSame(now()->toDateString(), $invoice->paid_date->toDateString());
     }
@@ -285,8 +289,8 @@ class SepaExportTest extends TestCase
         $this->actingAs($this->userWithRole('board'))
             ->patch(route('sepa-exports.update-status', $export), ['status' => 'rejected']);
 
-        $this->assertSame('rejected', $export->fresh()->status);
-        $this->assertSame('open', Invoice::first()->status);
+        $this->assertSame(SepaExportStatus::Rejected, $export->fresh()->status);
+        $this->assertSame(InvoiceStatus::Open, Invoice::first()->status);
     }
 
     public function test_download_moves_a_created_export_to_downloaded(): void
@@ -299,7 +303,7 @@ class SepaExportTest extends TestCase
         $response->assertOk();
         $this->assertStringContainsString('application/xml', $response->headers->get('Content-Type'));
         $export->refresh();
-        $this->assertSame('downloaded', $export->status);
+        $this->assertSame(SepaExportStatus::Downloaded, $export->status);
         $this->assertNotNull($export->downloaded_at);
     }
 
@@ -313,7 +317,7 @@ class SepaExportTest extends TestCase
         $this->actingAs($user)->post(route('billing-runs.sepa-export', $run))->assertForbidden();
         $this->actingAs($user)->patch(route('sepa-exports.update-status', $export), ['status' => 'submitted'])->assertForbidden();
         $this->actingAs($user)->get(route('sepa-exports.download', $export))->assertForbidden();
-        $this->assertSame('created', $export->fresh()->status);
+        $this->assertSame(SepaExportStatus::Created, $export->fresh()->status);
     }
 
     public function test_the_same_run_cannot_be_exported_twice(): void

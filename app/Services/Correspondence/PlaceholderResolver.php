@@ -3,6 +3,7 @@
 namespace App\Services\Correspondence;
 
 use App\Enums\BillingCycle;
+use App\Enums\InvoiceStatus;
 use App\Models\Club;
 use App\Models\Invoice;
 use App\Models\Member;
@@ -141,12 +142,12 @@ class PlaceholderResolver
             if (! $loaded) {
                 $invoice = $member->invoices()
                     ->with(['billingRun', 'items'])
-                    ->whereIn('status', ['open', 'partial', 'overdue'])
+                    ->whereIn('status', [InvoiceStatus::Open, InvoiceStatus::Partial, InvoiceStatus::Overdue])
                     ->latest('id')
                     ->first()
                     ?? $member->invoices()
                         ->with(['billingRun', 'items'])
-                        ->whereNotIn('status', ['cancelled', 'refunded'])
+                        ->whereNotIn('status', [InvoiceStatus::Cancelled, InvoiceStatus::Refunded])
                         ->latest('id')
                         ->first();
                 $loaded = true;
