@@ -2,6 +2,8 @@
 
 namespace App\Models;
 
+use App\Enums\BillingCycle;
+use App\Enums\MemberStatus;
 use App\Models\Concerns\HasPublicUuid;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -47,6 +49,8 @@ class Member extends Model
             'date_of_birth' => 'date',
             'entry_date' => 'date',
             'exit_date' => 'date',
+            'status' => MemberStatus::class,
+            'billing_cycle' => BillingCycle::class,
         ];
     }
 

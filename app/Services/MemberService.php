@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Enums\PaymentMethod;
 use App\Models\Member;
 use App\Models\User;
 use Illuminate\Support\Facades\DB;
@@ -78,7 +79,7 @@ class MemberService
             'bank_name' => $data['bank_name'] ?? null,
             'mandate_reference' => $data['mandate_reference'] ?? null,
             'mandate_date' => $data['mandate_date'] ?? null,
-            'mandate_status' => $data['payment_method'] === 'sepa_debit' ? 'active' : null,
+            'mandate_status' => PaymentMethod::from($data['payment_method']) === PaymentMethod::SepaDebit ? 'active' : null,
             'is_active' => true,
         ];
     }

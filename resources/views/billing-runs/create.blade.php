@@ -33,10 +33,9 @@
                                 <select name="billing_cycle" id="billing_cycle" required
                                     class="mt-1 block w-full rounded-md border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-gray-300 shadow-xs focus:border-brand-500 dark:focus:border-brand-400 focus:ring-brand-500 dark:focus:ring-brand-400 sm:text-sm">
                                     <option value="">-- Zyklus wählen --</option>
-                                    <option value="monthly" {{ old('billing_cycle') === 'monthly' ? 'selected' : '' }}>Monatlich</option>
-                                    <option value="quarterly" {{ old('billing_cycle') === 'quarterly' ? 'selected' : '' }}>Quartalsweise</option>
-                                    <option value="halfyearly" {{ old('billing_cycle') === 'halfyearly' ? 'selected' : '' }}>Halbjährlich</option>
-                                    <option value="yearly" {{ old('billing_cycle') === 'yearly' ? 'selected' : '' }}>Jährlich</option>
+                                    @foreach (\App\Enums\BillingCycle::cases() as $case)
+                                        <option value="{{ $case->value }}" @selected((old('billing_cycle')) === $case->value)>{{ $case->label() }}</option>
+                                    @endforeach
                                 </select>
                                 @error('billing_cycle') <p class="mt-1 text-sm text-red-600">{{ $message }}</p> @enderror
                             </div>

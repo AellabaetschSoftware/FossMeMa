@@ -2,6 +2,7 @@
 
 namespace Tests\Feature\Billing;
 
+use App\Enums\PaymentMethod;
 use App\Models\Invoice;
 use App\Models\InvoiceItem;
 use App\Models\Member;
@@ -185,7 +186,7 @@ class BillingServiceTest extends TestCase
         $this->assertSame($run->id, $invoice->billing_run_id);
         $this->assertSame($member->id, $invoice->member_id);
         $this->assertSame('open', $invoice->status);
-        $this->assertSame('sepa_debit', $invoice->payment_method);
+        $this->assertSame(PaymentMethod::SepaDebit, $invoice->payment_method);
         $this->assertSame('2026-02-01', $invoice->due_date->toDateString());
         $this->assertEquals(145, $invoice->total_amount);
 

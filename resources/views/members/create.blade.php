@@ -159,18 +159,18 @@
                                 <label for="status" class="block text-sm font-medium text-gray-700 dark:text-gray-300">Status *</label>
                                 <select name="status" id="status" required
                                     class="mt-1 block w-full rounded-md border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-gray-300 shadow-xs focus:border-brand-500 dark:focus:border-brand-400 focus:ring-brand-500 dark:focus:ring-brand-400 sm:text-sm">
-                                    <option value="active" {{ old('status', 'active') === 'active' ? 'selected' : '' }}>Aktiv</option>
-                                    <option value="passive" {{ old('status') === 'passive' ? 'selected' : '' }}>Passiv</option>
+                                    @foreach ([\App\Enums\MemberStatus::Active, \App\Enums\MemberStatus::Passive] as $case)
+                                        <option value="{{ $case->value }}" @selected((old('status', 'active')) === $case->value)>{{ $case->label() }}</option>
+                                    @endforeach
                                 </select>
                             </div>
                             <div>
                                 <label for="billing_cycle" class="block text-sm font-medium text-gray-700 dark:text-gray-300">Abrechnungszyklus *</label>
                                 <select name="billing_cycle" id="billing_cycle" required
                                     class="mt-1 block w-full rounded-md border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-gray-300 shadow-xs focus:border-brand-500 dark:focus:border-brand-400 focus:ring-brand-500 dark:focus:ring-brand-400 sm:text-sm">
-                                    <option value="monthly" {{ old('billing_cycle') === 'monthly' ? 'selected' : '' }}>Monatlich</option>
-                                    <option value="quarterly" {{ old('billing_cycle') === 'quarterly' ? 'selected' : '' }}>Quartalsweise</option>
-                                    <option value="halfyearly" {{ old('billing_cycle') === 'halfyearly' ? 'selected' : '' }}>Halbjährlich</option>
-                                    <option value="yearly" {{ old('billing_cycle', 'yearly') === 'yearly' ? 'selected' : '' }}>Jährlich</option>
+                                    @foreach (\App\Enums\BillingCycle::cases() as $case)
+                                        <option value="{{ $case->value }}" @selected((old('billing_cycle', 'yearly')) === $case->value)>{{ $case->label() }}</option>
+                                    @endforeach
                                 </select>
                             </div>
                         </div>
@@ -192,9 +192,9 @@
                             <label for="payment_method" class="block text-sm font-medium text-gray-700 dark:text-gray-300">Zahlungsart *</label>
                             <select name="payment_method" id="payment_method" required x-data x-on:change="$dispatch('payment-method-changed', $event.target.value)"
                                 class="mt-1 block w-full rounded-md border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-gray-300 shadow-xs focus:border-brand-500 dark:focus:border-brand-400 focus:ring-brand-500 dark:focus:ring-brand-400 sm:text-sm">
-                                <option value="sepa_debit" {{ old('payment_method', 'sepa_debit') === 'sepa_debit' ? 'selected' : '' }}>SEPA-Lastschrift</option>
-                                <option value="bank_transfer" {{ old('payment_method') === 'bank_transfer' ? 'selected' : '' }}>Überweisung</option>
-                                <option value="cash" {{ old('payment_method') === 'cash' ? 'selected' : '' }}>Bar</option>
+                                @foreach (\App\Enums\PaymentMethod::cases() as $case)
+                                    <option value="{{ $case->value }}" @selected((old('payment_method', 'sepa_debit')) === $case->value)>{{ $case->label() }}</option>
+                                @endforeach
                             </select>
                         </div>
 

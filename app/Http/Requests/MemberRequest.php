@@ -2,9 +2,13 @@
 
 namespace App\Http\Requests;
 
+use App\Enums\BillingCycle;
+use App\Enums\MemberStatus;
+use App\Enums\PaymentMethod;
 use App\Rules\FeeStructureBelongsToDepartment;
 use App\Rules\ValidIban;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
 
 /**
  * Input of the member form: the rules that are the same for creating and editing a member.
@@ -51,11 +55,11 @@ abstract class MemberRequest extends FormRequest
             'mobile' => 'nullable|string|max:50',
             'email' => 'nullable|email|max:255',
             'entry_date' => 'required|date',
-            'status' => 'required|in:active,passive,exited,deceased',
-            'billing_cycle' => 'required|in:monthly,quarterly,halfyearly,yearly',
+            'status' => ['required', Rule::enum(MemberStatus::class)],
+            'billing_cycle' => ['required', Rule::enum(BillingCycle::class)],
             'notes' => 'nullable|string',
             // Payment details
-            'payment_method' => 'required|in:sepa_debit,bank_transfer,cash',
+            'payment_method' => ['required', Rule::enum(PaymentMethod::class)],
             'account_holder' => 'nullable|string|max:255',
             'iban' => ['nullable', 'string', 'max:42', new ValidIban],
             'bic' => 'nullable|string|max:11',

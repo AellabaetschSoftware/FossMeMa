@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Enums\MemberStatus;
 use App\Models\AuditLog;
 use App\Models\BillingRun;
 use App\Models\Department;
@@ -18,11 +19,11 @@ class DashboardController extends Controller
         $currentYear = Carbon::now()->year;
 
         // Member statistics
-        $totalMembers = Member::where('status', 'active')->count();
-        $newMembersThisYear = Member::where('status', 'active')
+        $totalMembers = Member::where('status', MemberStatus::Active)->count();
+        $newMembersThisYear = Member::where('status', MemberStatus::Active)
             ->whereYear('entry_date', $currentYear)
             ->count();
-        $exitedThisYear = Member::where('status', 'exited')
+        $exitedThisYear = Member::where('status', MemberStatus::Exited)
             ->whereYear('exit_date', $currentYear)
             ->count();
         $totalDepartments = Department::count();

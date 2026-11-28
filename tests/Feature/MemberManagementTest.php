@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Enums\PaymentMethod;
 use App\Models\AuditLog;
 use App\Models\Department;
 use App\Models\Member;
@@ -115,7 +116,7 @@ class MemberManagementTest extends TestCase
         $this->assertNotNull($member);
         $this->assertSame($user->id, $member->created_by);
         $this->assertSame(self::MEMBER_IBAN, $member->activePaymentDetail->iban, 'spaces are stripped before saving');
-        $this->assertSame('sepa_debit', $member->activePaymentDetail->payment_method);
+        $this->assertSame(PaymentMethod::SepaDebit, $member->activePaymentDetail->payment_method);
         $this->assertSame([$department->id], $member->activeDepartments->pluck('id')->all());
     }
 

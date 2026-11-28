@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Enums\MemberStatus;
 use App\Models\CorrespondenceLog;
 use App\Models\Department;
 use App\Models\Member;
@@ -46,7 +47,7 @@ class CorrespondenceController extends Controller
         // Preselected members (e.g. from the member list)
         $preselectedMemberIds = $request->input('member_ids', []);
 
-        $members = Member::where('status', 'active')
+        $members = Member::where('status', MemberStatus::Active)
             ->orderBy('last_name')
             ->orderBy('first_name')
             ->get();

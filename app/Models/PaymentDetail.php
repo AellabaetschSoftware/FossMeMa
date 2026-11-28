@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Enums\PaymentMethod;
 use App\Models\Concerns\HasPublicUuid;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -32,6 +33,7 @@ class PaymentDetail extends Model
             'mandate_date' => 'date',
             'mandate_first_used_at' => 'datetime',
             'is_active' => 'boolean',
+            'payment_method' => PaymentMethod::class,
         ];
     }
 

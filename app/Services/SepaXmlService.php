@@ -4,6 +4,7 @@ namespace App\Services;
 
 use AbcAeffchen\SepaUtilities\SepaUtilities;
 use AbcAeffchen\Sephpa\SephpaDirectDebit;
+use App\Enums\PaymentMethod;
 use App\Models\BillingRun;
 use App\Models\Club;
 use App\Models\Invoice;
@@ -92,7 +93,7 @@ class SepaXmlService
 
         // Load SEPA-eligible invoices
         $sepaInvoices = $billingRun->invoices()
-            ->where('payment_method', 'sepa_debit')
+            ->where('payment_method', PaymentMethod::SepaDebit)
             ->where('status', 'open')
             ->with(['member.activePaymentDetail'])
             ->get();
@@ -103,7 +104,7 @@ class SepaXmlService
         foreach ($sepaInvoices as $invoice) {
             $paymentDetail = $invoice->member->activePaymentDetail;
 
-            if (! $paymentDetail || $paymentDetail->payment_method !== 'sepa_debit') {
+            if (! $paymentDetail || $paymentDetail->payment_method !== PaymentMethod::SepaDebit) {
                 continue;
             }
 

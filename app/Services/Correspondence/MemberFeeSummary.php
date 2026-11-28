@@ -2,6 +2,7 @@
 
 namespace App\Services\Correspondence;
 
+use App\Enums\BillingCycle;
 use App\Models\Department;
 use App\Models\FeeStructure;
 use App\Models\Member;
@@ -18,7 +19,7 @@ class MemberFeeSummary
     /**
      * Regular fee of all active departments for a billing cycle.
      */
-    public function recurring(Member $member, string $cycle): float
+    public function recurring(Member $member, BillingCycle $cycle): float
     {
         $total = 0.0;
 
@@ -84,9 +85,9 @@ class MemberFeeSummary
         return number_format($amount, 2, ',', '.').' EUR';
     }
 
-    private function cycleOf(Member $member): string
+    private function cycleOf(Member $member): BillingCycle
     {
-        return $member->billing_cycle ?? 'yearly';
+        return $member->billing_cycle ?? BillingCycle::Yearly;
     }
 
     /**

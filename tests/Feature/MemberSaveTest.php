@@ -2,6 +2,8 @@
 
 namespace Tests\Feature;
 
+use App\Enums\MemberStatus;
+use App\Enums\PaymentMethod;
 use App\Models\FeeStructure;
 use App\Models\Member;
 use App\Models\PaymentDetail;
@@ -83,7 +85,7 @@ class MemberSaveTest extends TestCase
         ]))->assertRedirect();
 
         $payment = Member::where('member_number', 'M-5002')->firstOrFail()->activePaymentDetail;
-        $this->assertSame('cash', $payment->payment_method);
+        $this->assertSame(PaymentMethod::Cash, $payment->payment_method);
         $this->assertNull($payment->mandate_status);
         $this->assertNull($payment->iban);
     }
@@ -113,7 +115,7 @@ class MemberSaveTest extends TestCase
 
         $this->assertSame(1, PaymentDetail::where('member_id', $member->id)->count());
         $payment = $member->fresh()->activePaymentDetail;
-        $this->assertSame('bank_transfer', $payment->payment_method);
+        $this->assertSame(PaymentMethod::BankTransfer, $payment->payment_method);
         $this->assertNull($payment->mandate_status);
     }
 
@@ -123,7 +125,7 @@ class MemberSaveTest extends TestCase
 
         $this->actingAs($this->userWithRole('board'))->put(route('members.update', $member), $this->payload())->assertRedirect();
 
-        $this->assertSame('sepa_debit', $member->fresh()->activePaymentDetail->payment_method);
+        $this->assertSame(PaymentMethod::SepaDebit, $member->fresh()->activePaymentDetail->payment_method);
     }
 
     public function test_exit_data_is_saved_on_update(): void
@@ -136,7 +138,7 @@ class MemberSaveTest extends TestCase
         ]))->assertRedirect();
 
         $member->refresh();
-        $this->assertSame('exited', $member->status);
+        $this->assertSame(MemberStatus::Exited, $member->status);
         $this->assertSame('2025-06-30', $member->exit_date->toDateString());
         $this->assertSame('Umzug', $member->exit_reason);
     }
