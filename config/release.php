@@ -15,7 +15,7 @@ return [
     */
 
     'public_keys' => [
-        // 'base64 public key',
+        'M7Lrqv9sEBfEUr9sP42pNxJH1MRzlvWZtTJ0ZTBc2hQ=',
     ],
 
     // Base64 Ed25519 secret key; only set in the release workflow (GitHub secret RELEASE_SIGNING_KEY)
