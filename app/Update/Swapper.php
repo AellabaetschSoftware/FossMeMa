@@ -15,6 +15,9 @@ class Swapper
 
     public const FILES = ['artisan', 'composer.json', 'composer.lock', 'LICENSE', 'VERSION', 'manifest.json', 'manifest.sig'];
 
+    /** The script that runs while the update does; see swapPublic() */
+    public const ENTRY_POINT = 'index.php';
+
     /** Top-level names a release package may contain */
     public const ALLOWED_TOP = [...self::DIRECTORIES, ...self::FILES, 'storage', '.htaccess', 'INSTALL.md'];
 
@@ -23,13 +26,16 @@ class Swapper
      */
     public function apply(string $root, string $staging, string $previous): void
     {
+        if (! is_file($staging.'/public/'.self::ENTRY_POINT)) {
+            throw new UpdateException('Das Paket enthält „public/'.self::ENTRY_POINT.'“ nicht.');
+        }
+
         $this->removeTree($previous);
         mkdir($previous, 0755, true);
 
         $done = [];
 
-        // The web server runs the request with public/ as working directory. Windows refuses to rename a
-        // directory that is some process's working directory, so step out of it first.
+        // Step out of public/ (the web server's working directory), which some systems refuse to rename
         $workingDirectory = getcwd();
         @chdir($root);
 
@@ -42,6 +48,14 @@ class Swapper
                 }
 
                 $old = $root.'/'.$part;
+
+                if ($part === 'public') {
+                    // Marked as done first, so a failure halfway is undone too
+                    $done[] = $part;
+                    $this->swapPublic($root, $staging, $previous);
+
+                    continue;
+                }
 
                 if (file_exists($old) && ! $this->move($old, $previous.'/'.$part)) {
                     throw new UpdateException("„{$part}“ konnte nicht verschoben werden (Schreibrechte im Anwendungsordner? Auf Windows: ist der Ordner in einem anderen Programm geöffnet?).".$this->lastError());
@@ -61,6 +75,73 @@ class Swapper
             if ($workingDirectory !== false) {
                 @chdir($workingDirectory);
             }
+        }
+    }
+
+    /**
+     * public/ is never renamed as a whole: the request runs its index.php, and Windows keeps the running script
+     * open, which makes renaming the directory fail with "Zugriff verweigert". Its entries are swapped one by one
+     * instead; files of the hosting that are not part of the release (and the "storage" link) stay where they are.
+     * index.php is replaced last, and not at all when it is identical.
+     */
+    private function swapPublic(string $root, string $staging, string $previous): void
+    {
+        $new = $staging.'/public';
+        $old = $root.'/public';
+        $kept = $previous.'/public';
+
+        if (! is_dir($old) && ! mkdir($old, 0755, true)) {
+            throw new UpdateException('Der Ordner „public“ konnte nicht angelegt werden.'.$this->lastError());
+        }
+
+        mkdir($kept, 0755, true);
+
+        foreach (scandir($new) ?: [] as $entry) {
+            if ($entry === '.' || $entry === '..' || $entry === self::ENTRY_POINT) {
+                continue;
+            }
+
+            if (file_exists($old.'/'.$entry) && ! $this->move($old.'/'.$entry, $kept.'/'.$entry)) {
+                throw new UpdateException("„public/{$entry}“ konnte nicht verschoben werden (Schreibrechte im Anwendungsordner? Auf Windows: ist die Datei in einem anderen Programm geöffnet?).".$this->lastError());
+            }
+
+            if (! $this->move($new.'/'.$entry, $old.'/'.$entry)) {
+                throw new UpdateException("„public/{$entry}“ konnte nicht ersetzt werden.".$this->lastError());
+            }
+        }
+
+        $entryPoint = $old.'/'.self::ENTRY_POINT;
+
+        if (is_file($entryPoint) && file_get_contents($entryPoint) === file_get_contents($new.'/'.self::ENTRY_POINT)) {
+            return;
+        }
+
+        if ((is_file($entryPoint) && ! @copy($entryPoint, $kept.'/'.self::ENTRY_POINT))
+            || ! @copy($new.'/'.self::ENTRY_POINT, $entryPoint)) {
+            throw new UpdateException('„public/'.self::ENTRY_POINT.'“ konnte nicht ersetzt werden.'.$this->lastError());
+        }
+    }
+
+    /**
+     * Counterpart of swapPublic(): the entries and the index.php of the previous version go back.
+     */
+    private function restorePublic(string $root, string $previous): void
+    {
+        $kept = $previous.'/public';
+
+        foreach (is_dir($kept) ? (scandir($kept) ?: []) : [] as $entry) {
+            if ($entry === '.' || $entry === '..') {
+                continue;
+            }
+
+            if ($entry === self::ENTRY_POINT) {
+                @copy($kept.'/'.$entry, $root.'/public/'.$entry);
+
+                continue;
+            }
+
+            $this->removeTree($root.'/public/'.$entry);
+            $this->move($kept.'/'.$entry, $root.'/public/'.$entry);
         }
     }
 
@@ -101,6 +182,12 @@ class Swapper
     private function restore(string $root, string $previous, array $parts): void
     {
         foreach (array_reverse($parts) as $part) {
+            if ($part === 'public') {
+                $this->restorePublic($root, $previous);
+
+                continue;
+            }
+
             if (! file_exists($previous.'/'.$part)) {
                 continue;
             }

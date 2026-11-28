@@ -53,6 +53,8 @@ trait BuildsReleasePackages
             file_put_contents($dir.'/'.$directory.'/file.txt', $version.' '.$directory);
         }
 
+        file_put_contents($dir.'/public/index.php', '<?php // '.$version);
+
         foreach (Swapper::FILES as $file) {
             file_put_contents($dir.'/'.$file, $version.' '.$file);
         }
