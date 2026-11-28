@@ -1,7 +1,10 @@
 /* Self-hosted font (no request to a third-party server) */
-@import '@fontsource/figtree/latin-400.css' layer(base);
-@import '@fontsource/figtree/latin-500.css' layer(base);
-@import '@fontsource/figtree/latin-600.css' layer(base);
+@import '@fontsource/ibm-plex-sans/latin-400.css' layer(base);
+@import '@fontsource/ibm-plex-sans/latin-500.css' layer(base);
+@import '@fontsource/ibm-plex-sans/latin-600.css' layer(base);
+@import '@fontsource/ibm-plex-sans/latin-ext-400.css' layer(base);
+@import '@fontsource/ibm-plex-sans/latin-ext-500.css' layer(base);
+@import '@fontsource/ibm-plex-sans/latin-ext-600.css' layer(base);
 
 @import 'tailwindcss';
 
@@ -14,8 +17,34 @@
 
 @theme {
   --font-sans:
-    Figtree, ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji',
+    'IBM Plex Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji',
     'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji';
+
+  /* Brand: deep petrol, the accent of the whole app (buttons, links, focus, active navigation) */
+  --color-brand-50: #effafa;
+  --color-brand-100: #d5f2f2;
+  --color-brand-200: #aee4e6;
+  --color-brand-300: #7bced2;
+  --color-brand-400: #45b0b8;
+  --color-brand-500: #249198;
+  --color-brand-600: #1a747d;
+  --color-brand-700: #175d66;
+  --color-brand-800: #164c54;
+  --color-brand-900: #143f46;
+  --color-brand-950: #0a2a30;
+
+  /* Neutrals with a slight cool tint, so surfaces match the petrol accent */
+  --color-gray-50: #f6f8f9;
+  --color-gray-100: #eef1f3;
+  --color-gray-200: #e1e6e9;
+  --color-gray-300: #cbd3d8;
+  --color-gray-400: #9aa6ae;
+  --color-gray-500: #6b7881;
+  --color-gray-600: #515d66;
+  --color-gray-700: #3d484f;
+  --color-gray-800: #2a3339;
+  --color-gray-900: #1c2327;
+  --color-gray-950: #11171a;
 }
 
 /*
@@ -33,5 +62,13 @@
   ::backdrop,
   ::file-selector-button {
     border-color: var(--color-gray-200, currentcolor);
+  }
+}
+
+/* Figures line up in tables and lists (amounts, member numbers, dates) */
+@layer base {
+  td,
+  dd {
+    font-variant-numeric: tabular-nums;
   }
 }

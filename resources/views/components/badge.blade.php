@@ -8,7 +8,7 @@ $palette = [
     'red' => 'bg-red-100 text-red-800 dark:bg-red-900/50 dark:text-red-300',
     'yellow' => 'bg-yellow-100 text-yellow-800 dark:bg-yellow-900/50 dark:text-yellow-300',
     'blue' => 'bg-blue-100 text-blue-800 dark:bg-blue-900/50 dark:text-blue-300',
-    'indigo' => 'bg-indigo-100 text-indigo-800 dark:bg-indigo-900/50 dark:text-indigo-300',
+    'brand' => 'bg-brand-100 text-brand-800 dark:bg-brand-900/50 dark:text-brand-300',
     'orange' => 'bg-orange-100 text-orange-800 dark:bg-orange-900/50 dark:text-orange-300',
     'purple' => 'bg-purple-100 text-purple-800 dark:bg-purple-900/50 dark:text-purple-300',
 ];

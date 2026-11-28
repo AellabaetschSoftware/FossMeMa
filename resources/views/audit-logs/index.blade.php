@@ -1,13 +1,13 @@
 <x-app-layout>
     <x-slot name="header">
-        <h1 class="font-semibold text-xl text-gray-800 dark:text-gray-200 leading-tight">
+        <h1 class="text-2xl font-semibold tracking-tight text-gray-900 dark:text-gray-100">
             Protokoll (Audit-Log)
         </h1>
     </x-slot>
 
-    <div class="py-12">
-        <div class="max-w-7xl mx-auto sm:px-6 lg:px-8">
-            <div class="bg-white dark:bg-gray-800 overflow-hidden shadow-xs sm:rounded-lg">
+    <div class="py-6">
+        <div class="px-4 sm:px-6 lg:px-8">
+            <div class="bg-white dark:bg-gray-800 overflow-hidden rounded-md border border-gray-200 dark:border-gray-700">
                 <div class="p-6">
                     {{-- Filter --}}
                     <form method="GET" action="{{ route('audit-logs.index') }}" class="mb-6 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-5">
@@ -70,12 +70,12 @@
                         <table class="min-w-full divide-y divide-gray-200 dark:divide-gray-700">
                             <thead class="bg-gray-50 dark:bg-gray-700">
                                 <tr>
-                                    <th scope="col" class="px-4 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase">Zeitpunkt</th>
-                                    <th scope="col" class="px-4 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase">Benutzer</th>
-                                    <th scope="col" class="px-4 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase">Aktion</th>
-                                    <th scope="col" class="px-4 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase">Objekt</th>
-                                    <th scope="col" class="hidden px-4 xl:table-cell py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase">IP-Adresse</th>
-                                    <th scope="col" class="px-4 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase">Änderungen</th>
+                                    <th scope="col" class="px-4 py-3 text-left text-sm font-medium text-gray-600 dark:text-gray-300">Zeitpunkt</th>
+                                    <th scope="col" class="px-4 py-3 text-left text-sm font-medium text-gray-600 dark:text-gray-300">Benutzer</th>
+                                    <th scope="col" class="px-4 py-3 text-left text-sm font-medium text-gray-600 dark:text-gray-300">Aktion</th>
+                                    <th scope="col" class="px-4 py-3 text-left text-sm font-medium text-gray-600 dark:text-gray-300">Objekt</th>
+                                    <th scope="col" class="hidden px-4 xl:table-cell py-3 text-left text-sm font-medium text-gray-600 dark:text-gray-300">IP-Adresse</th>
+                                    <th scope="col" class="px-4 py-3 text-left text-sm font-medium text-gray-600 dark:text-gray-300">Änderungen</th>
                                     <th scope="col" class="px-4 py-3"><span class="sr-only">Details</span></th>
                                 </tr>
                             </thead>
@@ -123,7 +123,7 @@
                                             @endif
                                         </td>
                                         <td class="whitespace-nowrap px-4 py-3 text-right text-sm">
-                                            <a href="{{ route('audit-logs.show', $log) }}" class="text-indigo-600 hover:text-indigo-900 dark:text-indigo-400 dark:hover:text-indigo-300" aria-label="Details zu Eintrag {{ $log->id }}">Details</a>
+                                            <a href="{{ route('audit-logs.show', $log) }}" class="text-brand-600 hover:text-brand-900 dark:text-brand-400 dark:hover:text-brand-300" aria-label="Details zu Eintrag {{ $log->id }}">Details</a>
                                         </td>
                                     </tr>
                                 @empty

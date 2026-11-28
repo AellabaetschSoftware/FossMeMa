@@ -14,8 +14,8 @@ class BadgeComponentTest extends TestCase
     public static function colors(): array
     {
         return array_combine(
-            ['gray', 'green', 'red', 'yellow', 'blue', 'indigo', 'orange', 'purple'],
-            array_map(fn ($c) => [$c], ['gray', 'green', 'red', 'yellow', 'blue', 'indigo', 'orange', 'purple']),
+            ['gray', 'green', 'red', 'yellow', 'blue', 'brand', 'orange', 'purple'],
+            array_map(fn ($c) => [$c], ['gray', 'green', 'red', 'yellow', 'blue', 'brand', 'orange', 'purple']),
         );
     }
 

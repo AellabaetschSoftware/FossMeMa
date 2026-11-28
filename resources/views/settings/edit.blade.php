@@ -1,16 +1,16 @@
 <x-app-layout>
     <x-slot name="header">
-        <h1 class="font-semibold text-xl text-gray-800 dark:text-gray-200 leading-tight">
+        <h1 class="text-2xl font-semibold tracking-tight text-gray-900 dark:text-gray-100">
             Einstellungen
         </h1>
     </x-slot>
 
     @php
-        $inputClass = 'mt-1 block w-full rounded-md border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-gray-300 shadow-xs focus:border-indigo-500 dark:focus:border-indigo-400 focus:ring-indigo-500 dark:focus:ring-indigo-400 sm:text-sm';
+        $inputClass = 'mt-1 block w-full rounded-md border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-gray-300 shadow-xs focus:border-brand-500 dark:focus:border-brand-400 focus:ring-brand-500 dark:focus:ring-brand-400 sm:text-sm';
     @endphp
 
-    <div class="py-12">
-        <div class="max-w-7xl mx-auto sm:px-6 lg:px-8">
+    <div class="py-6">
+        <div class="px-4 sm:px-6 lg:px-8">
             @if (session('success'))
                 <div class="mb-4 bg-green-100 dark:bg-green-900/50 border border-green-400 dark:border-green-600 text-green-700 dark:text-green-300 px-4 py-3 rounded-sm">
                     {{ session('success') }}
@@ -23,7 +23,7 @@
 
                 @foreach ($groups as $group => $title)
                     @continue(! isset($settings[$group]))
-                    <div class="bg-white dark:bg-gray-800 overflow-hidden shadow-xs sm:rounded-lg mb-6">
+                    <div class="bg-white dark:bg-gray-800 overflow-hidden rounded-md border border-gray-200 dark:border-gray-700 mb-6">
                         <div class="p-6">
                             <h3 class="text-lg font-medium text-gray-900 dark:text-gray-100 mb-4">{{ $title }}</h3>
                             <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -47,7 +47,7 @@
                                             <input type="hidden" name="{{ $field }}" value="0">
                                             <label class="mt-2 inline-flex items-center">
                                                 <input type="checkbox" name="{{ $field }}" id="{{ $id }}" value="1" @checked(filter_var($value, FILTER_VALIDATE_BOOLEAN))
-                                                    class="rounded-sm border-gray-300 dark:border-gray-600 text-indigo-600 shadow-xs focus:ring-indigo-500">
+                                                    class="rounded-sm border-gray-300 dark:border-gray-600 text-brand-600 shadow-xs focus:ring-brand-500">
                                                 <span class="ml-2 text-sm text-gray-700 dark:text-gray-300">Aktiviert</span>
                                             </label>
                                         @elseif ($setting->type === 'encrypted')

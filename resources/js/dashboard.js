@@ -20,14 +20,14 @@ if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
     Chart.defaults.animation = false;
 }
 
-Chart.defaults.color = dark ? '#9ca3af' : '#6b7280';
+Chart.defaults.color = dark ? '#9aa6ae' : '#6b7881';
 Chart.defaults.borderColor = dark ? 'rgba(75, 85, 99, 0.5)' : 'rgba(229, 231, 235, 1)';
-Chart.defaults.font.family = 'Figtree, ui-sans-serif, system-ui, sans-serif';
+Chart.defaults.font.family = '"IBM Plex Sans", ui-sans-serif, system-ui, sans-serif';
 
-const accent = dark ? 'rgb(129, 140, 248)' : 'rgb(79, 70, 229)';
+const accent = dark ? 'rgb(69, 176, 184)' : 'rgb(26, 116, 125)';
 const palette = [
-    'rgb(79, 70, 229)', 'rgb(16, 185, 129)', 'rgb(245, 158, 11)', 'rgb(239, 68, 68)', 'rgb(14, 165, 233)',
-    'rgb(168, 85, 247)', 'rgb(236, 72, 153)', 'rgb(20, 184, 166)', 'rgb(251, 146, 60)', 'rgb(139, 92, 246)',
+    '#1a747d', '#d98b2b', '#6b7fd1', '#c4574a', '#5a9e6f',
+    '#8a6bb0', '#2e9cb5', '#b8a13a', '#a05c7b', '#7c8b95',
 ];
 
 /** Chart data is passed as JSON in the data-points attribute of the canvas. */
@@ -47,7 +47,7 @@ if (growth) {
                 label: 'Aktive Mitglieder',
                 data: data.map((d) => d.count),
                 borderColor: accent,
-                backgroundColor: dark ? 'rgba(129, 140, 248, 0.15)' : 'rgba(79, 70, 229, 0.1)',
+                backgroundColor: dark ? 'rgba(69, 176, 184, 0.18)' : 'rgba(26, 116, 125, 0.1)',
                 fill: true,
                 tension: 0.3,
             }],

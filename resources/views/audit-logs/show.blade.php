@@ -1,16 +1,16 @@
 <x-app-layout>
     <x-slot name="header">
         <div class="flex flex-wrap items-center justify-between gap-3">
-            <h1 class="font-semibold text-xl text-gray-800 dark:text-gray-200 leading-tight">
+            <h1 class="text-2xl font-semibold tracking-tight text-gray-900 dark:text-gray-100">
                 Protokolleintrag #{{ $log->id }}
             </h1>
             <x-button variant="secondary" href="{{ route('audit-logs.index') }}">Zurück zum Protokoll</x-button>
         </div>
     </x-slot>
 
-    <div class="py-12">
-        <div class="max-w-4xl mx-auto sm:px-6 lg:px-8 space-y-6">
-            <div class="bg-white dark:bg-gray-800 overflow-hidden shadow-xs sm:rounded-lg">
+    <div class="py-6">
+        <div class="max-w-4xl px-4 sm:px-6 lg:px-8 space-y-6">
+            <div class="bg-white dark:bg-gray-800 overflow-hidden rounded-md border border-gray-200 dark:border-gray-700">
                 <div class="p-6">
                     <h2 class="text-lg font-medium text-gray-900 dark:text-gray-100 mb-4">Ereignis</h2>
                     <dl class="grid grid-cols-1 gap-x-6 gap-y-4 sm:grid-cols-2">
@@ -45,7 +45,7 @@
                 </div>
             </div>
 
-            <div class="bg-white dark:bg-gray-800 overflow-hidden shadow-xs sm:rounded-lg">
+            <div class="bg-white dark:bg-gray-800 overflow-hidden rounded-md border border-gray-200 dark:border-gray-700">
                 <div class="p-6">
                     <h2 class="text-lg font-medium text-gray-900 dark:text-gray-100 mb-4">Herkunft der Anfrage</h2>
                     <dl class="grid grid-cols-1 gap-x-6 gap-y-4 sm:grid-cols-2">
@@ -67,7 +67,7 @@
 
             @php($changes = $log->changes)
             @if ($changes)
-                <div class="bg-white dark:bg-gray-800 overflow-hidden shadow-xs sm:rounded-lg">
+                <div class="bg-white dark:bg-gray-800 overflow-hidden rounded-md border border-gray-200 dark:border-gray-700">
                     <div class="p-6">
                         <h2 class="text-lg font-medium text-gray-900 dark:text-gray-100 mb-4">
                             {{ $log->action === 'updated' ? 'Änderungen' : 'Daten' }}

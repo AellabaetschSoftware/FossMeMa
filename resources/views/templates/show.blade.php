@@ -1,7 +1,7 @@
 <x-app-layout>
     <x-slot name="header">
         <div class="flex flex-wrap items-center justify-between gap-3">
-            <h1 class="font-semibold text-xl text-gray-800 dark:text-gray-200 leading-tight">
+            <h1 class="text-2xl font-semibold tracking-tight text-gray-900 dark:text-gray-100">
                 Vorlage: {{ $template->name }}
             </h1>
             <div class="flex flex-wrap gap-2">
@@ -17,10 +17,10 @@
         </div>
     </x-slot>
 
-    <div class="py-12">
-        <div class="max-w-7xl mx-auto sm:px-6 lg:px-8">
+    <div class="py-6">
+        <div class="px-4 sm:px-6 lg:px-8">
             <!-- Metadata -->
-            <div class="bg-white dark:bg-gray-800 overflow-hidden shadow-xs sm:rounded-lg">
+            <div class="bg-white dark:bg-gray-800 overflow-hidden rounded-md border border-gray-200 dark:border-gray-700">
                 <div class="p-6">
                     <h3 class="text-lg font-medium text-gray-900 dark:text-gray-100 mb-4">Allgemeine Daten</h3>
                     <dl class="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -49,7 +49,7 @@
                                     <x-badge color="gray">Inaktiv</x-badge>
                                 @endif
                                 @if ($template->is_default)
-                                    <x-badge color="indigo" class="ml-1">Standardvorlage</x-badge>
+                                    <x-badge color="brand" class="ml-1">Standardvorlage</x-badge>
                                 @endif
                             </dd>
                         </div>
@@ -67,7 +67,7 @@
             </div>
 
             <!-- Preview -->
-            <div class="mt-6 bg-white dark:bg-gray-800 overflow-hidden shadow-xs sm:rounded-lg">
+            <div class="mt-6 bg-white dark:bg-gray-800 overflow-hidden rounded-md border border-gray-200 dark:border-gray-700">
                 <div class="p-6">
                     <h3 class="text-lg font-medium text-gray-900 dark:text-gray-100 mb-4">Vorschau</h3>
                     <div class="border border-gray-200 dark:border-gray-700 rounded-md p-4 prose dark:prose-invert max-w-none dark:text-gray-100">
