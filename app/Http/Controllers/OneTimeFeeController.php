@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Enums\MemberStatus;
 use App\Models\Member;
 use App\Models\OneTimeFee;
 use Illuminate\Http\RedirectResponse;
@@ -35,14 +36,14 @@ class OneTimeFeeController extends Controller
         }
 
         $fees = $query->orderBy('fee_date', 'desc')->paginate(20)->withQueryString();
-        $members = Member::where('status', 'active')->orderBy('last_name')->get();
+        $members = Member::where('status', MemberStatus::Active)->orderBy('last_name')->get();
 
         return view('one-time-fees.index', compact('fees', 'members'));
     }
 
     public function create(Request $request): View
     {
-        $members = Member::where('status', 'active')->orderBy('last_name')->get();
+        $members = Member::where('status', MemberStatus::Active)->orderBy('last_name')->get();
         $selectedMemberId = $request->member_id;
 
         return view('one-time-fees.create', compact('members', 'selectedMemberId'));
@@ -70,7 +71,7 @@ class OneTimeFeeController extends Controller
 
     public function edit(OneTimeFee $oneTimeFee): View
     {
-        $members = Member::where('status', 'active')->orderBy('last_name')->get();
+        $members = Member::where('status', MemberStatus::Active)->orderBy('last_name')->get();
 
         return view('one-time-fees.edit', compact('oneTimeFee', 'members'));
     }

@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Enums\BillingCycle;
 use App\Models\Concerns\HasPublicUuid;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -46,14 +47,16 @@ class FeeStructure extends Model
     /**
      * Amount for a given billing cycle.
      */
-    public function amountForCycle(string $cycle): string
+    public function amountForCycle(BillingCycle|string $cycle): string
     {
+        $cycle = $cycle instanceof BillingCycle ? $cycle : BillingCycle::tryFrom($cycle);
+
         return match ($cycle) {
-            'monthly' => $this->amount_monthly,
-            'quarterly' => $this->amount_quarterly,
-            'halfyearly' => $this->amount_halfyearly,
-            'yearly' => $this->amount_yearly,
-            default => '0.00',
+            BillingCycle::Monthly => $this->amount_monthly,
+            BillingCycle::Quarterly => $this->amount_quarterly,
+            BillingCycle::Halfyearly => $this->amount_halfyearly,
+            BillingCycle::Yearly => $this->amount_yearly,
+            null => '0.00',
         };
     }
 }

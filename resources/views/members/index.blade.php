@@ -46,10 +46,9 @@
                             <select name="status" id="status"
                                 class="mt-1 block w-full rounded-md border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-gray-300 shadow-xs focus:border-brand-500 dark:focus:border-brand-400 focus:ring-brand-500 dark:focus:ring-brand-400 sm:text-sm">
                                 <option value="">Alle</option>
-                                <option value="active" {{ request('status') === 'active' ? 'selected' : '' }}>Aktiv</option>
-                                <option value="passive" {{ request('status') === 'passive' ? 'selected' : '' }}>Passiv</option>
-                                <option value="exited" {{ request('status') === 'exited' ? 'selected' : '' }}>Ausgetreten</option>
-                                <option value="deceased" {{ request('status') === 'deceased' ? 'selected' : '' }}>Verstorben</option>
+                                @foreach (\App\Enums\MemberStatus::cases() as $case)
+                                    <option value="{{ $case->value }}" @selected((request('status')) === $case->value)>{{ $case->label() }}</option>
+                                @endforeach
                             </select>
                         </div>
                         <div>
@@ -67,10 +66,9 @@
                             <select name="billing_cycle" id="billing_cycle"
                                 class="mt-1 block w-full rounded-md border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-gray-300 shadow-xs focus:border-brand-500 dark:focus:border-brand-400 focus:ring-brand-500 dark:focus:ring-brand-400 sm:text-sm">
                                 <option value="">Alle</option>
-                                <option value="monthly" {{ request('billing_cycle') === 'monthly' ? 'selected' : '' }}>Monatlich</option>
-                                <option value="quarterly" {{ request('billing_cycle') === 'quarterly' ? 'selected' : '' }}>Quartalsweise</option>
-                                <option value="halfyearly" {{ request('billing_cycle') === 'halfyearly' ? 'selected' : '' }}>Halbjährlich</option>
-                                <option value="yearly" {{ request('billing_cycle') === 'yearly' ? 'selected' : '' }}>Jährlich</option>
+                                @foreach (\App\Enums\BillingCycle::cases() as $case)
+                                    <option value="{{ $case->value }}" @selected((request('billing_cycle')) === $case->value)>{{ $case->label() }}</option>
+                                @endforeach
                             </select>
                         </div>
                         <div class="flex space-x-2">
@@ -124,37 +122,14 @@
                                         @endforeach
                                     </td>
                                     <td class="px-6 py-4 whitespace-nowrap text-sm">
-                                        @switch($member->status)
-                                            @case('active')
-                                                <x-badge color="green">Aktiv</x-badge>
-                                                @break
-                                            @case('passive')
-                                                <x-badge color="yellow">Passiv</x-badge>
-                                                @break
-                                            @case('exited')
-                                                <x-badge color="red">Ausgetreten</x-badge>
-                                                @break
-                                            @case('deceased')
-                                                <x-badge color="gray">Verstorben</x-badge>
-                                                @break
-                                        @endswitch
+                                        <x-badge :color="$member->status->badgeColor()">{{ $member->status->label() }}</x-badge>
                                     </td>
                                     <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500 dark:text-gray-400">
                                         {{ $member->entry_date->format('d.m.Y') }}
                                     </td>
                                     <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500 dark:text-gray-400">
                                         @if ($member->activePaymentDetail)
-                                            @switch($member->activePaymentDetail->payment_method)
-                                                @case('sepa_debit')
-                                                    <span class="text-xs">SEPA-Lastschrift</span>
-                                                    @break
-                                                @case('bank_transfer')
-                                                    <span class="text-xs">Überweisung</span>
-                                                    @break
-                                                @case('cash')
-                                                    <span class="text-xs">Bar</span>
-                                                    @break
-                                            @endswitch
+                                            <span class="text-xs">{{ $member->activePaymentDetail->payment_method->label() }}</span>
                                         @else
                                             <span class="text-xs text-red-500">Keine</span>
                                         @endif

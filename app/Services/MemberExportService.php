@@ -21,26 +21,6 @@ class MemberExportService
 
     private const CHUNK_SIZE = 500;
 
-    private const STATUS_LABELS = [
-        'active' => 'Aktiv',
-        'passive' => 'Passiv',
-        'exited' => 'Ausgetreten',
-        'deceased' => 'Verstorben',
-    ];
-
-    private const BILLING_CYCLE_LABELS = [
-        'monthly' => 'Monatlich',
-        'quarterly' => 'Quartalsweise',
-        'halfyearly' => 'Halbjährlich',
-        'yearly' => 'Jährlich',
-    ];
-
-    private const PAYMENT_METHOD_LABELS = [
-        'sepa_debit' => 'SEPA-Lastschrift',
-        'bank_transfer' => 'Überweisung',
-        'cash' => 'Bar',
-    ];
-
     /**
      * @return array<int, string>
      */
@@ -76,9 +56,9 @@ class MemberExportService
             $member->email,
             $member->entry_date?->format('d.m.Y'),
             $member->exit_date?->format('d.m.Y'),
-            self::STATUS_LABELS[$member->status] ?? $member->status,
-            self::BILLING_CYCLE_LABELS[$member->billing_cycle] ?? $member->billing_cycle,
-            self::PAYMENT_METHOD_LABELS[$member->activePaymentDetail?->payment_method] ?? $member->activePaymentDetail?->payment_method,
+            $member->status?->label(),
+            $member->billing_cycle?->label(),
+            $member->activePaymentDetail?->payment_method?->label(),
             $member->activeDepartments->pluck('name')->implode(', '),
         ]);
     }

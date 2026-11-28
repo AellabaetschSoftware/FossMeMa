@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Enums\BillingCycle;
 use App\Models\BillingRun;
 use App\Models\Invoice;
 use App\Models\Setting;
@@ -9,6 +10,7 @@ use App\Services\BillingService;
 use App\Services\SepaXmlService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 
 class BillingRunController extends Controller
@@ -42,7 +44,7 @@ class BillingRunController extends Controller
         $validated = $request->validate([
             'name' => 'required|string|max:255',
             'description' => 'nullable|string',
-            'billing_cycle' => 'required|in:monthly,quarterly,halfyearly,yearly',
+            'billing_cycle' => ['required', Rule::enum(BillingCycle::class)],
             'period_from' => 'required|date',
             'period_to' => 'required|date|after_or_equal:period_from',
             'due_date' => 'required|date|after_or_equal:period_from',

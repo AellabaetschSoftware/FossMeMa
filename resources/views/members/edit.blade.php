@@ -158,20 +158,18 @@
                                 <label for="status" class="block text-sm font-medium text-gray-700 dark:text-gray-300">Status *</label>
                                 <select name="status" id="status" required
                                     class="mt-1 block w-full rounded-md border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-gray-300 shadow-xs focus:border-brand-500 dark:focus:border-brand-400 focus:ring-brand-500 dark:focus:ring-brand-400 sm:text-sm">
-                                    <option value="active" {{ old('status', $member->status) === 'active' ? 'selected' : '' }}>Aktiv</option>
-                                    <option value="passive" {{ old('status', $member->status) === 'passive' ? 'selected' : '' }}>Passiv</option>
-                                    <option value="exited" {{ old('status', $member->status) === 'exited' ? 'selected' : '' }}>Ausgetreten</option>
-                                    <option value="deceased" {{ old('status', $member->status) === 'deceased' ? 'selected' : '' }}>Verstorben</option>
+                                    @foreach (\App\Enums\MemberStatus::cases() as $case)
+                                        <option value="{{ $case->value }}" @selected((old('status', $member->status?->value)) === $case->value)>{{ $case->label() }}</option>
+                                    @endforeach
                                 </select>
                             </div>
                             <div>
                                 <label for="billing_cycle" class="block text-sm font-medium text-gray-700 dark:text-gray-300">Abrechnungszyklus *</label>
                                 <select name="billing_cycle" id="billing_cycle" required
                                     class="mt-1 block w-full rounded-md border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-gray-300 shadow-xs focus:border-brand-500 dark:focus:border-brand-400 focus:ring-brand-500 dark:focus:ring-brand-400 sm:text-sm">
-                                    <option value="monthly" {{ old('billing_cycle', $member->billing_cycle) === 'monthly' ? 'selected' : '' }}>Monatlich</option>
-                                    <option value="quarterly" {{ old('billing_cycle', $member->billing_cycle) === 'quarterly' ? 'selected' : '' }}>Quartalsweise</option>
-                                    <option value="halfyearly" {{ old('billing_cycle', $member->billing_cycle) === 'halfyearly' ? 'selected' : '' }}>Halbjährlich</option>
-                                    <option value="yearly" {{ old('billing_cycle', $member->billing_cycle) === 'yearly' ? 'selected' : '' }}>Jährlich</option>
+                                    @foreach (\App\Enums\BillingCycle::cases() as $case)
+                                        <option value="{{ $case->value }}" @selected((old('billing_cycle', $member->billing_cycle?->value)) === $case->value)>{{ $case->label() }}</option>
+                                    @endforeach
                                 </select>
                             </div>
                         </div>
@@ -207,13 +205,13 @@
                             <label for="payment_method" class="block text-sm font-medium text-gray-700 dark:text-gray-300">Zahlungsart *</label>
                             <select name="payment_method" id="payment_method" required x-data x-on:change="$dispatch('payment-method-changed', $event.target.value)"
                                 class="mt-1 block w-full rounded-md border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-gray-300 shadow-xs focus:border-brand-500 dark:focus:border-brand-400 focus:ring-brand-500 dark:focus:ring-brand-400 sm:text-sm">
-                                <option value="sepa_debit" {{ old('payment_method', $payment?->payment_method) === 'sepa_debit' ? 'selected' : '' }}>SEPA-Lastschrift</option>
-                                <option value="bank_transfer" {{ old('payment_method', $payment?->payment_method) === 'bank_transfer' ? 'selected' : '' }}>Überweisung</option>
-                                <option value="cash" {{ old('payment_method', $payment?->payment_method) === 'cash' ? 'selected' : '' }}>Bar</option>
+                                @foreach (\App\Enums\PaymentMethod::cases() as $case)
+                                    <option value="{{ $case->value }}" @selected((old('payment_method', $payment?->payment_method?->value)) === $case->value)>{{ $case->label() }}</option>
+                                @endforeach
                             </select>
                         </div>
 
-                        <div x-data="{ method: '{{ old('payment_method', $payment?->payment_method ?? 'sepa_debit') }}' }" x-on:payment-method-changed.window="method = $event.detail">
+                        <div x-data="{ method: '{{ old('payment_method', $payment?->payment_method?->value ?? 'sepa_debit') }}' }" x-on:payment-method-changed.window="method = $event.detail">
                             <div x-show="method !== 'cash'" class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
                                 <div>
                                     <label for="account_holder" class="block text-sm font-medium text-gray-700 dark:text-gray-300">Kontoinhaber</label>

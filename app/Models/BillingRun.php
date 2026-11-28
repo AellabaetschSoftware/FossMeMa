@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Enums\BillingCycle;
 use App\Models\Concerns\HasPublicUuid;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -40,6 +41,7 @@ class BillingRun extends Model
             'due_date' => 'date',
             'execution_date' => 'date',
             'include_one_time_fees' => 'boolean',
+            'billing_cycle' => BillingCycle::class,
             'total_amount' => 'decimal:2',
             'total_sepa_amount' => 'decimal:2',
             'total_cash_amount' => 'decimal:2',
@@ -72,13 +74,7 @@ class BillingRun extends Model
      */
     public function getBillingCycleLabelAttribute(): string
     {
-        return match ($this->billing_cycle) {
-            'monthly' => 'Monatlich',
-            'quarterly' => 'Quartalsweise',
-            'halfyearly' => 'Halbjährlich',
-            'yearly' => 'Jährlich',
-            default => $this->billing_cycle,
-        };
+        return $this->billing_cycle->label();
     }
 
     /**

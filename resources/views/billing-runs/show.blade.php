@@ -262,11 +262,7 @@
                                         @endforeach
                                     </td>
                                     <td class="px-6 py-4 text-sm text-gray-500 dark:text-gray-400">
-                                        @switch($memberData['payment_method'])
-                                            @case('sepa_debit') SEPA-Lastschrift @break
-                                            @case('bank_transfer') Überweisung @break
-                                            @case('cash') Bar @break
-                                        @endswitch
+                                        {{ $memberData['payment_method']->label() }}
                                     </td>
                                     <td class="px-6 py-4 text-sm text-right font-medium text-gray-900 dark:text-gray-100">
                                         {{ number_format($memberData['total_amount'], 2, ',', '.') }} EUR

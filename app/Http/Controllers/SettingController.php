@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Enums\BillingCycle;
 use App\Models\Setting;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -24,14 +25,19 @@ class SettingController extends Controller
 
     /**
      * Select options for settings that only allow fixed values.
+     *
+     * @return array<string, array<string, string>>
      */
-    private const OPTIONS = [
-        'language' => ['de' => 'Deutsch', 'en' => 'English'],
-        'default_billing_cycle' => ['monthly' => 'Monatlich', 'quarterly' => 'Quartalsweise', 'halfyearly' => 'Halbjährlich', 'yearly' => 'Jährlich'],
-        'sequence_type_default' => ['FRST' => 'FRST', 'RCUR' => 'RCUR', 'OOFF' => 'OOFF', 'FNAL' => 'FNAL'],
-        'smtp_encryption' => ['tls' => 'TLS (STARTTLS)', 'ssl' => 'SSL'],
-        'letter_paper_format' => ['A4' => 'A4', 'A5' => 'A5', 'letter' => 'Letter'],
-    ];
+    private function options(): array
+    {
+        return [
+            'language' => ['de' => 'Deutsch', 'en' => 'English'],
+            'default_billing_cycle' => BillingCycle::options(),
+            'sequence_type_default' => ['FRST' => 'FRST', 'RCUR' => 'RCUR', 'OOFF' => 'OOFF', 'FNAL' => 'FNAL'],
+            'smtp_encryption' => ['tls' => 'TLS (STARTTLS)', 'ssl' => 'SSL'],
+            'letter_paper_format' => ['A4' => 'A4', 'A5' => 'A5', 'letter' => 'Letter'],
+        ];
+    }
 
     public function edit(): View
     {
@@ -40,7 +46,7 @@ class SettingController extends Controller
         return view('settings.edit', [
             'groups' => self::GROUPS,
             'settings' => $settings,
-            'options' => self::OPTIONS,
+            'options' => $this->options(),
         ]);
     }
 
@@ -89,8 +95,10 @@ class SettingController extends Controller
     {
         $key = $setting->key;
 
-        if (isset(self::OPTIONS[$key])) {
-            return ['required', Rule::in(array_keys(self::OPTIONS[$key]))];
+        $options = $this->options();
+
+        if (isset($options[$key])) {
+            return ['required', Rule::in(array_keys($options[$key]))];
         }
 
         return match ($key) {

@@ -99,20 +99,7 @@
                         <div>
                             <dt class="text-sm font-medium text-gray-500 dark:text-gray-400">Status</dt>
                             <dd class="text-sm">
-                                @switch($member->status)
-                                    @case('active')
-                                        <x-badge color="green">Aktiv</x-badge>
-                                        @break
-                                    @case('passive')
-                                        <x-badge color="yellow">Passiv</x-badge>
-                                        @break
-                                    @case('exited')
-                                        <x-badge color="red">Ausgetreten</x-badge>
-                                        @break
-                                    @case('deceased')
-                                        <x-badge color="gray">Verstorben</x-badge>
-                                        @break
-                                @endswitch
+                                <x-badge :color="$member->status->badgeColor()">{{ $member->status->label() }}</x-badge>
                             </dd>
                         </div>
                         <div>
@@ -134,12 +121,7 @@
                         <div>
                             <dt class="text-sm font-medium text-gray-500 dark:text-gray-400">Abrechnungszyklus</dt>
                             <dd class="text-sm text-gray-900 dark:text-gray-100">
-                                @switch($member->billing_cycle)
-                                    @case('monthly') Monatlich @break
-                                    @case('quarterly') Quartalsweise @break
-                                    @case('halfyearly') Halbjährlich @break
-                                    @case('yearly') Jährlich @break
-                                @endswitch
+                                {{ $member->billing_cycle->label() }}
                             </dd>
                         </div>
                     </dl>
@@ -201,14 +183,10 @@
                             <div>
                                 <dt class="text-sm font-medium text-gray-500 dark:text-gray-400">Zahlungsart</dt>
                                 <dd class="text-sm text-gray-900 dark:text-gray-100">
-                                    @switch($payment->payment_method)
-                                        @case('sepa_debit') SEPA-Lastschrift @break
-                                        @case('bank_transfer') Überweisung @break
-                                        @case('cash') Bar @break
-                                    @endswitch
+                                    {{ $payment->payment_method->label() }}
                                 </dd>
                             </div>
-                            @if ($payment->payment_method !== 'cash')
+                            @if ($payment->payment_method !== \App\Enums\PaymentMethod::Cash)
                             <div>
                                 <dt class="text-sm font-medium text-gray-500 dark:text-gray-400">Kontoinhaber</dt>
                                 <dd class="text-sm text-gray-900 dark:text-gray-100">{{ $payment->account_holder ?? '-' }}</dd>
@@ -222,7 +200,7 @@
                                 <dd class="text-sm text-gray-900 dark:text-gray-100">{{ $payment->bank_name ?? '-' }}</dd>
                             </div>
                             @endif
-                            @if ($payment->payment_method === 'sepa_debit')
+                            @if ($payment->payment_method === \App\Enums\PaymentMethod::SepaDebit)
                             <div>
                                 <dt class="text-sm font-medium text-gray-500 dark:text-gray-400">Mandatsreferenz</dt>
                                 <dd class="text-sm text-gray-900 dark:text-gray-100">{{ $payment->mandate_reference ?? '-' }}</dd>

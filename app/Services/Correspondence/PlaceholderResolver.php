@@ -2,6 +2,7 @@
 
 namespace App\Services\Correspondence;
 
+use App\Enums\BillingCycle;
 use App\Models\Club;
 use App\Models\Invoice;
 use App\Models\Member;
@@ -86,19 +87,19 @@ class PlaceholderResolver
             '{{mitglied.mitgliedsnummer}}' => fn () => $member->member_number ?? '',
             '{{mitglied.eintrittsdatum}}' => fn () => $member->entry_date?->format('d.m.Y') ?? '',
             '{{mitglied.geburtsdatum}}' => fn () => $member->date_of_birth?->format('d.m.Y') ?? '',
-            '{{mitglied.status}}' => fn () => $this->formatStatus($member->status),
+            '{{mitglied.status}}' => fn () => $member->status?->label() ?? '',
             '{{mitglied.abteilungen}}' => fn () => $member->activeDepartments->pluck('name')->implode(', '),
             '{{mitglied.beitrag}}' => fn () => MemberFeeSummary::money($this->fees->recurringForOwnCycle($member)),
-            '{{mitglied.beitrag_monatlich}}' => fn () => MemberFeeSummary::money($this->fees->recurring($member, 'monthly')),
-            '{{mitglied.beitrag_quartalsweise}}' => fn () => MemberFeeSummary::money($this->fees->recurring($member, 'quarterly')),
-            '{{mitglied.beitrag_halbjaehrlich}}' => fn () => MemberFeeSummary::money($this->fees->recurring($member, 'halfyearly')),
-            '{{mitglied.beitrag_jaehrlich}}' => fn () => MemberFeeSummary::money($this->fees->recurring($member, 'yearly')),
+            '{{mitglied.beitrag_monatlich}}' => fn () => MemberFeeSummary::money($this->fees->recurring($member, BillingCycle::Monthly)),
+            '{{mitglied.beitrag_quartalsweise}}' => fn () => MemberFeeSummary::money($this->fees->recurring($member, BillingCycle::Quarterly)),
+            '{{mitglied.beitrag_halbjaehrlich}}' => fn () => MemberFeeSummary::money($this->fees->recurring($member, BillingCycle::Halfyearly)),
+            '{{mitglied.beitrag_jaehrlich}}' => fn () => MemberFeeSummary::money($this->fees->recurring($member, BillingCycle::Yearly)),
             '{{mitglied.beitrag_details}}' => fn () => $this->fees->breakdown($member),
-            '{{mitglied.zahlungsrhythmus}}' => fn () => $this->formatBillingCycle($member->billing_cycle),
+            '{{mitglied.zahlungsrhythmus}}' => fn () => $member->billing_cycle?->label() ?? '',
             '{{mitglied.einmalbeitraege}}' => fn () => MemberFeeSummary::money($this->fees->openOneTime($member)),
             '{{mitglied.einmalbeitraege_details}}' => fn () => $this->fees->oneTimeBreakdown($member),
             '{{mitglied.beitrag_gesamt}}' => fn () => MemberFeeSummary::money($this->fees->total($member)),
-            '{{mitglied.zahlungsart}}' => fn () => $this->formatPaymentMethod($payment?->payment_method),
+            '{{mitglied.zahlungsart}}' => fn () => $payment?->payment_method?->label() ?? '',
 
             // SEPA-specific
             '{{sepa.mandatsreferenz}}' => fn () => $payment?->mandate_reference ?? '',
@@ -171,38 +172,6 @@ class PlaceholderResolver
             'frau' => 'Frau',
             'divers' => '',
             default => '',
-        };
-    }
-
-    private function formatStatus(?string $status): string
-    {
-        return match ($status) {
-            'active' => 'Aktiv',
-            'passive' => 'Passiv',
-            'exited' => 'Ausgetreten',
-            'deceased' => 'Verstorben',
-            default => $status ?? '',
-        };
-    }
-
-    private function formatPaymentMethod(?string $method): string
-    {
-        return match ($method) {
-            'sepa_debit' => 'SEPA-Lastschrift',
-            'bank_transfer' => 'Überweisung',
-            'cash' => 'Bar',
-            default => $method ?? '',
-        };
-    }
-
-    private function formatBillingCycle(?string $cycle): string
-    {
-        return match ($cycle) {
-            'monthly' => 'Monatlich',
-            'quarterly' => 'Quartalsweise',
-            'halfyearly' => 'Halbjährlich',
-            'yearly' => 'Jährlich',
-            default => $cycle ?? '',
         };
     }
 }

@@ -2,6 +2,8 @@
 
 namespace App\Services;
 
+use App\Enums\MemberStatus;
+use App\Enums\PaymentMethod;
 use App\Models\BillingRun;
 use App\Models\FeeStructure;
 use App\Models\Invoice;
@@ -44,7 +46,7 @@ class BillingService
             }
 
             $totalAmount = array_sum(array_column($items, 'amount'));
-            $paymentMethod = $member->activePaymentDetail?->payment_method ?? 'bank_transfer';
+            $paymentMethod = $member->activePaymentDetail?->payment_method ?? PaymentMethod::BankTransfer;
 
             $preview[] = [
                 'member' => $member,
@@ -57,8 +59,8 @@ class BillingService
             $totals['total_members']++;
 
             match ($paymentMethod) {
-                'sepa_debit' => $totals['total_sepa_amount'] += $totalAmount,
-                'cash' => $totals['total_cash_amount'] += $totalAmount,
+                PaymentMethod::SepaDebit => $totals['total_sepa_amount'] += $totalAmount,
+                PaymentMethod::Cash => $totals['total_cash_amount'] += $totalAmount,
                 default => $totals['total_transfer_amount'] += $totalAmount,
             };
         }
@@ -142,7 +144,7 @@ class BillingService
      */
     private function getEligibleMembers(BillingRun $billingRun): Collection
     {
-        return Member::where('status', 'active')
+        return Member::where('status', MemberStatus::Active)
             ->where('billing_cycle', $billingRun->billing_cycle)
             ->where('entry_date', '<=', $billingRun->period_to)
             ->with(['activeDepartments', 'activePaymentDetail'])

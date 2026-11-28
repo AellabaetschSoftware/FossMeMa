@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Enums\PaymentMethod;
 use App\Models\Concerns\HasPublicUuid;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -31,6 +32,7 @@ class Invoice extends Model
             'paid_amount' => 'decimal:2',
             'due_date' => 'date',
             'paid_date' => 'date',
+            'payment_method' => PaymentMethod::class,
         ];
     }
 
@@ -83,12 +85,7 @@ class Invoice extends Model
      */
     public function getPaymentMethodLabelAttribute(): string
     {
-        return match ($this->payment_method) {
-            'sepa_debit' => 'SEPA-Lastschrift',
-            'bank_transfer' => 'Überweisung',
-            'cash' => 'Bar',
-            default => $this->payment_method,
-        };
+        return $this->payment_method->label();
     }
 
     /**
