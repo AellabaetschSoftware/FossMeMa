@@ -2,7 +2,7 @@
     $user = Auth::user();
     $groups = \App\Support\Navigation::for($user);
     $roleName = $user->roles->first()?->display_name;
-    $darkModeLabel = $user->dark_mode ? 'Heller Modus' : 'Dunkler Modus';
+    $darkMode = (bool) $user->dark_mode;
 
     $linkBase = 'block rounded-md px-3 py-1.5 text-sm transition focus:outline-hidden focus-visible:ring-2 focus-visible:ring-brand-300 ';
     $linkIdle = 'text-brand-100/80 hover:bg-white/10 hover:text-white';
@@ -67,7 +67,13 @@
             <a href="{{ route('profile.edit') }}" class="{{ $linkBase }}{{ request()->routeIs('profile.*') ? $linkActive : $linkIdle }}">Profil</a>
             <form method="POST" action="{{ route('dark-mode.toggle') }}">
                 @csrf
-                <button type="submit" class="{{ $linkBase }}{{ $linkIdle }} w-full text-start">{{ $darkModeLabel }}</button>
+                {{-- A switch: the label stays the same, the position shows the state --}}
+                <button type="submit" role="switch" aria-checked="{{ $darkMode ? 'true' : 'false' }}" class="{{ $linkBase }}{{ $linkIdle }} flex w-full items-center justify-between gap-3 text-start">
+                    <span>Dunkler Modus</span>
+                    <span class="relative inline-flex h-5 w-9 shrink-0 items-center rounded-full border {{ $darkMode ? 'border-brand-300 bg-brand-500' : 'border-white/30 bg-white/10' }}" aria-hidden="true">
+                        <span class="inline-block h-3.5 w-3.5 rounded-full bg-white transition {{ $darkMode ? 'translate-x-[1.1rem]' : 'translate-x-0.5' }}"></span>
+                    </span>
+                </button>
             </form>
             <form method="POST" action="{{ route('logout') }}">
                 @csrf

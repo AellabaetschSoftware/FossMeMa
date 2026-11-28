@@ -118,11 +118,11 @@ class NavigationTest extends TestCase
         $this->actingAs($user)->get(route('dashboard'))
             ->assertOk()
             ->assertSee('Vorstand')
-            ->assertSee('Dunkler Modus')
+            ->assertSee('Dunkler Modus')->assertSee('aria-checked="false"', false)
             ->assertDontSee('Dark Mode')
             ->assertDontSee('Light Mode');
 
         $user->update(['dark_mode' => true]);
-        $this->actingAs($user->fresh())->get(route('dashboard'))->assertSee('Heller Modus');
+        $this->actingAs($user->fresh())->get(route('dashboard'))->assertSee('aria-checked="true"', false);
     }
 }
