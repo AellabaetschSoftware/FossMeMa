@@ -16,6 +16,8 @@ enum AuditAction: string
     case Logout = 'logout';
     case LoginFailed = 'login_failed';
     case Pruned = 'pruned';
+    case SystemUpdated = 'system_updated';
+    case SystemUpdateFailed = 'system_update_failed';
 
     public function label(): string
     {
@@ -28,6 +30,8 @@ enum AuditAction: string
             self::Logout => 'Abmeldung',
             self::LoginFailed => 'Anmeldung fehlgeschlagen',
             self::Pruned => 'Bereinigt',
+            self::SystemUpdated => 'Anwendung aktualisiert',
+            self::SystemUpdateFailed => 'Update fehlgeschlagen',
         };
     }
 
@@ -37,9 +41,9 @@ enum AuditAction: string
     public function badgeColor(): string
     {
         return match ($this) {
-            self::Created => 'green',
+            self::Created, self::SystemUpdated => 'green',
             self::Updated => 'blue',
-            self::Deleted => 'red',
+            self::Deleted, self::SystemUpdateFailed => 'red',
             self::Exported => 'purple',
             self::LoginFailed => 'orange',
             self::Login, self::Logout, self::Pruned => 'gray',
