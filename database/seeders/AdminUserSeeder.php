@@ -6,6 +6,9 @@ use App\Models\User;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\Hash;
 
+/**
+ * Development admin with a known password. Only DatabaseSeeder calls it, and only in local/testing.
+ */
 class AdminUserSeeder extends Seeder
 {
     public function run(): void

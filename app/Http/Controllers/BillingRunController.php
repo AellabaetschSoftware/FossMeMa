@@ -87,14 +87,18 @@ class BillingRunController extends Controller
 
         $preview = $this->billingService->generatePreview($billingRun);
 
-        $billingRun->update([
-            'status' => 'preview',
+        $moved = $billingRun->transitionTo('preview', ['draft'], [
             'total_amount' => $preview['totals']['total_amount'],
             'total_members' => $preview['totals']['total_members'],
             'total_sepa_amount' => $preview['totals']['total_sepa_amount'],
             'total_cash_amount' => $preview['totals']['total_cash_amount'],
             'total_transfer_amount' => $preview['totals']['total_transfer_amount'],
         ]);
+
+        if (! $moved) {
+            return redirect()->route('billing-runs.show', $billingRun)
+                ->with('error', 'Nur Entwürfe können in die Vorschau überführt werden.');
+        }
 
         return redirect()->route('billing-runs.show', $billingRun)
             ->with('success', 'Vorschau wurde generiert. Bitte prüfen und bestätigen.');
@@ -110,10 +114,10 @@ class BillingRunController extends Controller
                 ->with('error', 'Nur Vorschauen können bestätigt werden.');
         }
 
-        $billingRun->update([
-            'status' => 'confirmed',
-            'confirmed_by' => auth()->id(),
-        ]);
+        if (! $billingRun->transitionTo('confirmed', ['preview'], ['confirmed_by' => auth()->id()])) {
+            return redirect()->route('billing-runs.show', $billingRun)
+                ->with('error', 'Nur Vorschauen können bestätigt werden.');
+        }
 
         return redirect()->route('billing-runs.show', $billingRun)
             ->with('success', 'Abrechnungslauf wurde bestätigt. Er kann nun ausgeführt werden.');
@@ -134,9 +138,15 @@ class BillingRunController extends Controller
 
             return redirect()->route('billing-runs.show', $billingRun)
                 ->with('success', "Abrechnungslauf wurde ausgeführt. {$billingRun->fresh()->total_members} Rechnungen wurden erstellt.");
-        } catch (\Exception $e) {
+        } catch (\DomainException $e) {
+            // Expected business rule (e.g. the run was executed by another request in the meantime)
             return redirect()->route('billing-runs.show', $billingRun)
-                ->with('error', 'Fehler bei der Ausführung: '.$e->getMessage());
+                ->with('error', $e->getMessage());
+        } catch (\Exception $e) {
+            report($e);
+
+            return redirect()->route('billing-runs.show', $billingRun)
+                ->with('error', 'Der Abrechnungslauf konnte nicht ausgeführt werden. Es wurden keine Rechnungen erstellt; Details stehen im Anwendungsprotokoll.');
         }
     }
 
@@ -150,7 +160,10 @@ class BillingRunController extends Controller
                 ->with('error', 'Dieser Abrechnungslauf kann nicht storniert werden.');
         }
 
-        $billingRun->update(['status' => 'cancelled']);
+        if (! $billingRun->transitionTo('cancelled', ['draft', 'preview', 'confirmed'])) {
+            return redirect()->route('billing-runs.show', $billingRun)
+                ->with('error', 'Dieser Abrechnungslauf kann nicht storniert werden.');
+        }
 
         return redirect()->route('billing-runs.show', $billingRun)
             ->with('success', 'Abrechnungslauf wurde storniert.');

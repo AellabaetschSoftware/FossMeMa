@@ -16,6 +16,9 @@ use Illuminate\Support\Str;
 
 class SepaXmlService
 {
+    private const ALREADY_EXPORTED_MESSAGE = 'Für diesen Abrechnungslauf existiert bereits ein SEPA-Export. '
+        .'Ein neuer Export ist erst möglich, wenn der bestehende abgelehnt wurde.';
+
     /**
      * Check whether all required SEPA data is set for the club.
      *
@@ -54,10 +57,7 @@ class SepaXmlService
         // A second export of the same run would debit every member twice.
         // Only a rejected export may be replaced.
         if ($billingRun->sepaExports()->where('status', '!=', 'rejected')->exists()) {
-            throw new \RuntimeException(
-                'Für diesen Abrechnungslauf existiert bereits ein SEPA-Export. '
-                .'Ein neuer Export ist erst möglich, wenn der bestehende abgelehnt wurde.'
-            );
+            throw new \RuntimeException(self::ALREADY_EXPORTED_MESSAGE);
         }
 
         $club = Club::first();
@@ -210,7 +210,29 @@ class SepaXmlService
         $fileHash = hash('sha256', $xmlContent);
 
         // Persist the SepaExport in the DB (incl. first use of the mandate)
+        try {
+            return $this->persistExport($billingRun, $messageId, $fileName, $filePath, $fileHash, $collectionDate, $totalAmount, $transactionCount, $transactions);
+        } catch (\Throwable $e) {
+            // No export record, so no orphaned file either
+            Storage::disk('local')->delete($filePath);
+
+            throw $e;
+        }
+    }
+
+    /**
+     * @param  array<int, array<string, mixed>>  $transactions
+     */
+    private function persistExport(BillingRun $billingRun, string $messageId, string $fileName, string $filePath, string $fileHash, string $collectionDate, float|int|string $totalAmount, int $transactionCount, array $transactions): SepaExport
+    {
         return DB::transaction(function () use ($billingRun, $messageId, $fileName, $filePath, $fileHash, $collectionDate, $totalAmount, $transactionCount, $transactions) {
+            // Check again under a lock: a concurrent request may have exported this run in the meantime
+            BillingRun::whereKey($billingRun->getKey())->lockForUpdate()->first();
+
+            if ($billingRun->sepaExports()->where('status', '!=', 'rejected')->exists()) {
+                throw new \RuntimeException(self::ALREADY_EXPORTED_MESSAGE);
+            }
+
             $sepaExport = SepaExport::create([
                 'billing_run_id' => $billingRun->id,
                 'message_id' => $messageId,

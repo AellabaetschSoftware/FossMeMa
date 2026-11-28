@@ -74,18 +74,26 @@ class BillingService
      */
     public function execute(BillingRun $billingRun): void
     {
-        $preview = $this->generatePreview($billingRun);
+        DB::transaction(function () use ($billingRun) {
+            // Read the run again under a lock: the status checked by the caller may be outdated
+            // when a second request (e.g. a double click) executes the same run at the same time
+            $run = BillingRun::whereKey($billingRun->getKey())->lockForUpdate()->firstOrFail();
 
-        DB::transaction(function () use ($billingRun, $preview) {
+            if ($run->status !== 'confirmed') {
+                throw new \DomainException('Nur bestätigte Abrechnungsläufe können ausgeführt werden.');
+            }
+
+            $preview = $this->generatePreview($run);
+
             foreach ($preview['members'] as $memberData) {
                 $invoice = Invoice::create([
-                    'billing_run_id' => $billingRun->id,
+                    'billing_run_id' => $run->id,
                     'member_id' => $memberData['member']->id,
                     'invoice_number' => Invoice::generateInvoiceNumber(),
                     'total_amount' => $memberData['total_amount'],
                     'status' => 'open',
                     'payment_method' => $memberData['payment_method'],
-                    'due_date' => $billingRun->due_date,
+                    'due_date' => $run->due_date,
                 ]);
 
                 foreach ($memberData['items'] as $item) {
@@ -113,7 +121,7 @@ class BillingService
             }
 
             // Update totals
-            $billingRun->update([
+            $run->update([
                 'status' => 'executed',
                 'execution_date' => now()->toDateString(),
                 'total_amount' => $preview['totals']['total_amount'],
@@ -123,6 +131,8 @@ class BillingService
                 'total_transfer_amount' => $preview['totals']['total_transfer_amount'],
             ]);
         });
+
+        $billingRun->refresh();
     }
 
     /**

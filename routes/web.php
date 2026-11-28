@@ -165,12 +165,13 @@ Route::middleware('auth')->group(function () {
     Route::middleware('permission:billing.export')->group(function () {
         Route::post('/billing-runs/{billingRun}/sepa-export', [SepaExportController::class, 'generate'])->name('billing-runs.sepa-export');
         Route::patch('/sepa-exports/{sepaExport}/status', [SepaExportController::class, 'updateStatus'])->name('sepa-exports.update-status');
+        // The file contains the IBANs of all members, so it needs the export permission, not just view
+        Route::get('/sepa-exports/{sepaExport}/download', [SepaExportController::class, 'download'])->name('sepa-exports.download');
     });
 
     Route::middleware('permission:billing.view')->group(function () {
         Route::get('/sepa-exports', [SepaExportController::class, 'index'])->name('sepa-exports.index');
         Route::get('/sepa-exports/{sepaExport}', [SepaExportController::class, 'show'])->name('sepa-exports.show');
-        Route::get('/sepa-exports/{sepaExport}/download', [SepaExportController::class, 'download'])->name('sepa-exports.download');
     });
 
     // Templates

@@ -365,7 +365,9 @@
                                     <td class="px-6 py-4 text-sm text-right font-medium text-gray-900 dark:text-gray-100">{{ number_format((float) $export->total_amount, 2, ',', '.') }} EUR</td>
                                     <td class="px-6 py-4 text-right text-sm font-medium">
                                         <a href="{{ route('sepa-exports.show', $export) }}" class="text-brand-600 dark:text-brand-400 hover:text-brand-900 dark:hover:text-brand-300 mr-3">Details</a>
-                                        <a href="{{ route('sepa-exports.download', $export) }}" class="text-green-600 hover:text-green-900">Download</a>
+                                        @can('billing.export')
+                                            <a href="{{ route('sepa-exports.download', $export) }}" class="text-green-600 hover:text-green-900">Download</a>
+                                        @endcan
                                     </td>
                                 </tr>
                             @endforeach

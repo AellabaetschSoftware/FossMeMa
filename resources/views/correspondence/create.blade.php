@@ -107,7 +107,7 @@
 
                         <div id="editor" contenteditable="true"
                             class="border border-gray-300 dark:border-gray-600 rounded-b-md p-4 min-h-[250px] prose dark:prose-invert max-w-none focus:outline-hidden focus:ring-2 focus:ring-brand-500 bg-white dark:bg-gray-900 dark:text-gray-100">
-                            {!! old('body', '') !!}
+                            {!! \App\Services\HtmlSanitizer::sanitize(old('body', '')) !!}
                         </div>
 
                         <textarea name="body" id="body-hidden" class="hidden">{{ old('body', '') }}</textarea>
