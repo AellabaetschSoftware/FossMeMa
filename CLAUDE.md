@@ -36,6 +36,7 @@ Feature tests build their data with the `Tests\Concerns\CreatesBillingData` trai
 - **Payment data**: `PaymentDetail` encrypts IBAN/BIC via mutators (Crypt); use the `masked_iban` accessor for display. `app/Rules/ValidIban.php` validates input.
 - **Member numbers** are generated from the `Setting` model (prefix, digits, next number) on GET `/members/create`.
 - **Soft deletes** on members, departments, payment_details. `DepartmentController` blocks deletion while active members exist.
+- **Tailwind 4** is configured in CSS (`resources/css/app.css`: `@source`, `@theme`, `@plugin`), there is no `tailwind.config.js` or PostCSS; it runs through the `@tailwindcss/vite` plugin. Dark mode is class-based via `@custom-variant dark`.
 - **Dark mode** is per-user (`DarkModeController` toggle); every Blade view needs `dark:` variants for backgrounds and text.
 - Seeder order (DatabaseSeeder): RolesAndPermissions → AdminUser → Settings → Department → FeeStructure → Member.
 

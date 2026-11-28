@@ -12,7 +12,7 @@
                 @method('PUT')
 
                 @foreach ($permissions as $groupName => $groupPermissions)
-                    <div class="bg-white dark:bg-gray-800 overflow-hidden shadow-sm sm:rounded-lg mb-4">
+                    <div class="bg-white dark:bg-gray-800 overflow-hidden shadow-xs sm:rounded-lg mb-4">
                         <div class="p-6">
                             <h3 class="text-lg font-medium text-gray-900 dark:text-gray-100 mb-4">{{ $groupName ?? 'Sonstige' }}</h3>
                             <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
@@ -20,7 +20,7 @@
                                     <label class="flex items-center">
                                         <input type="checkbox" name="permissions[]" value="{{ $permission->name }}"
                                             {{ in_array($permission->name, $rolePermissions) ? 'checked' : '' }}
-                                            class="rounded border-gray-300 dark:border-gray-600 text-indigo-600 shadow-sm focus:ring-indigo-500">
+                                            class="rounded-sm border-gray-300 dark:border-gray-600 text-indigo-600 shadow-xs focus:ring-indigo-500">
                                         <span class="ml-2 text-sm text-gray-700 dark:text-gray-300">{{ $permission->display_name ?? $permission->name }}</span>
                                     </label>
                                 @endforeach

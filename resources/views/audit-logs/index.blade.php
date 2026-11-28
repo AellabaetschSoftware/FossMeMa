@@ -7,13 +7,13 @@
 
     <div class="py-12">
         <div class="max-w-7xl mx-auto sm:px-6 lg:px-8">
-            <div class="bg-white dark:bg-gray-800 overflow-hidden shadow-sm sm:rounded-lg">
+            <div class="bg-white dark:bg-gray-800 overflow-hidden shadow-xs sm:rounded-lg">
                 <div class="p-6">
                     {{-- Filter --}}
                     <form method="GET" action="{{ route('audit-logs.index') }}" class="mb-6 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-5">
                         <div>
                             <label for="audit-action" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Aktion</label>
-                            <select id="audit-action" name="action" class="w-full border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-gray-300 rounded-md shadow-sm text-sm">
+                            <select id="audit-action" name="action" class="w-full border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-gray-300 rounded-md shadow-xs text-sm">
                                 <option value="">Alle</option>
                                 @foreach(['created' => 'Erstellt', 'updated' => 'Bearbeitet', 'deleted' => 'Gelöscht', 'exported' => 'Exportiert', 'login' => 'Anmeldung', 'login_failed' => 'Anmeldung fehlgeschlagen', 'logout' => 'Abmeldung', 'pruned' => 'Bereinigt'] as $value => $label)
                                     <option value="{{ $value }}" {{ request('action') === $value ? 'selected' : '' }}>{{ $label }}</option>
@@ -23,7 +23,7 @@
 
                         <div>
                             <label for="audit-type" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Objekttyp</label>
-                            <select id="audit-type" name="auditable_type" class="w-full border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-gray-300 rounded-md shadow-sm text-sm">
+                            <select id="audit-type" name="auditable_type" class="w-full border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-gray-300 rounded-md shadow-xs text-sm">
                                 <option value="">Alle</option>
                                 @foreach($modelTypes as $type => $label)
                                     <option value="{{ $type }}" {{ request('auditable_type') === $type ? 'selected' : '' }}>{{ $label }}</option>
@@ -33,7 +33,7 @@
 
                         <div>
                             <label for="audit-user" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Benutzer</label>
-                            <select id="audit-user" name="user_id" class="w-full border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-gray-300 rounded-md shadow-sm text-sm">
+                            <select id="audit-user" name="user_id" class="w-full border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-gray-300 rounded-md shadow-xs text-sm">
                                 <option value="">Alle</option>
                                 @foreach($users as $user)
                                     <option value="{{ $user->id }}" {{ request('user_id') == $user->id ? 'selected' : '' }}>{{ $user->name }}</option>
@@ -43,12 +43,12 @@
 
                         <div>
                             <label for="audit-date-from" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Von</label>
-                            <input type="date" id="audit-date-from" name="date_from" value="{{ request('date_from') }}" class="w-full border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-gray-300 rounded-md shadow-sm text-sm">
+                            <input type="date" id="audit-date-from" name="date_from" value="{{ request('date_from') }}" class="w-full border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-gray-300 rounded-md shadow-xs text-sm">
                         </div>
 
                         <div>
                             <label for="audit-date-to" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Bis</label>
-                            <input type="date" id="audit-date-to" name="date_to" value="{{ request('date_to') }}" class="w-full border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-gray-300 rounded-md shadow-sm text-sm">
+                            <input type="date" id="audit-date-to" name="date_to" value="{{ request('date_to') }}" class="w-full border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-gray-300 rounded-md shadow-xs text-sm">
                         </div>
 
                         <div class="flex flex-wrap items-center gap-2 sm:col-span-2 lg:col-span-5">
