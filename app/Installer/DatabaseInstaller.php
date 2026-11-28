@@ -22,14 +22,14 @@ class DatabaseInstaller
     public const CONNECTION = 'install';
 
     /**
-     * @param  array{host?: string, port?: int|string, database: string, username?: string, password?: string|null}  $db
+     * @param  array{host?: string, port?: int|string, database: string, username?: string, password?: string|null, prefix?: string}  $db
      *
      * @throws \RuntimeException with a message for the user
      */
     public function connect(array $db, string $driver = 'mysql'): void
     {
         if ($driver === 'sqlite') {
-            $config = ['driver' => 'sqlite', 'database' => $db['database'], 'prefix' => '', 'foreign_key_constraints' => true];
+            $config = ['driver' => 'sqlite', 'database' => $db['database'], 'prefix' => $db['prefix'] ?? '', 'foreign_key_constraints' => true];
         } else {
             $config = array_merge(config('database.connections.mysql'), [
                 'host' => $db['host'] ?? '127.0.0.1',
@@ -37,6 +37,7 @@ class DatabaseInstaller
                 'database' => $db['database'],
                 'username' => $db['username'] ?? '',
                 'password' => $db['password'] ?? '',
+                'prefix' => $db['prefix'] ?? '',
             ]);
         }
 
@@ -51,15 +52,22 @@ class DatabaseInstaller
     }
 
     /**
-     * What the connected database holds: nothing (`empty`), the tables of this application (`ours`) or other tables (`foreign`).
+     * What the connected database holds for this application: nothing (`empty`), a complete earlier run of the
+     * setup (`ours`) or something that blocks it (`foreign`). With a table prefix only tables that start with it
+     * count: other applications in the same database are none of our business.
      */
     public function state(): string
     {
+        $prefix = (string) config('database.connections.'.self::CONNECTION.'.prefix');
         $tables = array_column(Schema::connection(self::CONNECTION)->getTables(), 'name');
+
+        if ($prefix !== '') {
+            $tables = array_values(array_filter($tables, fn (string $table) => str_starts_with($table, $prefix)));
+        }
 
         return match (true) {
             $tables === [] => 'empty',
-            in_array('migrations', $tables, true) && in_array('users', $tables, true) => 'ours',
+            in_array($prefix.'migrations', $tables, true) && in_array($prefix.'users', $tables, true) => 'ours',
             default => 'foreign',
         };
     }

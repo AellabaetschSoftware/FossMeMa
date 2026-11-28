@@ -84,6 +84,7 @@ class InstallerDatabaseTest extends TestCase
         $this->assertSame('http://localhost', $config['APP_URL']);
         $this->assertSame(config('app.key'), $config['APP_KEY']);
         $this->assertSame('geheim', $config['DB_PASSWORD']);
+        $this->assertSame('fmm_', $config['DB_PREFIX']);
 
         $roles = DB::connection('install')->table('roles')->pluck('name')->all();
         sort($roles);
@@ -101,10 +102,26 @@ class InstallerDatabaseTest extends TestCase
         $this->assertFileDoesNotExist($this->configPath);
     }
 
-    public function test_a_database_with_foreign_tables_is_refused(): void
+    public function test_tables_of_other_applications_do_not_matter_and_ours_get_the_prefix(): void
     {
         $pdo = new \PDO('sqlite:'.$this->database);
+        $pdo->exec('create table users (id integer)');
         $pdo->exec('create table foreign_things (id integer)');
+
+        $this->post('/install/database', $this->payload())->assertRedirect(route('install.club'));
+
+        $tables = array_column($pdo->query("select name from sqlite_master where type = 'table'")->fetchAll(\PDO::FETCH_ASSOC), 'name');
+        $this->assertContains('fmm_users', $tables);
+        $this->assertContains('fmm_migrations', $tables);
+        $this->assertContains('fmm_roles', $tables);
+        $this->assertNotContains('roles', $tables, 'no table of ours without the prefix');
+        $this->assertSame(0, (int) $pdo->query('select count(*) from users')->fetchColumn(), 'the foreign users table is untouched');
+    }
+
+    public function test_leftovers_with_our_prefix_that_are_not_an_installation_are_refused(): void
+    {
+        $pdo = new \PDO('sqlite:'.$this->database);
+        $pdo->exec('create table fmm_members (id integer)');
 
         $this->post('/install/database', $this->payload())->assertSessionHasErrors('database');
         $this->assertFileDoesNotExist($this->configPath);

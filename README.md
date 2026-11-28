@@ -8,9 +8,9 @@ The free and open source membership management web tool for clubs.
 
 For clubs on simple web hosting without a terminal. The release package (`fossmema-<version>.zip` on the GitHub release page, signed, about 14 MB) contains only what is needed to run the application; `INSTALL.md` inside it repeats these steps. Design: `docs/superpowers/specs/2026-11-28-installer-release-update-design.md`.
 
-1. Create an empty **MySQL/MariaDB database** at your hosting provider and note server, name, user and password.
+1. Create a **MySQL/MariaDB database** at your hosting provider and note server, name, user and password. It may hold other applications too: all tables of FossMeMa start with `fmm_`.
 2. Unpack the zip into the web space (FTP, directly into the folder the domain points to; hidden files such as `.htaccess` included) and open the address in a browser. Apache with `mod_rewrite` is expected; other servers need their document root set to `public/`.
-3. The **setup wizard** checks the server (PHP 8.4+ and extensions, write permissions), asks for the database, the club data and the **administrator account** (name, e-mail, password with 12+ characters), creates the tables, roles and templates, and then switches itself off: `/install` answers 404 from then on.
+3. The **setup wizard** checks the server (PHP 8.4+ and extensions, write permissions), asks for the database, the club data and the **administrator account** (name, e-mail, password with 12+ characters), creates the tables (prefix `fmm_`), roles and templates, and then switches itself off: `/install` answers 404 from then on.
 4. On the last page it shows a self-check and the **cron line** (`* * * * * php /path/artisan schedule:run`). Without a cron job the audit log is cleaned once a day when someone logs in.
 
 The wizard stores its settings in `storage/app/config.php` (a PHP file, so it is not readable as text even if the web server is misconfigured; there is no `.env`). Back it up together with the database: the key in it encrypts IBANs and the SMTP password. Never keep copies of it (`config.php.bak`, `config.php~`) in the web space. If the wizard cannot write the file it shows the content for a manual upload. Real server environment variables win over the file, and an existing `.env` keeps working (development, own setups).

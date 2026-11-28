@@ -24,6 +24,10 @@ return [
     // The wizard sets up MySQL/MariaDB; tests switch this to sqlite
     'database_driver' => 'mysql',
 
+    // Prefix of all tables of a new installation, so FossMeMa can share a database with other applications.
+    // Installations that exist already keep their table names (DB_PREFIX unset).
+    'table_prefix' => 'fmm_',
+
     // Temporary application key while there is no configuration yet
     'key_path' => storage_path('app/installer.key'),
 
