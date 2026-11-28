@@ -78,7 +78,7 @@
 
                         @if ($billingRun->status === 'cancelled')
                             <div class="ml-4">
-                                <span class="inline-flex items-center px-3 py-1 rounded-full text-sm font-medium bg-red-100 dark:bg-red-900/50 text-red-800 dark:text-red-300">Storniert</span>
+                                <span class="inline-flex items-center px-3 py-1 text-sm font-medium bg-red-100 dark:bg-red-900/50 text-red-800 dark:text-red-300">Storniert</span>
                             </div>
                         @endif
                     </div>

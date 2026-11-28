@@ -21,6 +21,15 @@
     'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji';
 
   /* Brand: deep petrol, the accent of the whole app (buttons, links, focus, active navigation) */
+  /* Sharp corners everywhere: the rounded-* utilities (except rounded-full) all resolve to 0 */
+  --radius-xs: 0;
+  --radius-sm: 0;
+  --radius-md: 0;
+  --radius-lg: 0;
+  --radius-xl: 0;
+  --radius-2xl: 0;
+  --radius-3xl: 0;
+
   --color-brand-50: #effafa;
   --color-brand-100: #d5f2f2;
   --color-brand-200: #aee4e6;

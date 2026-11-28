@@ -14,4 +14,4 @@ $palette = [
 ];
 @endphp
 
-<span {{ $attributes->merge(['class' => 'inline-flex items-center whitespace-nowrap rounded-full px-2.5 py-0.5 text-xs font-medium '.($palette[$color] ?? $palette['gray'])]) }}>{{ $slot }}</span>
+<span {{ $attributes->merge(['class' => 'inline-flex items-center whitespace-nowrap px-2.5 py-0.5 text-xs font-medium '.($palette[$color] ?? $palette['gray'])]) }}>{{ $slot }}</span>
