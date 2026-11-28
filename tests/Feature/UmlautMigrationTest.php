@@ -2,13 +2,13 @@
 
 namespace Tests\Feature;
 
+use App\Models\Permission;
 use App\Models\Setting;
 use App\Models\Template;
 use Database\Seeders\RolesAndPermissionsSeeder;
 use Database\Seeders\SettingsSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
-use Spatie\Permission\Models\Permission;
 use Tests\TestCase;
 
 class UmlautMigrationTest extends TestCase

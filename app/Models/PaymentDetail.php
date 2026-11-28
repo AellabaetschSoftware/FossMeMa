@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\HasPublicUuid;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\SoftDeletes;
@@ -9,7 +10,7 @@ use Illuminate\Support\Facades\Crypt;
 
 class PaymentDetail extends Model
 {
-    use SoftDeletes;
+    use HasPublicUuid, SoftDeletes;
 
     protected $fillable = [
         'member_id',

@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\HasPublicUuid;
 use App\Support\UserAgent;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -9,10 +10,11 @@ use Illuminate\Database\Eloquent\Relations\MorphTo;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Request;
 use Illuminate\Support\Str;
-use Spatie\Permission\Models\Role;
 
 class AuditLog extends Model
 {
+    use HasPublicUuid;
+
     const UPDATED_AT = null;
 
     /**
@@ -29,6 +31,8 @@ class AuditLog extends Model
         BillingRun::class => 'Abrechnungslauf',
         User::class => 'Benutzer',
         Role::class => 'Rolle',
+        // Entries written before roles had their own model
+        \Spatie\Permission\Models\Role::class => 'Rolle',
         OneTimeFee::class => 'Einmalige Gebühr',
         Invoice::class => 'Rechnung',
         SepaExport::class => 'SEPA-Export',
@@ -40,6 +44,7 @@ class AuditLog extends Model
         'action',
         'auditable_type',
         'auditable_id',
+        'auditable_uuid',
         'old_values',
         'new_values',
         'ip_address',
@@ -81,6 +86,8 @@ class AuditLog extends Model
             'action' => $action,
             'auditable_type' => $model::class,
             'auditable_id' => $model->getKey(),
+            // Snapshot, so the entry still names the object after it was deleted
+            'auditable_uuid' => $model->getAttribute('uuid'),
             'old_values' => $oldValues ?: null,
             'new_values' => $newValues ?: null,
             'ip_address' => Request::ip(),
@@ -120,6 +127,7 @@ class AuditLog extends Model
             'action' => 'login_failed',
             'auditable_type' => User::class,
             'auditable_id' => $user?->getKey(),
+            'auditable_uuid' => $user?->uuid,
             'new_values' => ['email' => Str::limit($email, 255, '')],
             'ip_address' => Request::ip(),
             'user_agent' => Request::userAgent(),

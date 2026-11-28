@@ -17,6 +17,8 @@ class AuditObserver
         'bic',
         'updated_at',
         'created_at',
+        // Public URL identifier, generated automatically
+        'uuid',
         // Per-user preferences and session bookkeeping are not audit-relevant
         'dark_mode',
         'last_login_at',

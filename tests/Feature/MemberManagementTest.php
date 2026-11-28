@@ -201,7 +201,7 @@ class MemberManagementTest extends TestCase
             ->assertSee('Alpha')->assertDontSee('Beta');
         $this->actingAs($user)->get(route('members.index', ['status' => 'exited']))
             ->assertSee('Beta')->assertDontSee('Alpha');
-        $this->actingAs($user)->get(route('members.index', ['department_id' => $fee->department_id]))
+        $this->actingAs($user)->get(route('members.index', ['department' => $fee->department->uuid]))
             ->assertSee('Alpha')->assertDontSee('Beta');
     }
 

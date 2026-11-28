@@ -47,12 +47,12 @@
                             </select>
                         </div>
                         <div>
-                            <label for="member_id" class="block text-sm font-medium text-gray-700 dark:text-gray-300">Mitglied</label>
-                            <select name="member_id" id="member_id"
+                            <label for="member" class="block text-sm font-medium text-gray-700 dark:text-gray-300">Mitglied</label>
+                            <select name="member" id="member"
                                 class="mt-1 block w-full rounded-md border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-gray-300 shadow-xs focus:border-brand-500 dark:focus:border-brand-400 focus:ring-brand-500 dark:focus:ring-brand-400 sm:text-sm">
                                 <option value="">Alle</option>
                                 @foreach ($members as $member)
-                                    <option value="{{ $member->id }}" {{ request('member_id') == $member->id ? 'selected' : '' }}>{{ $member->last_name }}, {{ $member->first_name }}</option>
+                                    <option value="{{ $member->uuid }}" {{ request('member') === $member->uuid ? 'selected' : '' }}>{{ $member->last_name }}, {{ $member->first_name }}</option>
                                 @endforeach
                             </select>
                         </div>

@@ -14,8 +14,8 @@ class OneTimeFeeController extends Controller
     {
         $query = OneTimeFee::with(['member', 'creator']);
 
-        if ($request->filled('member_id')) {
-            $query->where('member_id', $request->member_id);
+        if ($request->filled('member')) {
+            $query->whereHas('member', fn ($q) => $q->where('members.uuid', $request->member));
         }
 
         if ($request->filled('status')) {

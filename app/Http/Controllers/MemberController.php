@@ -56,9 +56,9 @@ class MemberController extends Controller
         }
 
         // Filter: department
-        if ($departmentId = $request->input('department_id')) {
-            $query->whereHas('activeDepartments', function ($q) use ($departmentId) {
-                $q->where('departments.id', $departmentId);
+        if ($departmentUuid = $request->input('department')) {
+            $query->whereHas('activeDepartments', function ($q) use ($departmentUuid) {
+                $q->where('departments.uuid', $departmentUuid);
             });
         }
 
@@ -83,7 +83,7 @@ class MemberController extends Controller
         AuditLog::recordExport(Member::class, [
             'format' => $format,
             'rows' => (clone $query)->count(),
-            'filters' => $request->only(['search', 'status', 'department_id', 'billing_cycle']),
+            'filters' => $request->only(['search', 'status', 'department', 'billing_cycle']),
         ]);
 
         $fileName = 'Mitglieder_'.now()->format('Y-m-d_His').'.'.$format;

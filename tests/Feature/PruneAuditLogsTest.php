@@ -8,6 +8,7 @@ use Database\Seeders\RolesAndPermissionsSeeder;
 use Illuminate\Console\Scheduling\Event;
 use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Str;
 use Tests\TestCase;
 
 class PruneAuditLogsTest extends TestCase
@@ -62,7 +63,7 @@ class PruneAuditLogsTest extends TestCase
         $old = now()->subYears(3)->toDateTimeString();
         $rows = [];
         for ($i = 0; $i < 2500; $i++) {
-            $rows[] = ['action' => 'login', 'auditable_type' => User::class, 'auditable_id' => 1, 'created_at' => $old];
+            $rows[] = ['uuid' => (string) Str::uuid(), 'action' => 'login', 'auditable_type' => User::class, 'auditable_id' => 1, 'created_at' => $old];
         }
         foreach (array_chunk($rows, 500) as $chunk) {
             AuditLog::insert($chunk);
