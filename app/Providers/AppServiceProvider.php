@@ -48,10 +48,10 @@ class AppServiceProvider extends ServiceProvider
 
         // Safety net: roles and permissions created through Spatie's own classes (seeders, tinker) also get a UUID
         SpatieRole::creating(function (SpatieRole $role) {
-            $role->uuid ??= (string) Str::uuid();
+            $role->setAttribute('uuid', $role->getAttribute('uuid') ?? (string) Str::uuid());
         });
         SpatiePermission::creating(function (SpatiePermission $permission) {
-            $permission->uuid ??= (string) Str::uuid();
+            $permission->setAttribute('uuid', $permission->getAttribute('uuid') ?? (string) Str::uuid());
         });
 
         // Audit observer for automatic logging

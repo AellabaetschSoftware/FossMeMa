@@ -37,6 +37,10 @@ jobs:
       - name: Laravel Pint (code style)
         run: ./vendor/bin/pint --test
 
+      # Finds mistakes the tests do not: e.g. an enum compared with a string, or a property that does not exist
+      - name: PHPStan / Larastan (static analysis)
+        run: composer analyse
+
   tests:
     name: Tests (PHP ${{ matrix.php }}, SQLite)
     runs-on: ubuntu-latest

@@ -34,16 +34,25 @@ class SepaExport extends Model
         ];
     }
 
+    /**
+     * @return BelongsTo<BillingRun, $this>
+     */
     public function billingRun(): BelongsTo
     {
         return $this->belongsTo(BillingRun::class);
     }
 
+    /**
+     * @return HasMany<SepaTransaction, $this>
+     */
     public function transactions(): HasMany
     {
         return $this->hasMany(SepaTransaction::class);
     }
 
+    /**
+     * @return BelongsTo<User, $this>
+     */
     public function creator(): BelongsTo
     {
         return $this->belongsTo(User::class, 'created_by');

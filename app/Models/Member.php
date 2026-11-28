@@ -70,16 +70,21 @@ class Member extends Model
 
     /**
      * Departments with fee structure (pivot).
+     *
+     * @return BelongsToMany<Department, $this, MemberDepartment, 'pivot'>
      */
     public function departments(): BelongsToMany
     {
         return $this->belongsToMany(Department::class, 'member_department')
+            ->using(MemberDepartment::class)
             ->withPivot(['fee_structure_id', 'joined_at', 'left_at', 'notes'])
             ->withTimestamps();
     }
 
     /**
      * Active departments (not left).
+     *
+     * @return BelongsToMany<Department, $this, MemberDepartment, 'pivot'>
      */
     public function activeDepartments(): BelongsToMany
     {
@@ -88,6 +93,8 @@ class Member extends Model
 
     /**
      * Payment details.
+     *
+     * @return HasMany<PaymentDetail, $this>
      */
     public function paymentDetails(): HasMany
     {
@@ -96,6 +103,8 @@ class Member extends Model
 
     /**
      * Active payment details.
+     *
+     * @return HasOne<PaymentDetail, $this>
      */
     public function activePaymentDetail(): HasOne
     {
@@ -104,6 +113,8 @@ class Member extends Model
 
     /**
      * One-time fees.
+     *
+     * @return HasMany<OneTimeFee, $this>
      */
     public function oneTimeFees(): HasMany
     {
@@ -112,6 +123,8 @@ class Member extends Model
 
     /**
      * Invoices.
+     *
+     * @return HasMany<Invoice, $this>
      */
     public function invoices(): HasMany
     {
@@ -120,6 +133,8 @@ class Member extends Model
 
     /**
      * Documents.
+     *
+     * @return MorphMany<Document, $this>
      */
     public function documents(): MorphMany
     {
@@ -128,6 +143,8 @@ class Member extends Model
 
     /**
      * Audit log.
+     *
+     * @return MorphMany<AuditLog, $this>
      */
     public function auditLogs(): MorphMany
     {
@@ -136,6 +153,8 @@ class Member extends Model
 
     /**
      * Correspondence recipients.
+     *
+     * @return HasMany<CorrespondenceRecipient, $this>
      */
     public function correspondenceRecipients(): HasMany
     {
@@ -144,6 +163,8 @@ class Member extends Model
 
     /**
      * Created by (user).
+     *
+     * @return BelongsTo<User, $this>
      */
     public function creator(): BelongsTo
     {
@@ -152,6 +173,8 @@ class Member extends Model
 
     /**
      * Last edited by (user).
+     *
+     * @return BelongsTo<User, $this>
      */
     public function updater(): BelongsTo
     {

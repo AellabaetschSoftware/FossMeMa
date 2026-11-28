@@ -34,6 +34,8 @@ class OneTimeFee extends Model
     /**
      * The member, including soft-deleted ones. If the member no longer exists at all,
      * a placeholder is returned so that pages showing historic records do not fail.
+     *
+     * @return BelongsTo<Member, $this>
      */
     public function member(): BelongsTo
     {
@@ -44,11 +46,17 @@ class OneTimeFee extends Model
         ]);
     }
 
+    /**
+     * @return BelongsTo<Invoice, $this>
+     */
     public function invoice(): BelongsTo
     {
         return $this->belongsTo(Invoice::class);
     }
 
+    /**
+     * @return BelongsTo<User, $this>
+     */
     public function creator(): BelongsTo
     {
         return $this->belongsTo(User::class, 'created_by');

@@ -54,10 +54,10 @@ class MemberExportService
             $member->phone,
             $member->mobile,
             $member->email,
-            $member->entry_date?->format('d.m.Y'),
+            $member->entry_date->format('d.m.Y'),
             $member->exit_date?->format('d.m.Y'),
-            $member->status?->label(),
-            $member->billing_cycle?->label(),
+            $member->status->label(),
+            $member->billing_cycle->label(),
             $member->activePaymentDetail?->payment_method?->label(),
             $member->activeDepartments->pluck('name')->implode(', '),
         ]);

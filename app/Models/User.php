@@ -61,6 +61,8 @@ class User extends Authenticatable
 
     /**
      * Departments managed by this user.
+     *
+     * @return BelongsToMany<Department, $this>
      */
     public function departments(): BelongsToMany
     {

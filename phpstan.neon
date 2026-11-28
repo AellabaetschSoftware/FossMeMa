@@ -1,0 +1,16 @@
+includes:
+    - vendor/larastan/larastan/extension.neon
+    # Known findings that disappear when the remaining status fields become enums (see CLAUDE.md)
+    - phpstan-baseline.neon
+
+parameters:
+    paths:
+        - app
+        - database
+        - routes
+    level: 5
+    # Sephpa defines SephpaInputException inside Sephpa.php, so the autoloader cannot find it on its own
+    scanFiles:
+        - vendor/abcaeffchen/sephpa/src/Sephpa.php
+    # Read the enum casts from the casts() method of the models (otherwise only the database column type is known)
+    parseModelCastsMethod: true

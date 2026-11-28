@@ -14,6 +14,7 @@ class MemberSeeder extends Seeder
         $admin = User::where('email', 'admin@fossmema.local')->first();
         $departments = Department::with('feeStructures')->get()->keyBy('short_name');
 
+        /** @var array<int, array<string, mixed>> $members */
         $members = [
             [
                 'salutation' => 'Herr',

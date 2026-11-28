@@ -85,9 +85,9 @@ class PlaceholderResolver
             '{{mitglied.email}}' => fn () => $member->email ?? '',
             '{{mitglied.telefon}}' => fn () => $member->phone ?? $member->mobile ?? '',
             '{{mitglied.mitgliedsnummer}}' => fn () => $member->member_number ?? '',
-            '{{mitglied.eintrittsdatum}}' => fn () => $member->entry_date?->format('d.m.Y') ?? '',
+            '{{mitglied.eintrittsdatum}}' => fn () => $member->entry_date->format('d.m.Y'),
             '{{mitglied.geburtsdatum}}' => fn () => $member->date_of_birth?->format('d.m.Y') ?? '',
-            '{{mitglied.status}}' => fn () => $member->status?->label() ?? '',
+            '{{mitglied.status}}' => fn () => $member->status->label(),
             '{{mitglied.abteilungen}}' => fn () => $member->activeDepartments->pluck('name')->implode(', '),
             '{{mitglied.beitrag}}' => fn () => MemberFeeSummary::money($this->fees->recurringForOwnCycle($member)),
             '{{mitglied.beitrag_monatlich}}' => fn () => MemberFeeSummary::money($this->fees->recurring($member, BillingCycle::Monthly)),
@@ -95,17 +95,17 @@ class PlaceholderResolver
             '{{mitglied.beitrag_halbjaehrlich}}' => fn () => MemberFeeSummary::money($this->fees->recurring($member, BillingCycle::Halfyearly)),
             '{{mitglied.beitrag_jaehrlich}}' => fn () => MemberFeeSummary::money($this->fees->recurring($member, BillingCycle::Yearly)),
             '{{mitglied.beitrag_details}}' => fn () => $this->fees->breakdown($member),
-            '{{mitglied.zahlungsrhythmus}}' => fn () => $member->billing_cycle?->label() ?? '',
+            '{{mitglied.zahlungsrhythmus}}' => fn () => $member->billing_cycle->label(),
             '{{mitglied.einmalbeitraege}}' => fn () => MemberFeeSummary::money($this->fees->openOneTime($member)),
             '{{mitglied.einmalbeitraege_details}}' => fn () => $this->fees->oneTimeBreakdown($member),
             '{{mitglied.beitrag_gesamt}}' => fn () => MemberFeeSummary::money($this->fees->total($member)),
             '{{mitglied.zahlungsart}}' => fn () => $payment?->payment_method?->label() ?? '',
 
             // SEPA-specific
-            '{{sepa.mandatsreferenz}}' => fn () => $payment?->mandate_reference ?? '',
+            '{{sepa.mandatsreferenz}}' => fn () => $payment->mandate_reference ?? '',
             '{{sepa.mandatsdatum}}' => fn () => $payment?->mandate_date?->format('d.m.Y') ?? '',
-            '{{sepa.iban_masked}}' => fn () => $payment?->masked_iban ?? '',
-            '{{sepa.kontoinhaber}}' => fn () => $payment?->account_holder ?? '',
+            '{{sepa.iban_masked}}' => fn () => $payment->masked_iban ?? '',
+            '{{sepa.kontoinhaber}}' => fn () => $payment->account_holder ?? '',
 
             // System
             '{{datum.heute}}' => fn () => Carbon::now()->format('d.m.Y'),
@@ -114,7 +114,7 @@ class PlaceholderResolver
             '{{app.name}}' => fn () => Setting::get('app', 'app_name') ?: config('app.name'),
 
             // Invoice (the member's current one)
-            '{{rechnung.nummer}}' => fn () => $invoice()?->invoice_number ?? '',
+            '{{rechnung.nummer}}' => fn () => $invoice()->invoice_number ?? '',
             '{{rechnung.betrag}}' => fn () => ($i = $invoice()) ? MemberFeeSummary::money((float) $i->total_amount) : '',
             '{{rechnung.faellig_am}}' => fn () => $invoice()?->due_date?->format('d.m.Y') ?? '',
             '{{rechnung.zeitraum}}' => fn () => $this->period($invoice()),
@@ -160,7 +160,7 @@ class PlaceholderResolver
     {
         $run = $invoice?->billingRun;
 
-        return $run?->period_from && $run?->period_to
+        return $run
             ? $run->period_from->format('d.m.Y').' - '.$run->period_to->format('d.m.Y')
             : '';
     }

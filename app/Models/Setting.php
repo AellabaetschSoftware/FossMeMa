@@ -58,7 +58,7 @@ class Setting extends Model
     public static function set(string $group, string $key, mixed $value, ?string $type = null, ?string $description = null): void
     {
         $existing = self::where('setting_group', $group)->where('key', $key)->first();
-        $type ??= $existing?->type ?? 'string';
+        $type ??= $existing->type ?? 'string';
 
         $data = [
             'value' => $type === 'encrypted' ? Crypt::encryptString((string) $value) : (string) $value,

@@ -39,6 +39,9 @@ class FeeStructure extends Model
         ];
     }
 
+    /**
+     * @return BelongsTo<Department, $this>
+     */
     public function department(): BelongsTo
     {
         return $this->belongsTo(Department::class);

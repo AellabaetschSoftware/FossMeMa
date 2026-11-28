@@ -1,0 +1,49 @@
+parameters:
+	ignoreErrors:
+		-
+			message: '#^Match arm comparison between ''cancelled'' and ''cancelled'' is always true\.$#'
+			identifier: match.alwaysTrue
+			count: 2
+			path: app/Models/BillingRun.php
+
+		-
+			message: '#^Match arm comparison between ''failed'' and ''failed'' is always true\.$#'
+			identifier: match.alwaysTrue
+			count: 2
+			path: app/Models/CorrespondenceLog.php
+
+		-
+			message: '#^Match arm comparison between ''letter'' and ''letter'' is always true\.$#'
+			identifier: match.alwaysTrue
+			count: 1
+			path: app/Models/CorrespondenceLog.php
+
+		-
+			message: '#^Match arm comparison between ''bounced'' and ''bounced'' is always true\.$#'
+			identifier: match.alwaysTrue
+			count: 1
+			path: app/Models/CorrespondenceRecipient.php
+
+		-
+			message: '#^Match arm comparison between ''refunded'' and ''refunded'' is always true\.$#'
+			identifier: match.alwaysTrue
+			count: 1
+			path: app/Models/Invoice.php
+
+		-
+			message: '#^Match arm comparison between ''rejected'' and ''rejected'' is always true\.$#'
+			identifier: match.alwaysTrue
+			count: 1
+			path: app/Models/SepaExport.php
+
+		-
+			message: '#^Match arm comparison between ''FNAL'' and ''FNAL'' is always true\.$#'
+			identifier: match.alwaysTrue
+			count: 1
+			path: app/Models/SepaTransaction.php
+
+		-
+			message: '#^Match arm comparison between ''sepa_mandate'' and ''sepa_mandate'' is always true\.$#'
+			identifier: match.alwaysTrue
+			count: 1
+			path: app/Models/Template.php
