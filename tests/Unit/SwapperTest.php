@@ -2,6 +2,7 @@
 
 namespace Tests\Unit;
 
+use App\Release\LicenseInventory;
 use App\Update\Swapper;
 use App\Update\UpdateException;
 use PHPUnit\Framework\TestCase;
@@ -52,6 +53,18 @@ class SwapperTest extends TestCase
         foreach (Swapper::FILES as $file) {
             file_put_contents($dir.'/'.$file, $content.' '.$file);
         }
+    }
+
+    public function test_the_license_file_sits_in_a_directory_that_installed_versions_already_accept(): void
+    {
+        // An update is validated by the code that is already installed: up to v0.0.8 only these top-level names
+        // are accepted, so a new file in the package root would make every such installation refuse the update
+        $acceptedByV008 = ['app', 'bootstrap', 'config', 'database', 'lang', 'public', 'resources', 'routes', 'vendor',
+            'artisan', 'composer.json', 'composer.lock', 'LICENSE', 'VERSION', 'manifest.json', 'manifest.sig',
+            'storage', '.htaccess', 'INSTALL.md'];
+
+        $this->assertContains(explode('/', LicenseInventory::FILE)[0], $acceptedByV008);
+        $this->assertContains(explode('/', LicenseInventory::FILE)[0], Swapper::ALLOWED_TOP);
     }
 
     public function test_all_parts_are_replaced_and_the_old_ones_kept(): void

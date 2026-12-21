@@ -26,3 +26,4 @@ Thumbs.db
 /storage/app/install.json
 /storage/app/installer.key
 /build
+resources/third-party.json

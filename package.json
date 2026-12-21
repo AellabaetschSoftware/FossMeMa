@@ -12,7 +12,6 @@
     "devDependencies": {
         "@tailwindcss/forms": "^0.5.2",
         "@tailwindcss/vite": "^4.3.5",
-        "alpinejs": "^3.17.6",
         "concurrently": "^10.1.0",
         "laravel-vite-plugin": "^3.2.1",
         "tailwindcss": "^4.3.5",
@@ -20,6 +19,7 @@
     },
     "dependencies": {
         "@fontsource/ibm-plex-sans": "^5.3.1",
+        "alpinejs": "^3.17.6",
         "chart.js": "^4.6.3"
     },
     "allowScripts": {

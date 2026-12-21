@@ -23,7 +23,7 @@ class AccessControlTest extends TestCase
      * There is deliberately no self-registration: users are created by admins (users.create).
      */
     private const PUBLIC_URIS = [
-        '/', 'up', 'login', 'forgot-password', 'reset-password', 'reset-password/{token}', 'storage/{path}',
+        '/', 'up', 'login', 'forgot-password', 'reset-password', 'reset-password/{token}', 'storage/{path}', 'lizenzen',
     ];
 
     /**

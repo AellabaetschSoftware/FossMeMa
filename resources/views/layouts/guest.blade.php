@@ -21,6 +21,8 @@
             <div class="mt-8 w-full overflow-hidden rounded-md border border-gray-200 bg-white px-6 py-6 dark:border-gray-700 dark:bg-gray-800 sm:max-w-md">
                 {{ $slot }}
             </div>
+
+            <a href="{{ route('licenses') }}" class="mt-6 text-sm text-gray-600 underline hover:text-gray-900 dark:text-gray-400 dark:hover:text-gray-100">Lizenzen</a>
         </div>
     </body>
 </html>

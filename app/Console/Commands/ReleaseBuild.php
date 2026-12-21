@@ -3,6 +3,7 @@
 namespace App\Console\Commands;
 
 use App\Installer\Requirements;
+use App\Release\LicenseInventory;
 use App\Release\Manifest;
 use App\Release\PackageBuilder;
 use App\Release\Signer;
@@ -50,6 +51,9 @@ class ReleaseBuild extends Command
         File::ensureDirectoryExists($package);
 
         (new PackageBuilder(base_path()))->assemble($package, $version);
+
+        // Written before the manifest is built, so it is hashed and signed with everything else
+        file_put_contents($package.'/'.LicenseInventory::FILE, (new LicenseInventory(base_path()))->json());
 
         $manifest = Manifest::build($package, $version, Requirements::MIN_PHP);
 
