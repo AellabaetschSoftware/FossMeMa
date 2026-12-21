@@ -54,6 +54,12 @@ class SwapperTest extends TestCase
         }
     }
 
+    public function test_the_license_file_is_part_of_the_swapped_files_and_allowed_in_packages(): void
+    {
+        $this->assertContains('THIRD-PARTY.json', Swapper::FILES);
+        $this->assertContains('THIRD-PARTY.json', Swapper::ALLOWED_TOP);
+    }
+
     public function test_all_parts_are_replaced_and_the_old_ones_kept(): void
     {
         (new Swapper)->apply($this->root, $this->staging, $this->previous);

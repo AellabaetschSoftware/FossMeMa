@@ -128,6 +128,14 @@ class ReleasePackageTest extends TestCase
         $this->assertContains('manifest.json', $names);
         $this->assertContains('manifest.sig', $names);
         $this->assertContains('artisan', $names);
+        $this->assertContains('THIRD-PARTY.json', $names);
+
+        $licenses = json_decode((string) file_get_contents($this->output.'/fossmema-1.0.0/THIRD-PARTY.json'), true)['components'];
+        $found = array_column($licenses, 'ecosystem', 'name');
+        $this->assertSame('composer', $found['laravel/framework'] ?? null);
+        $this->assertSame('npm', $found['alpinejs'] ?? null);
+        $this->assertArrayNotHasKey('phpunit/phpunit', $found);
+
         $this->assertSame([], array_values(preg_grep('#^(tests|docs|node_modules|\.git|\.env|database/factories)#', $names)));
         $this->assertSame([], Manifest::verify($this->output.'/fossmema-1.0.0', [$keys['public']]));
         $this->assertStringStartsWith(hash_file('sha256', $this->output.'/fossmema-1.0.0.zip'), (string) file_get_contents($this->output.'/fossmema-1.0.0.zip.sha256'));

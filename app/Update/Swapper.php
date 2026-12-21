@@ -13,7 +13,7 @@ class Swapper
 {
     public const DIRECTORIES = ['app', 'bootstrap', 'config', 'database', 'lang', 'public', 'resources', 'routes', 'vendor'];
 
-    public const FILES = ['artisan', 'composer.json', 'composer.lock', 'LICENSE', 'VERSION', 'manifest.json', 'manifest.sig'];
+    public const FILES = ['artisan', 'composer.json', 'composer.lock', 'LICENSE', 'VERSION', 'THIRD-PARTY.json', 'manifest.json', 'manifest.sig'];
 
     /** The script that runs while the update does; see swapPublic() */
     public const ENTRY_POINT = 'index.php';
