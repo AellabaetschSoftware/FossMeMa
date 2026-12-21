@@ -15,7 +15,7 @@ class EnsurePasswordIsChanged
     {
         $user = $request->user();
 
-        if ($user && $user->must_change_password && ! $request->routeIs('profile.edit', 'password.update', 'logout')) {
+        if ($user && $user->must_change_password && ! $request->routeIs('profile.edit', 'password.update', 'logout', 'licenses')) {
             return redirect()->route('profile.edit')
                 ->with('warning', 'Bitte vergeben Sie ein neues Passwort, bevor Sie weiterarbeiten.');
         }

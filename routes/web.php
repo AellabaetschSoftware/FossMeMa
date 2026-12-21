@@ -10,6 +10,7 @@ use App\Http\Controllers\DepartmentController;
 use App\Http\Controllers\DocumentController;
 use App\Http\Controllers\FeeStructureController;
 use App\Http\Controllers\InstallController;
+use App\Http\Controllers\LicenseController;
 use App\Http\Controllers\MemberController;
 use App\Http\Controllers\OneTimeFeeController;
 use App\Http\Controllers\ProfileController;
@@ -43,6 +44,9 @@ Route::prefix('install')->name('install.')->group(function () {
 Route::get('/', function () {
     return redirect()->route('dashboard');
 });
+
+// Public: the license notices of the shipped components (like an imprint, no login)
+Route::get('/lizenzen', [LicenseController::class, 'index'])->name('licenses');
 
 Route::get('/dashboard', [DashboardController::class, 'index'])
     ->middleware('auth')->name('dashboard');

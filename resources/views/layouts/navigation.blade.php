@@ -65,6 +65,7 @@
         </div>
         <div class="mt-1 space-y-0.5">
             <a href="{{ route('profile.edit') }}" class="{{ $linkBase }}{{ request()->routeIs('profile.*') ? $linkActive : $linkIdle }}">Profil</a>
+            <a href="{{ route('licenses') }}" class="{{ $linkBase }}{{ request()->routeIs('licenses') ? $linkActive : $linkIdle }}">Lizenzen</a>
             <form method="POST" action="{{ route('dark-mode.toggle') }}">
                 @csrf
                 {{-- A switch: the label stays the same, the position shows the state --}}
