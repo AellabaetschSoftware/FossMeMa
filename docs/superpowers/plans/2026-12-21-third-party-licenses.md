@@ -10,6 +10,8 @@
 
 **Spec:** `docs/superpowers/specs/2026-12-21-third-party-licenses-design.md`
 
+> **Amended after the final review:** the generated file lives at `resources/third-party.json` (not `THIRD-PARTY.json` in the package root, and `Swapper::FILES` stays unchanged), because installations up to v0.0.8 refuse unknown top-level names in an update. npm runtime dependencies are followed, Alpine uses a checked-in license text. The spec has the details.
+
 ## Global Constraints
 
 - German UI text with real umlauts (`GermanSpellingTest`); code, comments, commit messages and docs in English.

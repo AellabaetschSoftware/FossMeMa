@@ -162,4 +162,76 @@ class LicenseInventoryTest extends TestCase
 
         $this->assertArrayHasKey('alpinejs', $package['dependencies']);
     }
+
+    public function test_transitive_runtime_dependencies_of_bundled_packages_are_listed(): void
+    {
+        $this->installed([]);
+        $this->file('node_modules/alpinejs/package.json', json_encode(['version' => '1', 'license' => 'MIT', 'dependencies' => ['@vue/reactivity' => '^3']]));
+        $this->file('node_modules/@vue/reactivity/package.json', json_encode(['version' => '3', 'license' => 'MIT', 'dependencies' => ['@vue/shared' => '3']]));
+        $this->file('node_modules/@vue/shared/package.json', json_encode(['version' => '3', 'license' => 'MIT']));
+
+        $this->assertSame(['@vue/reactivity', '@vue/shared', 'alpinejs'], array_column((new LicenseInventory($this->root))->npm(), 'name'));
+    }
+
+    public function test_a_package_without_a_license_file_uses_the_checked_in_text(): void
+    {
+        $this->installed([]);
+        $this->file('node_modules/alpinejs/package.json', json_encode(['version' => '3', 'license' => 'MIT']));
+
+        $text = (new LicenseInventory($this->root))->npm()[0]['text'];
+
+        $this->assertStringContainsString('Caleb Porzio', $text);
+    }
+
+    public function test_every_bundled_npm_package_of_this_repository_has_a_license_text(): void
+    {
+        $root = dirname(__DIR__, 2);
+        if (! is_dir($root.'/node_modules/alpinejs')) {
+            $this->markTestSkipped('node_modules is missing (npm ci).');
+        }
+
+        $npm = (new LicenseInventory($root))->npm();
+
+        $this->assertContains('@vue/reactivity', array_column($npm, 'name'));
+        $this->assertContains('@kurkle/color', array_column($npm, 'name'));
+        foreach ($npm as $component) {
+            $this->assertNotSame(LicenseInventory::MISSING_TEXT, $component['text'], $component['name']);
+            $this->assertNotSame([], $component['licenses'], $component['name']);
+        }
+    }
+
+    public function test_several_license_files_are_all_shown(): void
+    {
+        $this->installed([$this->package('acme/lib', 'acme/lib')]);
+        $this->file('vendor/acme/lib/LICENSE', 'MIT text');
+        $this->file('vendor/acme/lib/LICENSE-for-embedded', 'Apache text');
+
+        $text = (new LicenseInventory($this->root))->composer()[0]['text'];
+
+        $this->assertStringContainsString('LICENSE'."\n".'MIT text', $text);
+        $this->assertStringContainsString('LICENSE-for-embedded'."\n".'Apache text', $text);
+    }
+
+    public function test_for_page_falls_back_when_an_entry_has_the_wrong_shape(): void
+    {
+        $this->installed([$this->package('acme/lib', 'acme/lib')]);
+        $this->file('vendor/acme/lib/LICENSE', 'MIT text');
+
+        foreach ([['components' => [['name' => 'x']]], ['components' => [1]]] as $content) {
+            $this->file(LicenseInventory::FILE, json_encode($content));
+
+            $page = LicenseInventory::forPage($this->root);
+
+            $this->assertFalse($page['complete']);
+            $this->assertSame(['acme/lib'], array_column($page['components'], 'name'));
+        }
+    }
+
+    public function test_the_legacy_licenses_field_of_npm_packages_is_read(): void
+    {
+        $this->installed([]);
+        $this->file('node_modules/alpinejs/package.json', json_encode(['version' => '3', 'licenses' => [['type' => 'MIT'], ['type' => 'Apache-2.0']]]));
+
+        $this->assertSame(['MIT', 'Apache-2.0'], (new LicenseInventory($this->root))->npm()[0]['licenses']);
+    }
 }

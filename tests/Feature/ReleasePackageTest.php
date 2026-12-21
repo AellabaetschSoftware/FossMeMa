@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Release\LicenseInventory;
 use App\Release\Manifest;
 use App\Release\PackageBuilder;
 use App\Release\Signer;
@@ -128,9 +129,9 @@ class ReleasePackageTest extends TestCase
         $this->assertContains('manifest.json', $names);
         $this->assertContains('manifest.sig', $names);
         $this->assertContains('artisan', $names);
-        $this->assertContains('THIRD-PARTY.json', $names);
+        $this->assertContains(LicenseInventory::FILE, $names);
 
-        $licenses = json_decode((string) file_get_contents($this->output.'/fossmema-1.0.0/THIRD-PARTY.json'), true)['components'];
+        $licenses = json_decode((string) file_get_contents($this->output.'/fossmema-1.0.0/'.LicenseInventory::FILE), true)['components'];
         $found = array_column($licenses, 'ecosystem', 'name');
         $this->assertSame('composer', $found['laravel/framework'] ?? null);
         $this->assertSame('npm', $found['alpinejs'] ?? null);
