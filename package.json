@@ -13,9 +13,9 @@
         "@tailwindcss/forms": "^0.5.2",
         "@tailwindcss/vite": "^4.3.5",
         "concurrently": "^10.1.0",
-        "laravel-vite-plugin": "^3.2.1",
+        "laravel-vite-plugin": "^3.2.2",
         "tailwindcss": "^4.3.5",
-        "vite": "^8.4.4"
+        "vite": "^8.4.6"
     },
     "dependencies": {
         "@fontsource/ibm-plex-sans": "^5.3.1",
