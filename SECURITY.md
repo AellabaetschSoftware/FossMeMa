@@ -14,7 +14,7 @@ This is a project maintained in spare time. You can expect an answer within abou
 
 ## Supported versions
 
-Only the current `main` branch receives security fixes. Please update before reporting and check that the problem still exists.
+Only the latest [release](https://github.com/AellabaetschSoftware/FossMeMa/releases) is supported; security fixes are published as a new release. Please update to it before reporting and check that the problem still exists.
 
 ## Scope
 
